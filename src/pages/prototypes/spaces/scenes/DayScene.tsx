@@ -15,6 +15,10 @@ import {
   type SpaceFixture,
 } from '../environments';
 import shared from '../Spaces.module.scss';
+import { HomeAttentionPanel } from '../components/HomeAttentionPanel';
+import type { HomeAttentionItem } from '../homeAttention';
+import { MyTasksPanel } from '../components/MyTasksPanel';
+import type { MyTask } from '../myTasks';
 import metricStyles from '../components/MetricStrip.module.scss';
 import styles from './DayScene.module.scss';
 
@@ -22,6 +26,12 @@ export interface DaySceneProps {
   environment: EnvironmentFixture;
   rollup: RollupView;
   onOpenSpace: (spaceId: string) => void;
+  /** Tasks assigned to me, and the link to all of them. */
+  myTasks?: MyTask[];
+  onViewMyTasks?: () => void;
+  /** The top items needing attention across the workspace. */
+  attention?: HomeAttentionItem[];
+  onOpenAttention?: (item: HomeAttentionItem) => void;
 }
 
 function Sparkline({ values }: { values: number[] }) {
@@ -78,6 +88,10 @@ export default function DayScene({
   environment,
   rollup,
   onOpenSpace,
+  myTasks = [],
+  onViewMyTasks,
+  attention = [],
+  onOpenAttention = () => undefined,
 }: DaySceneProps) {
   const leak = rollup === 'leak';
   const temporary = environment.spaces.filter((s) => s.tenure === 'temporary');
@@ -181,79 +195,91 @@ export default function DayScene({
         </ul>
 
         <div className={shared['spaces__grid']}>
-          <section
-            className={shared['spaces__panel']}
-            aria-labelledby="temporary-title"
-          >
-            <div className={shared['spaces__panel-header']}>
-              <h2
-                id="temporary-title"
-                className={shared['spaces__panel-title']}
-              >
-                Active
-              </h2>
-              <span className={shared['spaces__panel-aside']}>Open</span>
-            </div>
-            {temporary.length === 0 ? (
-              <p className={styles['day-scene__empty']}>No open Spaces.</p>
-            ) : (
-              <ul className={shared['spaces__list']}>
-                {temporary.map((space) => (
-                  <li key={space.id}>
-                    <button
-                      type="button"
-                      className={styles['day-scene__space']}
-                      onClick={() => onOpenSpace(space.id)}
-                    >
-                      <span className={styles['day-scene__space-top']}>
-                        <span className={shared['spaces__row-title']}>
-                          {space.name}
+          <div className={shared['spaces__column']}>
+            {attention.length ? (
+              <HomeAttentionPanel items={attention} onOpen={onOpenAttention} />
+            ) : null}
+            <section
+              className={shared['spaces__panel']}
+              aria-labelledby="temporary-title"
+            >
+              <div className={shared['spaces__panel-header']}>
+                <h2
+                  id="temporary-title"
+                  className={shared['spaces__panel-title']}
+                >
+                  Active
+                </h2>
+                <span className={shared['spaces__panel-aside']}>Open</span>
+              </div>
+              {temporary.length === 0 ? (
+                <p className={styles['day-scene__empty']}>No open Spaces.</p>
+              ) : (
+                <ul className={shared['spaces__list']}>
+                  {temporary.map((space) => (
+                    <li key={space.id}>
+                      <button
+                        type="button"
+                        className={styles['day-scene__space']}
+                        onClick={() => onOpenSpace(space.id)}
+                      >
+                        <span className={styles['day-scene__space-top']}>
+                          <span className={shared['spaces__row-title']}>
+                            {space.name}
+                          </span>
+                          <Tag label={space.vocabulary} size="x-small" />
+                          {space.state ? (
+                            <Tag
+                              label={space.state}
+                              type="info"
+                              size="x-small"
+                            />
+                          ) : null}
+                          <Icon
+                            glyph={<ChevronRightIcon />}
+                            size="16"
+                            className={styles['day-scene__chevron']}
+                          />
                         </span>
-                        <Tag label={space.vocabulary} size="x-small" />
-                        {space.state ? (
-                          <Tag label={space.state} type="info" size="x-small" />
+                        <span className={shared['spaces__row-meta']}>
+                          {spaceMeta(space, leak)}
+                        </span>
+                        {space.progress != null ? (
+                          <ProgressBar
+                            value={space.progress}
+                            size="small"
+                            aria-label={`${space.name} progress`}
+                          />
                         ) : null}
-                        <Icon
-                          glyph={<ChevronRightIcon />}
-                          size="16"
-                          className={styles['day-scene__chevron']}
-                        />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <h3 id="updates-title" className={styles['day-scene__subhead']}>
+                Open items
+              </h3>
+              <ul className={shared['spaces__list']}>
+                {environment.updates.map((item) => (
+                  <li key={item.id} className={shared['spaces__row']}>
+                    <div className={shared['spaces__row-main']}>
+                      <span className={shared['spaces__row-title']}>
+                        {item.title}
                       </span>
                       <span className={shared['spaces__row-meta']}>
-                        {spaceMeta(space, leak)}
+                        {item.detail}
                       </span>
-                      {space.progress != null ? (
-                        <ProgressBar
-                          value={space.progress}
-                          size="small"
-                          aria-label={`${space.name} progress`}
-                        />
-                      ) : null}
-                    </button>
+                    </div>
                   </li>
                 ))}
               </ul>
-            )}
-            <h3 id="updates-title" className={styles['day-scene__subhead']}>
-              Open items
-            </h3>
-            <ul className={shared['spaces__list']}>
-              {environment.updates.map((item) => (
-                <li key={item.id} className={shared['spaces__row']}>
-                  <div className={shared['spaces__row-main']}>
-                    <span className={shared['spaces__row-title']}>
-                      {item.title}
-                    </span>
-                    <span className={shared['spaces__row-meta']}>
-                      {item.detail}
-                    </span>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
+            </section>
+          </div>
 
           <div className={shared['spaces__column']}>
+            {onViewMyTasks ? (
+              <MyTasksPanel tasks={myTasks} onViewAll={onViewMyTasks} />
+            ) : null}
             <section
               className={shared['spaces__panel']}
               aria-labelledby="standing-title"

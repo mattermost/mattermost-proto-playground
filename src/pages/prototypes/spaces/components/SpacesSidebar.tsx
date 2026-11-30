@@ -15,6 +15,7 @@ import CreationOutlineIcon from '@mattermost/compass-icons/components/creation-o
 import EyeOutlineIcon from '@mattermost/compass-icons/components/eye-outline';
 import FileTextOutlineIcon from '@mattermost/compass-icons/components/file-text-outline';
 import FlagOutlineIcon from '@mattermost/compass-icons/components/flag-outline';
+import CheckboxMarkedCircleOutlineIcon from '@mattermost/compass-icons/components/checkbox-marked-circle-outline';
 import HomeVariantOutlineIcon from '@mattermost/compass-icons/components/home-variant-outline';
 import LayersOutlineIcon from '@mattermost/compass-icons/components/layers-outline';
 import LockIcon from '@mattermost/compass-icons/components/lock';
@@ -29,7 +30,8 @@ import {
 import type { Health } from '../spacesData';
 import styles from './SpacesSidebar.module.scss';
 
-export type SidebarActive = 'home' | `space:${string}` | `child:${string}`;
+export type SidebarActive =
+  'home' | 'assigned' | `space:${string}` | `child:${string}`;
 
 export interface SidebarChild {
   spaceId: string;
@@ -52,6 +54,8 @@ export interface SpacesSidebarProps {
   onNewSpace?: () => void;
   /** Omit to hide the Home row. */
   onHome?: () => void;
+  /** Omit to hide the Assigned to me row. */
+  onAssigned?: () => void;
   onOpenSpace: (spaceId: string) => void;
   onOpenChild: (child: SidebarChild) => void;
 }
@@ -157,6 +161,7 @@ export function SpacesSidebar({
   revealId,
   onNewSpace,
   onHome,
+  onAssigned,
   onOpenSpace,
   onOpenChild,
 }: SpacesSidebarProps) {
@@ -181,7 +186,7 @@ export function SpacesSidebar({
       <ChannelsSidebarHeader teamName={environment.audience} />
       <ChannelsSidebarNavigator />
 
-      {onHome || onNewSpace ? (
+      {onHome || onAssigned || onNewSpace ? (
         <div className={channelsSidebarStyles['channels-sidebar__top-group']}>
           {onHome ? (
             <ChannelSidebarItem
@@ -190,6 +195,17 @@ export function SpacesSidebar({
               active={active === 'home'}
               hideMenu
               onClick={onHome}
+            />
+          ) : null}
+          {onAssigned ? (
+            <ChannelSidebarItem
+              name="Assigned to me"
+              leadingVisual={
+                <Icon glyph={<CheckboxMarkedCircleOutlineIcon />} />
+              }
+              active={active === 'assigned'}
+              hideMenu
+              onClick={onAssigned}
             />
           ) : null}
           {onNewSpace ? (
