@@ -17,6 +17,11 @@
     padding: var(--spacing-xxl);
   }
 
+  &__listening {
+    padding: var(--spacing-m) var(--spacing-xxl);
+    border-bottom: 1px solid rgba(var(--center-channel-color-rgb), 0.12);
+  }
+
   &__panes {
     display: flex;
     flex: 1;

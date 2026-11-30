@@ -12,6 +12,13 @@ export type AgentState = 'working' | 'needs-input' | 'ready' | 'done';
 /** Picks the glyph on the agent's tile. */
 export type AgentGlyph = 'lead' | 'report' | 'watch' | 'records' | 'search';
 
+/** Something an agent monitors across the workspace: a channel, or a topic. */
+export interface AgentListen {
+  kind: 'channel' | 'topic';
+  name: string;
+  private?: boolean;
+}
+
 export interface SpaceAgent {
   id: string;
   name: string;
@@ -26,6 +33,8 @@ export interface SpaceAgent {
   reportsTo?: string;
   /** What it can read. */
   reads?: string;
+  /** The channels and topics it is listening to across the workspace. */
+  listens?: AgentListen[];
 }
 
 export interface AgentWorkItem {
@@ -88,6 +97,11 @@ const BLUE_HARBOR: SpaceAgents = {
       glyph: 'lead',
       lead: true,
       addedBy: 'jthomas',
+      listens: [
+        { kind: 'channel', name: 'ops-blue-harbor' },
+        { kind: 'channel', name: 'msn-104-isr', private: true },
+        { kind: 'topic', name: 'in-flight emergency' },
+      ],
     },
     {
       id: 'sitrep-agent',
@@ -96,6 +110,10 @@ const BLUE_HARBOR: SpaceAgents = {
       job: 'Drafts the SITREP every 6 hours from the missions and channels you can open.',
       glyph: 'report',
       addedBy: 'jthomas',
+      listens: [
+        { kind: 'channel', name: 'msn-102-cas' },
+        { kind: 'topic', name: 'SITREP' },
+      ],
     },
     {
       id: 'maint-agent',
@@ -104,6 +122,7 @@ const BLUE_HARBOR: SpaceAgents = {
       job: 'Pulls aircraft history and parts status from the maintenance board.',
       glyph: 'records',
       addedBy: 'admin',
+      listens: [{ kind: 'topic', name: 'maintenance hold' }],
     },
     {
       id: 'fuel-agent',
@@ -111,6 +130,10 @@ const BLUE_HARBOR: SpaceAgents = {
       job: 'Watches tanker fuel on track Alpha and warns below 20%.',
       glyph: 'watch',
       addedBy: 'ataylor',
+      listens: [
+        { kind: 'channel', name: 'msn-101-tanker' },
+        { kind: 'topic', name: 'fuel below 20%' },
+      ],
     },
   ],
   work: [
@@ -265,6 +288,7 @@ const SOP_LIBRARY: SpaceAgents = {
       glyph: 'lead',
       lead: true,
       addedBy: 'aarthur',
+      listens: [{ kind: 'topic', name: 'procedures past review' }],
     },
   ],
   work: [
@@ -315,6 +339,14 @@ function fromPack(pack: SpacePack): SpaceAgents {
         glyph: 'lead',
         lead: true,
         addedBy: pack.leadId,
+        listens: [
+          ...pack.channels.slice(0, 2).map((item) => ({
+            kind: 'channel' as const,
+            name: item.name,
+            private: item.type === 'private',
+          })),
+          { kind: 'topic' as const, name: 'blocked work' },
+        ],
       },
       {
         id: helperId,
@@ -323,6 +355,7 @@ function fromPack(pack: SpacePack): SpaceAgents {
         job: `${pack.agentMeta}.`,
         glyph: GLYPH_BY_TITLE[pack.agentTitle] ?? 'report',
         addedBy: pack.leadId,
+        listens: [{ kind: 'topic' as const, name: pack.agentTitle }],
       },
     ],
     work: [
@@ -378,6 +411,20 @@ function fromPack(pack: SpacePack): SpaceAgents {
     ],
     chats: [],
   };
+}
+
+/** Everything the agents listen to, once each, with who listens. */
+export function listeningTo(agents: SpaceAgent[]) {
+  const seen = new Map<string, AgentListen & { by: string[] }>();
+  for (const agent of agents) {
+    for (const item of agent.listens ?? []) {
+      const key = `${item.kind}:${item.name}`;
+      const found = seen.get(key);
+      if (found) found.by.push(agent.name);
+      else seen.set(key, { ...item, by: [agent.name] });
+    }
+  }
+  return [...seen.values()];
 }
 
 /** The agents for a fixture Space (by use case) or a created Space (by id). */

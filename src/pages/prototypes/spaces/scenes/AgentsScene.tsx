@@ -20,8 +20,10 @@ import PlayOutlineIcon from '@mattermost/compass-icons/components/play-outline';
 import PlusIcon from '@mattermost/compass-icons/components/plus';
 import SourceBranchIcon from '@mattermost/compass-icons/components/source-branch';
 import { AgentAvatar } from '../components/AgentAvatar';
+import { ListeningTo } from '../components/ListeningTo';
 import { AgentChatBox } from '../components/AgentChatBox';
 import { AgentMessages as Messages } from '../components/AgentMessages';
+import CreationOutlineIcon from '@mattermost/compass-icons/components/creation-outline';
 import { SpaceChildHeader } from '../components/SpaceChildHeader';
 import {
   STATE_LABEL,
@@ -179,7 +181,7 @@ export default function AgentsScene({
     <div className={styles['agents']}>
       <SpaceChildHeader
         spaceName={spaceName}
-        kind="Agents"
+        glyph={<CreationOutlineIcon />}
         title="Agents"
         meta={
           agents.agents.length
@@ -231,6 +233,15 @@ export default function AgentsScene({
         </div>
       ) : (
         <>
+          <div className={styles['agents__listening']}>
+            <ListeningTo
+              agents={
+                agentFilter
+                  ? agents.agents.filter((agent) => agent.id === agentFilter)
+                  : agents.agents
+              }
+            />
+          </div>
           <div className={styles['agents__panes']}>
             <section
               className={styles['agents__list']}
