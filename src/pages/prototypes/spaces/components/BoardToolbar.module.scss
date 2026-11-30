@@ -1,0 +1,126 @@
+// The view bar and toolbar of a board, after Boards: tabs with an underline
+// for the selected view, then a row of dim buttons and a search field.
+
+.board-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--spacing-xxs);
+  padding: 0 var(--spacing-xl);
+  border-bottom: 1px solid rgba(var(--center-channel-color-rgb), 0.08);
+
+  &__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--spacing-xxs);
+    min-width: 0;
+  }
+
+  // The accent sits over the row's bottom border.
+  &__tab {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    max-width: 240px;
+    min-width: 0;
+    margin-bottom: -1px;
+    padding: var(--spacing-s) var(--spacing-m);
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: var(--radius-s) var(--radius-s) 0 0;
+    background: transparent;
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-100);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+
+    &:hover {
+      background: rgba(var(--center-channel-color-rgb), 0.04);
+      color: var(--center-channel-color);
+    }
+
+    &--selected,
+    &--selected:hover {
+      border-bottom-color: var(--button-bg);
+      color: var(--button-bg);
+    }
+  }
+
+  &__title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xxs);
+    margin-left: auto;
+    padding-bottom: var(--spacing-xxs);
+  }
+}
+
+.board-menu {
+  position: relative;
+  flex: none;
+  padding-bottom: var(--spacing-xxs);
+
+  &__surface {
+    position: absolute;
+    z-index: 30;
+    top: 100%;
+    left: 0;
+    min-width: calc(var(--spacing-xxxxxl) * 4);
+    transform-origin: top left;
+  }
+}
+
+.board-toolbar {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-xs) var(--spacing-xl);
+
+  &__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-xxs);
+
+    // Menus in the row sit level with the buttons, not under the tab bar's inset.
+    .board-menu {
+      padding-bottom: 0;
+    }
+  }
+
+  // A menu that is open, or a setting that is in use, keeps a pressed look.
+  &__button--active {
+    background-color: rgba(var(--button-bg-rgb), 0.08);
+    color: var(--button-bg);
+  }
+
+  &__badge {
+    display: inline-block;
+    min-width: var(--spacing-l);
+    margin-left: var(--spacing-xs);
+    padding: 0 6px;
+    border-radius: var(--radius-m);
+    background: rgba(var(--button-bg-rgb), 0.16);
+    color: var(--button-bg);
+    font-size: var(--font-size-50);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--spacing-l);
+    text-align: center;
+  }
+
+  &__search {
+    width: calc(var(--spacing-xxxxxl) * 5);
+    max-width: 100%;
+  }
+}

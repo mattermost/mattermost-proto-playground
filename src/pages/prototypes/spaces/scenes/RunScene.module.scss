@@ -19,41 +19,6 @@
     min-height: 0;
   }
 
-  &__header {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: var(--spacing-xxs);
-    height: calc(var(--spacing-xxxxl) + var(--spacing-xs));
-    padding: 0 var(--spacing-l) 0 var(--spacing-m);
-    border-bottom: 1px solid rgba(var(--center-channel-color-rgb), 0.12);
-  }
-
-  &__run-glyph {
-    flex: none;
-    margin-left: var(--spacing-xxs);
-    color: rgba(var(--center-channel-color-rgb), 0.56);
-  }
-
-  &__title {
-    min-width: 0;
-    margin: 0;
-    overflow: hidden;
-    font-family: Metropolis, sans-serif;
-    font-size: var(--font-size-200);
-    font-weight: var(--font-weight-semibold);
-    line-height: var(--line-height-200);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  &__header-end {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-xxs);
-    margin-left: auto;
-  }
-
   &__scroll {
     flex: 1;
     min-height: 0;
@@ -66,6 +31,16 @@
     margin: 0 auto;
     padding: 0 var(--spacing-xl) var(--spacing-xxxxxl);
     box-sizing: border-box;
+
+    // The board needs the full width, not the reading column.
+    &--wide {
+      width: 100%;
+      margin: 0;
+    }
+  }
+
+  &__view {
+    margin-left: auto;
   }
 
   &__section {

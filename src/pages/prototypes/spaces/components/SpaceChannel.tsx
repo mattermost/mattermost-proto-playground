@@ -1,16 +1,6 @@
 import { Message, MessageInput } from '@mattermost/compass-proto';
-import { Button } from '@mattermost/compass-ui/components/button';
-import { Icon } from '@mattermost/compass-ui/components/icon';
 import { Scrollbar } from '@mattermost/compass-ui/components/scrollbar';
-import LayersOutlineIcon from '@mattermost/compass-icons/components/layers-outline';
-import { HealthDot } from './HealthDot';
-import { HEALTH_LABEL, PEOPLE, SPACE, type Health } from '../spacesData';
-import {
-  hardeningDone,
-  needsAttention,
-  spaceHealth,
-  type StoryState,
-} from '../spacesStory';
+import { PEOPLE, SPACE } from '../spacesData';
 import styles from './SpaceChannel.module.scss';
 
 const POSTS = [
@@ -37,54 +27,21 @@ const POSTS = [
 ];
 
 export interface SpaceChannelProps {
-  story: StoryState;
-  onOpenSpace: () => void;
   name?: string;
   /** The open channel, for the composer placeholder. */
   channel?: string;
-  healthLabel?: string;
-  /** `null` hides the health dot for a Space with no status. */
-  healthOverride?: Health | null;
   posts?: { by: string; at: string; text: string }[];
 }
 
-/** A Space channel: the Space's status comes to where people already are. */
-export function SpaceChannel({
-  story,
-  onOpenSpace,
-  name,
-  channel,
-  healthLabel,
-  healthOverride,
-  posts,
-}: SpaceChannelProps) {
-  const storyHealth = spaceHealth(story);
-  const health = healthOverride === undefined ? storyHealth : healthOverride;
-  const attention = needsAttention(story).length;
-  const hardening = hardeningDone(story);
+/**
+ * A Space channel's feed and composer. Which Space it belongs to is shown in
+ * the channel header's description.
+ */
+export function SpaceChannel({ name, channel, posts }: SpaceChannelProps) {
   const feed = posts ?? POSTS;
 
   return (
     <>
-      <div className={styles['space-channel']} role="status">
-        <Icon glyph={<LayersOutlineIcon />} size="16" />
-        <span className={styles['space-channel__name']}>
-          {name ?? SPACE.shortName}
-        </span>
-        {health ? <HealthDot health={health} /> : null}
-        <span className={styles['space-channel__meta']}>
-          {healthLabel ??
-            `${HEALTH_LABEL[storyHealth]} · ${attention} need attention · hardening ${hardening.done}/${hardening.total}`}
-        </span>
-        <Button
-          className={styles['space-channel__open']}
-          size="x-small"
-          emphasis="tertiary"
-          onClick={onOpenSpace}
-        >
-          Open Space
-        </Button>
-      </div>
       <Scrollbar className={styles['space-channel__scroll']}>
         <div className={styles['space-channel__posts']}>
           {feed.map((p) => {

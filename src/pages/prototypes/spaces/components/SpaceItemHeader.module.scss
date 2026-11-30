@@ -1,0 +1,44 @@
+// Matches the channel header: 56px, same padding and hairline.
+.space-item-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--spacing-xs);
+  height: 56px;
+  padding: var(--spacing-m);
+  border-bottom: 1px solid rgba(var(--center-channel-color-rgb), 0.16);
+  background-color: var(--center-channel-bg);
+
+  &__glyph {
+    flex: none;
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+
+  &__title {
+    flex: 0 1 auto;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    font-family: Metropolis, sans-serif;
+    font-size: var(--font-size-200);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-200);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // Never squeezed or wrapped: the title gives way first.
+  &__space {
+    flex: none;
+    align-self: center;
+    white-space: nowrap;
+  }
+
+  &__actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--spacing-xxs);
+    margin-left: auto;
+  }
+}
