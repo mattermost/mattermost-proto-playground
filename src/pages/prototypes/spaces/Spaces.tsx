@@ -22,7 +22,10 @@ import {
 } from './components/dashboardLayout';
 import { NewSpaceModal } from './components/NewSpaceModal';
 import { SpaceChannel } from './components/SpaceChannel';
+import AssignedScene from './scenes/AssignedScene';
 import PageScene from './scenes/PageScene';
+import { homeAttentionFor } from './homeAttention';
+import { myTasksFor } from './myTasks';
 import { docFor } from './spaceDocs';
 import { SpaceChildHeader } from './components/SpaceChildHeader';
 import { SpaceHeader } from './components/SpaceHeader';
@@ -38,6 +41,7 @@ import {
 } from './environments';
 import AgentsScene from './scenes/AgentsScene';
 import BoardScene from './scenes/BoardScene';
+import MissionBoard from './scenes/MissionBoard';
 import CloseScene from './scenes/CloseScene';
 import CreatedSpaceScene from './scenes/CreatedSpaceScene';
 import DayScene from './scenes/DayScene';
@@ -68,6 +72,7 @@ import styles from './Spaces.module.scss';
 
 type ScreenId =
   | 'home'
+  | 'assigned'
   | 'space'
   | 'agents'
   | 'channel'
@@ -565,9 +570,11 @@ export default function Spaces() {
                   ? `child:${childId}`
                   : screen === 'home'
                     ? 'home'
-                    : spaceId
-                      ? `space:${spaceId}`
-                      : 'space:open'
+                    : screen === 'assigned'
+                      ? 'assigned'
+                      : spaceId
+                        ? `space:${spaceId}`
+                        : 'space:open'
       }
       healthById={{
         [temporarySpace?.id ?? '']: spaceHealth,
@@ -582,6 +589,7 @@ export default function Spaces() {
       onNewSpace={() => setCreating(true)}
       linked={linked}
       onHome={SHOW_HOME ? () => jumpTo('home') : undefined}
+      onAssigned={SHOW_HOME ? () => jumpTo('assigned') : undefined}
       onOpenSpace={openSpace}
       onOpenChild={openChild}
     />
@@ -611,8 +619,24 @@ export default function Spaces() {
         environment={environment}
         rollup={environment.compareRollup ? rollup : 'safe'}
         onOpenSpace={openSpace}
+        myTasks={myTasksFor(useCase)}
+        onViewMyTasks={() => jumpTo('assigned')}
+        attention={homeAttentionFor(useCase)}
+        onOpenAttention={(item) => {
+          if (item.target.type === 'assigned') jumpTo('assigned');
+          else if (item.target.type === 'channel')
+            openChild({
+              spaceId: temporarySpace?.id ?? '',
+              id: `channel:${item.target.name}`,
+              name: item.target.name,
+              kind: 'Channel',
+            });
+          else if (temporarySpace) openSpace(temporarySpace.id);
+        }}
       />
     );
+  } else if (screen === 'assigned') {
+    body = <AssignedScene tasks={myTasksFor(useCase)} />;
   } else if (screen === 'channel') {
     body = null;
   } else if (screen === 'page' && pageTitle) {
@@ -814,7 +838,13 @@ export default function Spaces() {
             arranging={arranging}
           />
         ) : null}
-        {screen === 'board' ? (
+        {screen === 'board' && pack.groupPlaybook === 'Mission' ? (
+          <MissionBoard
+            missions={visible.workstreams}
+            stages={pack.lifecycle}
+          />
+        ) : null}
+        {screen === 'board' && pack.groupPlaybook !== 'Mission' ? (
           <BoardScene
             story={story}
             onStoryChange={updateStory}
