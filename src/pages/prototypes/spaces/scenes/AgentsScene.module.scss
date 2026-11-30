@@ -18,7 +18,8 @@
   }
 
   &__listening {
-    padding: var(--spacing-xs) var(--spacing-xxl);
+    padding: var(--spacing-xs) var(--spacing-xxl) var(--spacing-xs)
+      var(--spacing-l);
     border-bottom: 1px solid rgba(var(--center-channel-color-rgb), 0.12);
   }
 
@@ -39,9 +40,23 @@
   &__filters {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-xs);
-    padding: var(--spacing-s) var(--spacing-m);
-    border-bottom: 1px solid rgba(var(--center-channel-color-rgb), 0.08);
+    padding: 0 var(--spacing-m);
+
+    // Tabs sit against each other: no gap beyond their own padding.
+    :global([class*='tabs--appearance-underlined'])
+      :global([class*='tabs__tab-list']) {
+      gap: 0;
+    }
+
+    // Smaller tab labels (12px).
+    :global([class*='tabs__tab-label']) {
+      font-size: var(--font-size-75);
+    }
+
+    // The popover wrapper adds room for a toolbar; here it would make the row taller.
+    :global([class*='board-menu']) {
+      padding-bottom: 0;
+    }
   }
 
   &__agent-filter {
@@ -56,6 +71,27 @@
 
   &__row {
     width: 100%;
+
+    :global([class*='menu-item__label']) {
+      font-weight: var(--font-weight-semibold);
+    }
+
+    // A larger unread badge: the default is hard to see beside a bold title.
+    :global([class*='mention-badge']) {
+      min-width: var(--spacing-l);
+      height: var(--spacing-l);
+      padding: 0 var(--spacing-xxs);
+      font-size: var(--font-size-75);
+      line-height: var(--spacing-l);
+    }
+
+    // A preview of the latest message: two lines, then cut off.
+    :global([class*='menu-item__secondary-label-below']) {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
   }
 
   &__time {
@@ -220,6 +256,6 @@
   }
 
   &__composer {
-    padding: var(--spacing-s) var(--spacing-xxl) var(--spacing-m);
+    padding: 0 var(--spacing-xxl) var(--spacing-xxl);
   }
 }

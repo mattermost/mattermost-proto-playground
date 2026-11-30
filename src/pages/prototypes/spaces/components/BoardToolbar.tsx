@@ -139,12 +139,15 @@ export function BoardViewTabs({
 }
 
 /** A trigger and its popover menu, closed by choosing, Escape or a click outside. */
-function Menu({
+export function Menu({
   trigger,
   children,
+  align = 'start',
 }: {
   trigger: (open: boolean, toggle: () => void) => ReactNode;
   children: (close: () => void) => ReactNode;
+  /** Which edge of the trigger the menu lines up with. */
+  align?: 'start' | 'end';
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -161,7 +164,11 @@ function Menu({
   return (
     <div className={styles['board-menu']} ref={ref}>
       {trigger(open, () => setOpen((value) => !value))}
-      <div className={styles['board-menu__surface']}>
+      <div
+        className={`${styles['board-menu__surface']} ${
+          align === 'end' ? styles['board-menu__surface--end'] : ''
+        }`}
+      >
         <PopoverMenu open={open} role="menu">
           {children(close)}
         </PopoverMenu>

@@ -27,4 +27,8 @@
     background: var(--button-bg);
     color: var(--button-color);
   }
+
+  &--round {
+    border-radius: var(--radius-pill);
+  }
 }

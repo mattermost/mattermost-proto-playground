@@ -123,7 +123,9 @@ export function AgentMessages({
         }
       >
         <Message
-          avatar={agent ? <AgentAvatar agent={agent} size="large" /> : null}
+          avatar={
+            agent ? <AgentAvatar agent={agent} size="large" round /> : null
+          }
           avatarSrc={person?.avatar}
           avatarAlt={agent?.name ?? person?.name ?? message.by}
           username={agent?.name ?? person?.name ?? message.by}

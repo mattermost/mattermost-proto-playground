@@ -1,0 +1,9 @@
+.chat-scroll {
+  // Content gathers at the bottom, like a chat room.
+  &__body {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 100%;
+  }
+}

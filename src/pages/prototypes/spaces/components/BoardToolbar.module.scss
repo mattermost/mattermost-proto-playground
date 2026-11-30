@@ -83,6 +83,12 @@
     left: 0;
     min-width: calc(var(--spacing-xxxxxl) * 4);
     transform-origin: top left;
+
+    &--end {
+      right: 0;
+      left: auto;
+      transform-origin: top right;
+    }
   }
 }
 

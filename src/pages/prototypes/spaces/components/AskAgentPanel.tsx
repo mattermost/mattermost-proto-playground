@@ -83,7 +83,7 @@ export function AskAgentPanel({
         ) : (
           <div className={styles['ask-agent__body']}>
             <div className={styles['ask-agent__intro']}>
-              <AgentAvatar agent={agent} size="large" />
+              <AgentAvatar agent={agent} size="large" round />
               <p className={styles['ask-agent__lede']}>
                 {agent.name} watches everything in {spaceName}. Ask it what
                 needs you, what changed, or who owns what.

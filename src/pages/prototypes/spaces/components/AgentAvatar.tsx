@@ -25,18 +25,21 @@ export function AgentAvatar({
   size = 'medium',
   plain = false,
   iconSize,
+  round = false,
 }: {
   agent: Pick<SpaceAgent, 'glyph' | 'lead' | 'name'>;
   size?: 'small' | 'medium' | 'large';
   /** No filled tile for the lead: the same soft tile as every other row's icon. */
   plain?: boolean;
   iconSize?: '12' | '16' | '20';
+  /** A circle, for an avatar beside a message or a name. */
+  round?: boolean;
 }) {
   return (
     <span
       className={`${styles['agent-avatar']} ${styles[`agent-avatar--${size}`]} ${
         agent.lead && !plain ? styles['agent-avatar--lead'] : ''
-      }`}
+      } ${round ? styles['agent-avatar--round'] : ''}`}
       role="img"
       aria-label={agent.name}
     >

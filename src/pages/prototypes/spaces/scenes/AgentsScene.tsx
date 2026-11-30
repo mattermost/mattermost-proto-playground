@@ -5,22 +5,22 @@ import { EmptyState } from '@mattermost/compass-ui/components/empty-state';
 import { Icon } from '@mattermost/compass-ui/components/icon';
 import { MenuItem } from '@mattermost/compass-ui/components/menu-item';
 import { Scrollbar } from '@mattermost/compass-ui/components/scrollbar';
+import { Dropdown } from '@mattermost/compass-ui/components/dropdown';
 import { Tabs } from '@mattermost/compass-ui/components/tabs';
-import { Select } from '@mattermost/compass-ui/components/select';
 import { Tag } from '@mattermost/compass-ui/components/tag';
 import { UserAvatar } from '@mattermost/compass-ui/components/user-avatar';
 import AccountOutlineIcon from '@mattermost/compass-icons/components/account-outline';
-import CheckCircleIcon from '@mattermost/compass-icons/components/check-circle';
-import ClockOutlineIcon from '@mattermost/compass-icons/components/clock-outline';
 import FileTextOutlineIcon from '@mattermost/compass-icons/components/file-text-outline';
 import ForumOutlineIcon from '@mattermost/compass-icons/components/forum-outline';
 import GlobeIcon from '@mattermost/compass-icons/components/globe';
 import LayersOutlineIcon from '@mattermost/compass-icons/components/layers-outline';
 import PlayOutlineIcon from '@mattermost/compass-icons/components/play-outline';
-import PlusIcon from '@mattermost/compass-icons/components/plus';
 import SourceBranchIcon from '@mattermost/compass-icons/components/source-branch';
 import { AgentAvatar } from '../components/AgentAvatar';
 import { ListeningTo } from '../components/ListeningTo';
+import { Menu } from '../components/BoardToolbar';
+import { ChatScroll } from '../components/ChatScroll';
+import { WorkConversation } from '../components/WorkConversation';
 import { AgentChatBox } from '../components/AgentChatBox';
 import { AgentMessages as Messages } from '../components/AgentMessages';
 import CreationOutlineIcon from '@mattermost/compass-icons/components/creation-outline';
@@ -31,9 +31,9 @@ import {
   answerWork,
   approveWork,
   askAboutWork,
+  latestMessage,
   nowLabel,
   sendChat,
-  waitingOnYou,
   type AgentChat,
   type AgentWorkItem,
   type SpaceAgent,
@@ -93,23 +93,6 @@ function roleOf(agent: SpaceAgent, agents: SpaceAgent[]) {
   return `Added by ${nameOf(agent.addedBy, agents)}`;
 }
 
-/** "Ops agent runs this Space and hands work to SITREP agent and Fuel watch." */
-function teamLine(agents: SpaceAgent[]) {
-  const lead = agents.find((agent) => agent.lead);
-  if (!lead) {
-    return `${agents.length} ${agents.length === 1 ? 'agent works' : 'agents work'} across runs, channels and pages.`;
-  }
-  const helpers = agents
-    .filter((agent) => agent.reportsTo === lead.id)
-    .map((agent) => agent.name);
-  if (!helpers.length) return `${lead.name} runs this Space.`;
-  const list =
-    helpers.length > 1
-      ? `${helpers.slice(0, -1).join(', ')} and ${helpers[helpers.length - 1]}`
-      : helpers[0];
-  return `${lead.name} runs this Space and hands work to ${list}.`;
-}
-
 /**
  * Agents in a Space, as an inbox. The header says which agent runs the Space
  * and who it hands work to. The list mixes their work with the chats people had
@@ -130,7 +113,6 @@ export default function AgentsScene({
   // A new chat with this agent, before its first message.
   const [drafting, setDrafting] = useState<string | null>(null);
   const lead = agents.agents.find((agent) => agent.lead);
-  const waiting = waitingOnYou(agents);
 
   const rows = useMemo(() => {
     const byAgent = <T extends { agentId: string }>(items: T[]) =>
@@ -176,22 +158,13 @@ export default function AgentsScene({
         spaceName={spaceName}
         glyph={<CreationOutlineIcon />}
         title="Agents"
-        meta={
-          agents.agents.length
-            ? `${teamLine(agents.agents)} ${
-                waiting
-                  ? `${waiting} ${waiting === 1 ? 'thing waits' : 'things wait'} on you.`
-                  : 'Nothing waits on you.'
-              }`
-            : 'Agents you add here work across the runs, channels and pages in this Space.'
-        }
         onOpenSpace={onOpenSpace}
         aside={
           agents.agents.length ? (
             <div className={styles['agents__actions']}>
               {lead ? (
                 <Button
-                  emphasis="tertiary"
+                  emphasis="primary"
                   size="small"
                   leadingIcon={<Icon glyph={<ForumOutlineIcon />} />}
                   onClick={() => startChat(lead.id)}
@@ -199,14 +172,6 @@ export default function AgentsScene({
                   New chat
                 </Button>
               ) : null}
-              <Button
-                emphasis="primary"
-                size="small"
-                leadingIcon={<Icon glyph={<PlusIcon />} />}
-                onClick={onAddAgent}
-              >
-                Add an agent
-              </Button>
             </div>
           ) : null
         }
@@ -244,38 +209,74 @@ export default function AgentsScene({
             >
               <div className={styles['agents__filters']}>
                 <Tabs
+                  appearance="underlined"
                   aria-label="Show"
+                  controls={
+                    agents.agents.length > 1 ? (
+                      <Menu
+                        align="end"
+                        trigger={(open, toggle) => (
+                          <Dropdown
+                            size="small"
+                            isOpen={open}
+                            aria-label="Show work from"
+                            aria-haspopup="menu"
+                            aria-expanded={open}
+                            onClick={toggle}
+                          >
+                            {agentFilter
+                              ? (agentOf(agentFilter)?.name ?? 'All agents')
+                              : 'All agents'}
+                          </Dropdown>
+                        )}
+                      >
+                        {(close) => (
+                          <>
+                            <MenuItem
+                              role="menuitemradio"
+                              aria-checked={!agentFilter}
+                              label="All agents"
+                              leadingElement={false}
+                              trailingElement={!agentFilter}
+                              onClick={() => {
+                                setAgentFilter(null);
+                                close();
+                              }}
+                            />
+                            {agents.agents.map((agent) => (
+                              <MenuItem
+                                key={agent.id}
+                                role="menuitemradio"
+                                aria-checked={agentFilter === agent.id}
+                                label={agent.name}
+                                secondaryLabel={roleOf(agent, agents.agents)}
+                                leadingVisual={
+                                  <AgentAvatar
+                                    agent={agent}
+                                    size="small"
+                                    plain
+                                  />
+                                }
+                                trailingElement={agentFilter === agent.id}
+                                onClick={() => {
+                                  setAgentFilter(agent.id);
+                                  close();
+                                }}
+                              />
+                            ))}
+                          </>
+                        )}
+                      </Menu>
+                    ) : undefined
+                  }
                   activeKey={filter}
                   onChange={(key) => setFilter(key as Filter)}
                   tabs={[
                     { key: 'all', label: 'All' },
                     { key: 'working', label: 'Working' },
                     { key: 'done', label: 'Done' },
-                    { key: 'chats', label: 'Chats' },
                   ]}
                 />
-                {agents.agents.length > 1 ? (
-                  <Select
-                    className={styles['agents__agent-filter']}
-                    aria-label="Show work from"
-                    size="small"
-                    value={agentFilter ?? 'all'}
-                    onChange={(value) =>
-                      setAgentFilter(value === 'all' ? null : value)
-                    }
-                    options={[
-                      { value: 'all', label: 'All agents' },
-                      ...agents.agents.map((agent) => ({
-                        value: agent.id,
-                        label: agent.name,
-                        leadingVisual: (
-                          <AgentAvatar agent={agent} size="small" />
-                        ),
-                        secondaryLabel: roleOf(agent, agents.agents),
-                      })),
-                    ]}
-                  />
-                ) : null}
               </div>
               <Scrollbar>
                 <div className={styles['agents__rows']}>
@@ -290,7 +291,7 @@ export default function AgentsScene({
                           key={row.item.id}
                           className={styles['agents__row']}
                           label={row.item.title}
-                          secondaryLabel={`${agent?.name ?? ''} · ${row.item.where.name} · ${row.item.updated}`}
+                          secondaryLabel={`${agent?.name ?? 'Agent'}: ${latestMessage(row.item)}`}
                           leadingVisual={
                             agent ? (
                               <AgentAvatar agent={agent} size="medium" plain />
@@ -453,8 +454,11 @@ function WorkDetail({
   const assignee = item.assignedTo ? PEOPLE[item.assignedTo] : undefined;
   return (
     <div className={styles['agents__pane']}>
-      <Scrollbar>
-        <div className={styles['agents__pane-body']}>
+      <ChatScroll
+        bodyClassName={styles['agents__pane-body']}
+        watch={`${item.id}:${item.state}:${item.messages?.length ?? 0}:${item.steps.filter((step) => step.done).length}`}
+      >
+        <>
           <div className={styles['agents__title-row']}>
             <h2 className={styles['agents__title']}>{item.title}</h2>
             <Tag
@@ -466,7 +470,7 @@ function WorkDetail({
           <ul className={styles['agents__facts']}>
             {agent ? (
               <li>
-                <AgentAvatar agent={agent} size="small" plain />
+                <AgentAvatar agent={agent} size="small" plain round />
                 <strong>{agent.name}</strong>
                 <span>· {item.updated}</span>
               </li>
@@ -500,89 +504,14 @@ function WorkDetail({
             ) : null}
           </ul>
 
-          {item.question ? (
-            <div
-              className={`${styles['agents__callout']} ${styles['agents__callout--warning']}`}
-            >
-              <span className={styles['agents__callout-label']}>
-                {agent?.name ?? 'The agent'} needs you
-              </span>
-              <p>{item.question.text}</p>
-              <div className={styles['agents__callout-actions']}>
-                {item.question.options.map((option) => (
-                  <Button
-                    key={option}
-                    emphasis="tertiary"
-                    size="small"
-                    onClick={() => onAnswer(option)}
-                  >
-                    {option}
-                  </Button>
-                ))}
-              </div>
-            </div>
-          ) : null}
-
-          {item.answered ? (
-            <p className={styles['agents__note']}>
-              {nameOf(item.answered.by, agents)} chose{' '}
-              <strong>{item.answered.option}</strong>. {agent?.name} is setting
-              it up.
-            </p>
-          ) : null}
-
-          {item.result ? (
-            <div className={styles['agents__callout']}>
-              <span className={styles['agents__callout-label']}>
-                {item.state === 'done' ? 'Posted' : 'Draft'}
-              </span>
-              <p>{item.result.text}</p>
-              {item.state === 'ready' ? (
-                <div className={styles['agents__callout-actions']}>
-                  <Button emphasis="primary" size="small" onClick={onApprove}>
-                    {item.result.approve}
-                  </Button>
-                </div>
-              ) : item.outcome ? (
-                <p className={styles['agents__note']}>{item.outcome}</p>
-              ) : null}
-            </div>
-          ) : item.outcome && item.state === 'done' ? (
-            <p className={styles['agents__note']}>{item.outcome}</p>
-          ) : null}
-
-          <section aria-label="Steps">
-            <h3 className={styles['agents__subhead']}>Steps</h3>
-            <ol className={styles['agents__steps']}>
-              {item.steps.map((step) => (
-                <li
-                  key={step.label}
-                  className={`${styles['agents__step']} ${
-                    step.done ? styles['agents__step--done'] : ''
-                  }`}
-                >
-                  <Icon
-                    size="16"
-                    glyph={
-                      step.done ? <CheckCircleIcon /> : <ClockOutlineIcon />
-                    }
-                  />
-                  <span>{step.label}</span>
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          {item.messages?.length ? (
-            <section aria-label="Questions about this">
-              <h3 className={styles['agents__subhead']}>
-                Questions about this
-              </h3>
-              <Messages messages={item.messages} agents={agents} />
-            </section>
-          ) : null}
-        </div>
-      </Scrollbar>
+          <WorkConversation
+            item={item}
+            agents={agents}
+            onAnswer={onAnswer}
+            onApprove={onApprove}
+          />
+        </>
+      </ChatScroll>
       <div className={styles['agents__composer']}>
         <AgentChatBox
           placeholder={`Ask ${agent?.name ?? 'the agent'} about this`}
@@ -610,8 +539,11 @@ function ChatDetail({
 }) {
   return (
     <div className={styles['agents__pane']}>
-      <Scrollbar>
-        <div className={styles['agents__pane-body']}>
+      <ChatScroll
+        bodyClassName={styles['agents__pane-body']}
+        watch={`${chat?.id ?? 'new'}:${chat?.messages.length ?? 0}`}
+      >
+        <>
           {chat ? (
             <>
               <div className={styles['agents__title-row']}>
@@ -653,8 +585,8 @@ function ChatDetail({
               ) : null}
             </>
           )}
-        </div>
-      </Scrollbar>
+        </>
+      </ChatScroll>
       <div className={styles['agents__composer']}>
         <AgentChatBox
           placeholder={`Message ${agent?.name ?? 'the agent'}`}

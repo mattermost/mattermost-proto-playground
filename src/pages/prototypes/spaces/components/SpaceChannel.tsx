@@ -1,6 +1,6 @@
 import { Message, MessageInput } from '@mattermost/compass-proto';
-import { Scrollbar } from '@mattermost/compass-ui/components/scrollbar';
 import { PEOPLE, SPACE } from '../spacesData';
+import { ChatScroll } from './ChatScroll';
 import styles from './SpaceChannel.module.scss';
 
 const POSTS = [
@@ -42,25 +42,27 @@ export function SpaceChannel({ name, channel, posts }: SpaceChannelProps) {
 
   return (
     <>
-      <Scrollbar className={styles['space-channel__scroll']}>
-        <div className={styles['space-channel__posts']}>
-          {feed.map((p) => {
-            const person = PEOPLE[p.by]!;
-            return (
-              <Message
-                key={p.at}
-                avatarSrc={person.avatar}
-                avatarAlt={person.name}
-                username={person.name}
-                timestamp={p.at}
-                isBot={person.isBot}
-              >
-                {p.text}
-              </Message>
-            );
-          })}
-        </div>
-      </Scrollbar>
+      <ChatScroll
+        className={styles['space-channel__scroll']}
+        bodyClassName={styles['space-channel__posts']}
+        watch={feed.length}
+      >
+        {feed.map((p) => {
+          const person = PEOPLE[p.by]!;
+          return (
+            <Message
+              key={p.at}
+              avatarSrc={person.avatar}
+              avatarAlt={person.name}
+              username={person.name}
+              timestamp={p.at}
+              isBot={person.isBot}
+            >
+              {p.text}
+            </Message>
+          );
+        })}
+      </ChatScroll>
       <div className={styles['space-channel__composer']}>
         <MessageInput
           placeholder={`Write to ${channel ?? name ?? SPACE.shortName}`}
