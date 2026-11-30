@@ -344,7 +344,6 @@ export default function OverviewScene({
       titleExtra: (
         <Tag label={String(attention.length)} type="danger" size="x-small" />
       ),
-      aside: 'Across this Space',
       glyph: <AlertOutlineIcon />,
       detail: 'Blocked work and decisions',
       body: (
@@ -473,7 +472,14 @@ export default function OverviewScene({
                           className={`${styles['spaces__row']} ${styles['spaces__row-button']}`}
                           onClick={() => onOpenAgents?.(item.id)}
                         >
-                          {agent ? <AgentAvatar agent={agent} /> : null}
+                          {agent ? (
+                            <AgentAvatar
+                              agent={agent}
+                              size="large"
+                              iconSize="20"
+                              plain
+                            />
+                          ) : null}
                           <span className={styles['spaces__row-main']}>
                             <span className={styles['spaces__row-title']}>
                               {item.title}
@@ -650,7 +656,9 @@ export default function OverviewScene({
   const scroll = (
     <Scrollbar className={styles['spaces__scroll']}>
       <div ref={headerRef}>{headerWithMetrics}</div>
-      <div className={styles['spaces__body']}>
+      <div
+        className={`${styles['spaces__body']} ${styles['spaces__body--under-header']}`}
+      >
         <Dashboard
           items={items}
           sections={board.sections}

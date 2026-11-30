@@ -5,7 +5,7 @@
   align-items: center;
   gap: var(--spacing-xs);
   height: 56px;
-  padding: var(--spacing-m);
+  padding: var(--spacing-m) var(--spacing-m) var(--spacing-m) var(--spacing-l);
   border-bottom: 1px solid rgba(var(--center-channel-color-rgb), 0.16);
   background-color: var(--center-channel-bg);
 
@@ -32,6 +32,14 @@
     flex: none;
     align-self: center;
     white-space: nowrap;
+  }
+
+  // Quieter than a link: the Space is context, not an action. Nested so it
+  // outranks the Button's own link colour.
+  & &__space {
+    --button-fg: rgba(var(--center-channel-color-rgb), 0.75);
+
+    color: rgba(var(--center-channel-color-rgb), 0.75);
   }
 
   &__actions {

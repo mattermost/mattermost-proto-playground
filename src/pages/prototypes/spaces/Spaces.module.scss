@@ -29,6 +29,12 @@
     width: 100%;
     height: 100%;
     min-height: 0;
+
+    // Items in a Space aren't favorited one by one: the Space is.
+    :global([aria-label='Add to favorites']),
+    :global([aria-label='Remove from favorites']) {
+      display: none;
+    }
   }
 
   // Same stage as the call prototypes: flex centering and padding, so the
@@ -95,6 +101,11 @@
     flex-direction: column;
     gap: var(--spacing-xl);
     padding: var(--spacing-xl) var(--spacing-xxl) var(--spacing-xxxxl);
+
+    // Under the Space header, which already leaves room below the phase bar.
+    &--under-header {
+      padding-top: 0;
+    }
   }
 
   &__grid {

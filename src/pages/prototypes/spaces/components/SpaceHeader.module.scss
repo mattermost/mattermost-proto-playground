@@ -3,7 +3,6 @@
   flex-direction: column;
   gap: var(--spacing-xs);
   padding: var(--spacing-xl) var(--spacing-xxl) 0;
-  border-bottom: 1px solid rgba(var(--center-channel-color-rgb), 0.12);
 
   &__eyebrow {
     display: flex;
@@ -59,7 +58,10 @@
     display: flex;
     align-items: center;
     gap: var(--spacing-l);
-    padding-block: var(--spacing-xs) var(--spacing-xl);
+    margin: var(--spacing-xs) 0 var(--spacing-xl);
+    padding: var(--spacing-m) var(--spacing-l);
+    border-radius: var(--radius-l);
+    background: rgba(var(--center-channel-color-rgb), 0.06);
     font-size: var(--font-size-75);
   }
 
@@ -170,7 +172,7 @@
     border: 1px solid rgba(var(--center-channel-color-rgb), 0.24);
     font-size: var(--font-size-75);
     border-radius: var(--radius-full);
-    background: var(--center-channel-bg);
+    background: transparent;
     font-weight: var(--font-weight-semibold);
   }
 
@@ -224,7 +226,12 @@
   &__step--current &__marker {
     margin-inline: var(--spacing-xxxs) var(--spacing-xxs);
     box-shadow:
-      0 0 0 var(--spacing-xxxxs) var(--center-channel-bg),
+      0 0 0 var(--spacing-xxxxs)
+        color-mix(
+          in srgb,
+          var(--center-channel-color) 6%,
+          var(--center-channel-bg)
+        ),
       0 0 0 var(--spacing-xxxs) var(--button-bg);
   }
 

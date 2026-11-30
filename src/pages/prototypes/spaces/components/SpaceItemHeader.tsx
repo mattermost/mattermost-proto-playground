@@ -1,10 +1,7 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Button } from '@mattermost/compass-ui/components/button';
 import { Icon } from '@mattermost/compass-ui/components/icon';
-import { IconButton } from '@mattermost/compass-ui/components/icon-button';
 import LayersOutlineIcon from '@mattermost/compass-icons/components/layers-outline';
-import StarIcon from '@mattermost/compass-icons/components/star';
-import StarOutlineIcon from '@mattermost/compass-icons/components/star-outline';
 import styles from './SpaceItemHeader.module.scss';
 
 export interface SpaceItemHeaderProps {
@@ -22,7 +19,7 @@ export interface SpaceItemHeaderProps {
 
 /**
  * The header for every object in a Space that is not a channel: the same
- * 56px bar as the channel header, with a favorite star, the object's glyph,
+ * 56px bar as the channel header, with the object's glyph,
  * its title, and its actions at the right.
  */
 export function SpaceItemHeader({
@@ -33,16 +30,8 @@ export function SpaceItemHeader({
   children,
   actions,
 }: SpaceItemHeaderProps) {
-  const [favorited, setFavorited] = useState(false);
   return (
     <header className={styles['space-item-header']}>
-      <IconButton
-        size="small"
-        icon={<Icon glyph={favorited ? <StarIcon /> : <StarOutlineIcon />} />}
-        aria-label={favorited ? 'Remove from favorites' : 'Add to favorites'}
-        aria-pressed={favorited}
-        onClick={() => setFavorited((on) => !on)}
-      />
       <Icon
         className={styles['space-item-header__glyph']}
         glyph={glyph}
