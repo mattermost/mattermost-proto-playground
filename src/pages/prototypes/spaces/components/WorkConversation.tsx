@@ -20,6 +20,7 @@ function AgentSays({
   return (
     <Message
       avatar={agent ? <AgentAvatar agent={agent} size="large" round /> : null}
+      avatarAlt={agent?.name ?? 'Agent'}
       username={agent?.name ?? 'Agent'}
       timestamp={at}
       isBot
@@ -105,7 +106,7 @@ export function WorkConversation({
         <>
           <Message
             avatarSrc={asker?.avatar}
-            avatarAlt={asker?.name}
+            avatarAlt={asker?.name ?? item.answered.by}
             username={asker?.name ?? item.answered.by}
             timestamp={item.updated}
             showMessageActions={false}
