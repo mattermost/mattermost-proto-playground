@@ -13,6 +13,7 @@ import { Select } from '@mattermost/compass-ui/components/select';
 import SceneSwitcher from '@/components/navigation/SceneSwitcher/SceneSwitcher';
 import { usePrototypeChrome } from '@/contexts/PrototypeChromeContext';
 import { AddAgentModal } from './components/AddAgentModal';
+import { AgentChatBox } from './components/AgentChatBox';
 import { AskAgentButton, AskAgentPanel } from './components/AskAgentPanel';
 import { EditDashboardButton } from './components/Dashboard';
 import {
@@ -21,6 +22,8 @@ import {
 } from './components/dashboardLayout';
 import { NewSpaceModal } from './components/NewSpaceModal';
 import { SpaceChannel } from './components/SpaceChannel';
+import PageScene from './scenes/PageScene';
+import { docFor } from './spaceDocs';
 import { SpaceChildHeader } from './components/SpaceChildHeader';
 import { SpaceHeader } from './components/SpaceHeader';
 import { SpacesSidebar, type SidebarChild } from './components/SpacesSidebar';
@@ -70,12 +73,12 @@ type ScreenId =
   | 'channel'
   | 'board'
   | 'run'
+  | 'page'
   | 'decision'
   | 'close';
 
-// Home is Matt's surface. Hidden here so this branch shows only the Space
-// work. Flip to true to bring the Home tab and sidebar row back.
-const SHOW_HOME = false;
+// Home is Matt's surface. Flip to false to hide the Home tab and sidebar row.
+const SHOW_HOME = true;
 
 // Agents isn't listed: it opens from the Agents row under each Space in the
 // sidebar, and the switcher is already as wide as the top bar allows.
@@ -122,6 +125,13 @@ function agentsNode(spaceId: string, agents: SpaceAgents): RollupNode {
   };
 }
 
+// Rows left out of the sidebar. They still open from the overview panels.
+const HIDDEN_IN_SIDEBAR = new Set([
+  'MSN-104 ISR Orbit',
+  'Intercept',
+  'channel:msn-101-tanker',
+]);
+
 export default function Spaces() {
   const { setCenterSlot, setStartSlot } = usePrototypeChrome();
   const [useCase, setUseCase] = useState<UseCaseId>('a');
@@ -129,6 +139,7 @@ export default function Spaces() {
   const [screen, setScreen] = useState<ScreenId>(SHOW_HOME ? 'home' : 'space');
   const [spaceId, setSpaceId] = useState<string | null>(null);
   const [childId, setChildId] = useState<string | null>(null);
+  const [pageTitle, setPageTitle] = useState<string | null>(null);
   const [channelName, setChannelName] = useState<string | null>(null);
   const [runId, setRunId] = useState<string | null>(null);
   const [story, setStory] = useState<StoryState>(() => presetFor('day'));
@@ -312,6 +323,32 @@ export default function Spaces() {
   const askChat = askChatId
     ? spaceAgents.chats.find((chat) => chat.id === askChatId)
     : undefined;
+  // Sends a message to the lead agent and opens the chat in the Ask panel.
+  const askAgent = leadAgent
+    ? (text: string) => {
+        const { next, chatId } = sendChat(
+          spaceAgents,
+          { agentId: leadAgent.id },
+          text,
+          ME.id,
+          nowLabel(),
+        );
+        updateAgents(next);
+        setAskChatId(chatId);
+        setAsking(true);
+      }
+    : undefined;
+  const askBox =
+    leadAgent && askAgent ? (
+      <div className={styles['spaces__ask-box']}>
+        <AgentChatBox
+          placeholder={`Ask ${agentSpaceCreated ? agentSpaceName : pack.name} agent`}
+          label={`Ask ${agentSpaceCreated ? agentSpaceName : pack.name} agent`}
+          compact
+          onSend={askAgent}
+        />
+      </div>
+    ) : null;
   const askButton = leadAgent ? (
     <AskAgentButton open={asking} onToggle={() => setAsking((on) => !on)} />
   ) : null;
@@ -370,6 +407,11 @@ export default function Spaces() {
       setScreen('board');
       return;
     }
+    if (kind === 'page') {
+      setPageTitle(child.name);
+      setScreen('page');
+      return;
+    }
     if (kind === 'run') {
       setRunId(child.id);
       setScreen('run');
@@ -383,8 +425,11 @@ export default function Spaces() {
     setScreen('space');
   }, []);
 
-  // The open temporary Space lists what it holds: its runs, channels and
-  // pages, in that order.
+  // BLUE HARBOR tracks missions; other Spaces keep a plain board.
+  const boardName = useCase === 'a' ? 'Mission tracking board' : 'Board';
+
+  // The open temporary Space lists what it holds: agents, its board, runs,
+  // channels and pages, in that order.
   const linked = useMemo(() => {
     const space = environment.spaces.find(
       (item) => item.tenure === 'temporary',
@@ -395,6 +440,7 @@ export default function Spaces() {
       : pack.channels.filter((channel) => !channel.restricted);
     const nodes: RollupNode[] = [
       agentsNode(space.id, agentsFor(agentStore, useCase, space.id, false)),
+      { id: 'board', name: boardName, kind: 'Board' },
       ...visible.runs.map((run) => ({
         id: run.id,
         name: run.title,
@@ -411,9 +457,13 @@ export default function Spaces() {
         name: page.title,
         kind: 'Page',
       })),
-    ];
+    ].filter(
+      (node) =>
+        !HIDDEN_IN_SIDEBAR.has(node.name) && !HIDDEN_IN_SIDEBAR.has(node.id),
+    );
     return { spaceId: space.id, nodes };
   }, [
+    boardName,
     environment.spaces,
     visible.runs,
     pack,
@@ -509,13 +559,15 @@ export default function Spaces() {
             ? `child:${createdRun.run.id}`
             : screen === 'run' && openRun
               ? `child:${openRun.id}`
-              : childId
-                ? `child:${childId}`
-                : screen === 'home'
-                  ? 'home'
-                  : spaceId
-                    ? `space:${spaceId}`
-                    : 'space:open'
+              : screen === 'board'
+                ? 'child:board'
+                : childId
+                  ? `child:${childId}`
+                  : screen === 'home'
+                    ? 'home'
+                    : spaceId
+                      ? `space:${spaceId}`
+                      : 'space:open'
       }
       healthById={{
         [temporarySpace?.id ?? '']: spaceHealth,
@@ -563,6 +615,18 @@ export default function Spaces() {
     );
   } else if (screen === 'channel') {
     body = null;
+  } else if (screen === 'page' && pageTitle) {
+    const pageFixture = pack.pages.find((item) => item.title === pageTitle);
+    body = (
+      <PageScene
+        key={`${spaceId ?? ''}:${pageTitle}`}
+        title={pageTitle}
+        doc={docFor(pageTitle, pack.name, pageFixture?.by ?? 'ataylor')}
+        updated={pageFixture?.updated ?? 'today'}
+        spaceName={pack.name}
+        onOpenSpace={() => jumpTo('space')}
+      />
+    );
   } else if (screen === 'agents') {
     body = (
       <AgentsScene
@@ -686,13 +750,7 @@ export default function Spaces() {
           screen === 'decision' ? (
             <Chip size="small">Viewing as Alex Reid</Chip>
           ) : screen === 'space' ? (
-            <>
-              {askButton}
-              <EditDashboardButton
-                arranging={arranging}
-                onToggle={() => setArranging((on) => !on)}
-              />
-            </>
+            askBox
           ) : null
         }
       />
@@ -702,9 +760,8 @@ export default function Spaces() {
         {screen === 'board' ? (
           <SpaceChildHeader
             spaceName={pack.name}
-            kind="Board"
-            title={`${pack.shortName} board`}
-            meta={`Every task from every run in the ${pack.type.toLowerCase()}`}
+            glyph={<BullseyeArrowIcon />}
+            title={boardName}
             onOpenSpace={() => jumpTo('space')}
           />
         ) : screen === 'space' ? null : (
@@ -724,6 +781,14 @@ export default function Spaces() {
             agents={spaceAgents}
             onOpenAgents={openAgents}
             onAddAgent={() => setAddingAgent(true)}
+            onOpenChannel={(name) =>
+              openChild({
+                spaceId: spaceId ?? '',
+                id: `channel:${name}`,
+                name,
+                kind: 'Channel',
+              })
+            }
             header={spaceHeader}
             compact={{
               title: pack.name,
@@ -842,33 +907,20 @@ export default function Spaces() {
               <ChannelHeader
                 type="channel"
                 name={channelName ?? pack.primaryChannel}
-                description={`Part of ${channelSpace?.name ?? pack.name}`}
+                description={channelSpace?.name ?? pack.name}
                 memberCount={channelSpace ? 1 : pack.memberIds.length}
               />
               {channelSpace ? (
                 <SpaceChannel
-                  story={story}
                   name={channelSpace.name}
                   channel={channelName ?? undefined}
-                  healthOverride={
-                    channelSpace.status === 'none' ? null : 'nominal'
-                  }
-                  healthLabel={
-                    channelSpace.status === 'none'
-                      ? 'No status. Each run shows its own.'
-                      : 'On track · just created'
-                  }
                   posts={[]}
-                  onOpenSpace={() => openSpace(channelSpace.id)}
                 />
               ) : (
                 <SpaceChannel
-                  story={story}
                   name={pack.shortName}
                   channel={channelName ?? pack.primaryChannel}
-                  healthLabel={HEALTH_LABEL[spaceHealth]}
                   posts={pack.posts}
-                  onOpenSpace={() => jumpTo('space')}
                 />
               )}
             </div>
