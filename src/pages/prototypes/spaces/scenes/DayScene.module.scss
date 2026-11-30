@@ -82,15 +82,4 @@
     margin-left: auto;
     color: rgba(var(--center-channel-color-rgb), 0.56);
   }
-
-  &__since {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-xs);
-    margin: 0;
-    padding: 0 var(--spacing-l) var(--spacing-l)
-      calc(var(--spacing-l) + var(--spacing-m));
-    font-size: var(--font-size-100);
-    line-height: var(--line-height-100);
-  }
 }

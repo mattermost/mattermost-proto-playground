@@ -1,0 +1,9 @@
+.home-attention {
+  // One line, cut off with an ellipsis; the full title is on hover.
+  &__title {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

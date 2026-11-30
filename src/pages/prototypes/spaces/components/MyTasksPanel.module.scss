@@ -7,6 +7,14 @@
     padding: var(--spacing-m) var(--spacing-l);
   }
 
+  // One line, cut off with an ellipsis; the full title is on hover.
+  &__title {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   &__due {
     color: rgba(var(--center-channel-color-rgb), 0.72);
     font-size: var(--font-size-75);

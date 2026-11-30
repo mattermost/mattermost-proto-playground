@@ -48,7 +48,10 @@ export function MyTasksPanel({
           {open.slice(0, max).map((task) => (
             <li key={task.id} className={shared['spaces__row']}>
               <div className={shared['spaces__row-main']}>
-                <span className={shared['spaces__row-title']}>
+                <span
+                  className={`${shared['spaces__row-title']} ${styles['my-tasks__title']}`}
+                  title={task.title}
+                >
                   {task.title}
                 </span>
                 <span className={shared['spaces__row-meta']}>

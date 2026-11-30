@@ -137,9 +137,6 @@ export default function DayScene({
             {environment.dateLabel}
           </span>
           <h1 className={styles['day-scene__title']}>Good morning, Alex</h1>
-          <span className={shared['spaces__muted']}>
-            {environment.title} · {environment.audience}
-          </span>
         </header>
 
         <section
@@ -291,7 +288,6 @@ export default function DayScene({
                 >
                   Reference
                 </h2>
-                <span className={shared['spaces__panel-aside']}>Kept</span>
               </div>
               {standing.length === 0 ? (
                 <p className={styles['day-scene__empty']}>
@@ -358,22 +354,6 @@ export default function DayScene({
                 </div>
               </section>
             ) : null}
-
-            <section
-              className={shared['spaces__panel']}
-              aria-labelledby="rollup-title"
-            >
-              <div className={shared['spaces__panel-header']}>
-                <h2 id="rollup-title" className={shared['spaces__panel-title']}>
-                  Status
-                </h2>
-              </div>
-              <ul className={styles['day-scene__since']}>
-                {environment.callouts.map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
-            </section>
           </div>
         </div>
       </div>

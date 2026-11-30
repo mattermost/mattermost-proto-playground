@@ -8,6 +8,7 @@ import CheckboxMarkedCircleOutlineIcon from '@mattermost/compass-icons/component
 import CreationOutlineIcon from '@mattermost/compass-icons/components/creation-outline';
 import type { AttentionKind, HomeAttentionItem } from '../homeAttention';
 import shared from '../Spaces.module.scss';
+import styles from './HomeAttentionPanel.module.scss';
 
 const KIND: Record<
   AttentionKind,
@@ -55,7 +56,12 @@ export function HomeAttentionPanel({
               <Icon glyph={KIND[item.kind].glyph} size="20" />
             </span>
             <div className={shared['spaces__row-main']}>
-              <span className={shared['spaces__row-title']}>{item.title}</span>
+              <span
+                className={`${shared['spaces__row-title']} ${styles['home-attention__title']}`}
+                title={item.title}
+              >
+                {item.title}
+              </span>
               <span className={shared['spaces__row-meta']}>{item.detail}</span>
               <span className={shared['spaces__row-meta']}>{item.source}</span>
             </div>
