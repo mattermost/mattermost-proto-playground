@@ -76,6 +76,12 @@
     margin: 0 !important;
   }
 
+  // The shell body leaves 4px at the left, which shows as a stripe beside the
+  // product rail. Spaces runs the rail to the edge.
+  &__frame :global([class*='channel-shell__body']) {
+    padding-left: 0;
+  }
+
   // Prototype controls in the top-nav centre slot, beside the use-case switcher.
   &__chrome {
     display: flex;
