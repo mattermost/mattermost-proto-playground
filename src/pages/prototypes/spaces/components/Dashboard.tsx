@@ -832,21 +832,23 @@ export function TextEditor({
 export function EditDashboardButton({
   arranging,
   onToggle,
+  size = 'small',
 }: {
   arranging: boolean;
   onToggle: () => void;
+  size?: 'x-small' | 'small';
 }) {
   return (
     <Button
       emphasis={arranging ? 'secondary' : 'tertiary'}
-      size="small"
+      size={size}
       leadingIcon={
         arranging ? undefined : <Icon glyph={<PencilOutlineIcon />} />
       }
       aria-pressed={arranging}
       onClick={onToggle}
     >
-      {arranging ? 'Done' : 'Edit dashboard'}
+      {arranging ? 'Done' : 'Edit'}
     </Button>
   );
 }

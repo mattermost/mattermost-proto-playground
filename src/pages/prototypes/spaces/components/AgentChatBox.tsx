@@ -10,6 +10,8 @@ export interface AgentChatBoxProps {
   onSend?: (text: string) => void;
   /** Accessible name for the field. */
   label?: string;
+  /** A smaller, lighter pill for use in a header. */
+  compact?: boolean;
 }
 
 /**
@@ -20,6 +22,7 @@ export function AgentChatBox({
   placeholder,
   onSend,
   label = 'Ask about your work',
+  compact = false,
 }: AgentChatBoxProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState('');
@@ -31,7 +34,11 @@ export function AgentChatBox({
   };
 
   return (
-    <div className={styles['agent-chat-box']}>
+    <div
+      className={`${styles['agent-chat-box']} ${
+        compact ? styles['agent-chat-box--compact'] : ''
+      }`}
+    >
       <button
         type="button"
         className={styles['agent-chat-box__plus']}

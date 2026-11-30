@@ -1,4 +1,11 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import {
+  cloneElement,
+  isValidElement,
+  useEffect,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 import { Button } from '@mattermost/compass-ui/components/button';
 import { Icon } from '@mattermost/compass-ui/components/icon';
 import { ProgressBar } from '@mattermost/compass-ui/components/progress-bar';
@@ -13,14 +20,15 @@ import LockOutlineIcon from '@mattermost/compass-icons/components/lock-outline';
 import PlayOutlineIcon from '@mattermost/compass-icons/components/play-outline';
 import PlusIcon from '@mattermost/compass-icons/components/plus';
 import AlertOutlineIcon from '@mattermost/compass-icons/components/alert-outline';
-import ChartLineIcon from '@mattermost/compass-icons/components/chart-line';
 import CheckboxMarkedCircleOutlineIcon from '@mattermost/compass-icons/components/checkbox-marked-circle-outline';
 import RobotHappyIcon from '@mattermost/compass-icons/components/robot-happy';
 import TextBoxOutlineIcon from '@mattermost/compass-icons/components/text-box-outline';
 import { AgentAvatar } from '../components/AgentAvatar';
+import { ListeningTo } from '../components/ListeningTo';
 import { AgentStrip } from '../components/AgentStrip';
 import { AttentionList } from '../components/AttentionList';
-import { MeasureRow, OwnedTasksList } from '../components/ConceptPanels';
+import { OwnedTasksList } from '../components/ConceptPanels';
+import { MetricStrip } from '../components/MetricStrip';
 import { Dashboard } from '../components/Dashboard';
 import {
   placeAt,
@@ -31,7 +39,6 @@ import {
   type Spot,
 } from '../components/dashboardLayout';
 import { textWidget } from '../components/textWidget';
-import { AddMetric } from '../components/AddMetric';
 import {
   CompactHeader,
   type CompactHeaderProps,
@@ -105,6 +112,8 @@ export interface OverviewSceneProps {
   /** Opens the Agents page, on one item when given. */
   onOpenAgents?: (focus?: string | null) => void;
   onAddAgent?: () => void;
+  /** Opens a channel an agent is listening to. */
+  onOpenChannel?: (name: string) => void;
 }
 
 interface RunRowData {
@@ -201,6 +210,7 @@ export default function OverviewScene({
   agents,
   onOpenAgents,
   onAddAgent,
+  onOpenChannel,
 }: OverviewSceneProps) {
   const [headerRef, scrolled] = useScrolledPast<HTMLDivElement>();
   const [arrived, setArrived] = useState(false);
@@ -316,6 +326,8 @@ export default function OverviewScene({
     return org ? [startingReadout(org)] : [];
   });
 
+  const metricsInHeader = Boolean(concept && concept.measures.length);
+
   const handleAttention = (item: AttentionItem) => {
     if (item.kind === 'agent' && item.id.startsWith('agent:'))
       onOpenAgents?.(item.id.slice('agent:'.length));
@@ -394,7 +406,7 @@ export default function OverviewScene({
     agents
       ? {
           id: 'agent',
-          title: 'Agents',
+          title: 'Agent work',
           titleExtra: waitingOnYou(agents) ? (
             <Tag
               label={`${waitingOnYou(agents)} need you`}
@@ -435,6 +447,17 @@ export default function OverviewScene({
                   </>
                 ) : null}
               </p>
+              <div className={styles['spaces__panel-listening']}>
+                <ListeningTo
+                  agents={agents.agents}
+                  max={4}
+                  onOpen={(item) =>
+                    item.kind === 'channel'
+                      ? onOpenChannel?.(item.name)
+                      : onOpenAgents?.()
+                  }
+                />
+              </div>
               <ul className={styles['spaces__list']}>
                 {[...agents.work]
                   .sort((a, b) => STATE_ORDER[a.state] - STATE_ORDER[b.state])
@@ -490,46 +513,6 @@ export default function OverviewScene({
             </div>
           ),
         },
-    ...(concept && concept.measures.length
-      ? [
-          {
-            id: 'measures',
-            title: 'Metrics',
-            aside: 'From the metric library',
-            glyph: <ChartLineIcon />,
-            detail: 'Elapsed time, counts, progress, freshness',
-            body: (
-              <>
-                <ul className={styles['spaces__list']}>
-                  {[...concept.measures, ...boardMetrics].map((m) => (
-                    <MeasureRow key={m.id} measure={m} />
-                  ))}
-                </ul>
-                <AddMetric
-                  taken={[
-                    ...concept.measures.map((m) => m.name),
-                    ...(board.metrics ?? []),
-                  ]}
-                  added={[...addedMetrics, ...(board.newMetrics ?? [])]}
-                  onAdd={(id) =>
-                    onBoardChange({
-                      ...board,
-                      metrics: [...(board.metrics ?? []), id],
-                    })
-                  }
-                  onCreate={(metric) =>
-                    onBoardChange({
-                      ...board,
-                      metrics: [...(board.metrics ?? []), metric.id],
-                      newMetrics: [...(board.newMetrics ?? []), metric],
-                    })
-                  }
-                />
-              </>
-            ),
-          },
-        ]
-      : []),
     {
       id: 'channels',
       title: 'Channels',
@@ -654,9 +637,19 @@ export default function OverviewScene({
       })),
   ];
 
+  // The metrics sit in the Space header, under the outcome.
+  const headerWithMetrics =
+    metricsInHeader && isValidElement(header)
+      ? cloneElement(header as ReactElement<{ metrics?: ReactNode }>, {
+          metrics: (
+            <MetricStrip measures={[...concept!.measures, ...boardMetrics]} />
+          ),
+        })
+      : header;
+
   const scroll = (
     <Scrollbar className={styles['spaces__scroll']}>
-      <div ref={headerRef}>{header}</div>
+      <div ref={headerRef}>{headerWithMetrics}</div>
       <div className={styles['spaces__body']}>
         <Dashboard
           items={items}

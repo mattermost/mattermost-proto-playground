@@ -16,11 +16,11 @@
   &__ask {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-l);
+    gap: var(--spacing-xl);
     width: 100%;
     // Same column as the agents chat composer.
     max-width: 800px;
-    margin-block: var(--spacing-xl);
+    margin-block: var(--spacing-xxxxl);
     margin-inline: auto;
   }
 
@@ -28,67 +28,6 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--spacing-m);
-  }
-
-  &__metrics {
-    display: grid;
-    grid-template-columns: repeat(
-      auto-fit,
-      minmax(calc(var(--spacing-xxxxxl) * 4), 1fr)
-    );
-    gap: var(--spacing-m);
-  }
-
-  &__metric {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-xs);
-    min-width: 0;
-    padding: var(--spacing-m) var(--spacing-l);
-    border: 1px solid rgba(var(--center-channel-color-rgb), 0.12);
-    border-radius: var(--radius-l);
-    background: var(--center-channel-bg);
-  }
-
-  &__metric-top {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--spacing-s);
-  }
-
-  &__metric-value {
-    font-family: var(--font-family-heading);
-    font-size: var(--font-size-600);
-    font-weight: var(--font-weight-semibold);
-    line-height: var(--line-height-600);
-  }
-
-  &__metric-label {
-    font-size: var(--font-size-75);
-    font-weight: var(--font-weight-semibold);
-    line-height: var(--line-height-75);
-  }
-
-  &__metric-detail {
-    color: rgba(var(--center-channel-color-rgb), 0.72);
-    font-size: var(--font-size-75);
-    line-height: var(--line-height-75);
-  }
-
-  &__spark {
-    flex: none;
-    width: calc(var(--spacing-xxxxl) + var(--spacing-xxxl));
-    height: var(--spacing-xxxl);
-    overflow: visible;
-
-    polyline {
-      fill: none;
-      stroke: var(--button-bg);
-      stroke-width: var(--spacing-xxxxs);
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
   }
 
   &__subhead {

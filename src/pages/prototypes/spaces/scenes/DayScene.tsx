@@ -15,6 +15,7 @@ import {
   type SpaceFixture,
 } from '../environments';
 import shared from '../Spaces.module.scss';
+import metricStyles from '../components/MetricStrip.module.scss';
 import styles from './DayScene.module.scss';
 
 export interface DaySceneProps {
@@ -27,8 +28,8 @@ function Sparkline({ values }: { values: number[] }) {
   const max = Math.max(...values);
   const min = Math.min(...values);
   const span = max - min || 1;
-  const width = 72;
-  const height = 28;
+  const width = 120;
+  const height = 36;
   const points = values
     .map((value, index) => {
       const x = (index / (values.length - 1)) * width;
@@ -39,11 +40,25 @@ function Sparkline({ values }: { values: number[] }) {
 
   return (
     <svg
-      className={styles['day-scene__spark']}
+      className={metricStyles['metric-strip__spark']}
       viewBox={`0 0 ${width} ${height}`}
+      preserveAspectRatio="none"
       aria-hidden="true"
     >
-      <polyline points={points} />
+      <polygon
+        points={`0,${height} ${points} ${width},${height}`}
+        fill="var(--button-bg)"
+        opacity="0.12"
+      />
+      <polyline
+        points={points}
+        fill="none"
+        stroke="var(--button-bg)"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+      />
     </svg>
   );
 }
@@ -131,31 +146,39 @@ export default function DayScene({
           </div>
         </section>
 
-        <section className={styles['day-scene__metrics']} aria-label="Status">
+        <ul className={metricStyles['metric-strip']} aria-label="Status">
           {metrics.map((metric) => (
-            <article key={metric.id} className={styles['day-scene__metric']}>
-              <div className={styles['day-scene__metric-top']}>
-                <span className={styles['day-scene__metric-value']}>
-                  {metric.value}
+            <li key={metric.id} className={metricStyles['metric-strip__tile']}>
+              <div className={metricStyles['metric-strip__top']}>
+                <span className={metricStyles['metric-strip__name']}>
+                  {metric.label}
                 </span>
-                {metric.series ? <Sparkline values={metric.series} /> : null}
               </div>
-              <span className={styles['day-scene__metric-label']}>
-                {metric.label}
-              </span>
-              {metric.bar != null ? (
-                <ProgressBar
-                  value={metric.bar}
-                  size="small"
-                  aria-label={metric.label}
-                />
-              ) : null}
-              <span className={styles['day-scene__metric-detail']}>
+              <div className={metricStyles['metric-strip__hero']}>
+                {metric.value}
+              </div>
+              <div
+                className={metricStyles['metric-strip__sub']}
+                title={metric.detail}
+              >
                 {metric.detail}
-              </span>
-            </article>
+              </div>
+              {metric.series ? (
+                <Sparkline values={metric.series} />
+              ) : metric.bar != null ? (
+                <div className={metricStyles['metric-strip__progress']}>
+                  <ProgressBar
+                    value={metric.bar}
+                    size="small"
+                    aria-label={metric.label}
+                  />
+                </div>
+              ) : (
+                <div className={metricStyles['metric-strip__progress']} />
+              )}
+            </li>
           ))}
-        </section>
+        </ul>
 
         <div className={shared['spaces__grid']}>
           <section

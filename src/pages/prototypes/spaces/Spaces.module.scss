@@ -163,6 +163,14 @@
   }
 
   // A line of context above a widget's list.
+  &__ask-box {
+    width: calc(var(--spacing-xxxxxl) * 8);
+  }
+
+  &__panel-listening {
+    padding: 0 var(--spacing-l) var(--spacing-m);
+  }
+
   &__panel-lede {
     margin: 0;
     padding: 0 var(--spacing-l) var(--spacing-s);

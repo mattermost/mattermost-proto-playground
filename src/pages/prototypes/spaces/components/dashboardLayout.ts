@@ -93,7 +93,7 @@ export function defaultOverviewBoard(): OverviewBoard {
         split: 0.64,
         columns: [
           ['attention', 'owned', 'missions', 'incidents'],
-          ['agent', 'measures', 'channels', 'pages'],
+          ['agent', 'channels', 'pages'],
         ],
       },
     ],

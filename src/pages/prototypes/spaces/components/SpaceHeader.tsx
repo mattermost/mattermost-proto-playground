@@ -45,6 +45,8 @@ export interface SpaceHeaderProps {
   /** Note shown when the roll-up only counts what the viewer can see. */
   healthScope?: string;
   lifecycle: string;
+  /** The Space's metrics, shown under the title. */
+  metrics?: ReactNode;
   /** Shown at the right of the title row (e.g. viewing-as chip). */
   aside?: ReactNode;
   profile?: SpaceProfile;
@@ -79,6 +81,7 @@ export function SpaceHeader({
   healthBecause = [],
   healthScope,
   lifecycle,
+  metrics,
   aside,
   profile,
   phases,
@@ -135,6 +138,9 @@ export function SpaceHeader({
       </div>
       <div className={styles['space-header__title-row']}>
         <h1 className={styles['space-header__title']}>{space.name}</h1>
+        <div className={styles['space-header__aside']}>{aside}</div>
+      </div>
+      <div className={styles['space-header__status-row']}>
         <Tag
           label={HEALTH_LABEL[health]}
           type={HEALTH_TAG[health]}
@@ -149,9 +155,25 @@ export function SpaceHeader({
             {healthScope}
           </span>
         ) : null}
-        <div className={styles['space-header__aside']}>{aside}</div>
+        <div className={styles['space-header__facts']}>
+          <span className={styles['space-header__fact']}>
+            Lead <strong>{PEOPLE[space.leadId]!.name}</strong>
+          </span>
+          <span className={styles['space-header__fact']}>
+            Target end <strong>{space.targetEnd}</strong>
+          </span>
+          <UserAvatarGroup
+            size="24"
+            max={3}
+            avatars={space.memberIds.map((id) => ({
+              key: id,
+              src: PEOPLE[id]!.avatar,
+              name: PEOPLE[id]!.name,
+            }))}
+          />
+        </div>
       </div>
-      <p className={styles['space-header__outcome']}>{space.outcome}</p>
+      {metrics}
       <div className={styles['space-header__phase-row']}>
         <ol className={styles['space-header__lifecycle']} aria-label="Phases">
           {steps.map((step, i) => {
@@ -193,8 +215,8 @@ export function SpaceHeader({
         {phases && onOverride ? (
           <div className={styles['space-header__phase-menu']} ref={menuRef}>
             <Button
-              emphasis="tertiary"
-              size="small"
+              emphasis="dim"
+              size="x-small"
               trailingIcon={<Icon glyph={<ChevronDownIcon />} />}
               aria-haspopup="menu"
               aria-expanded={menuOpen}
@@ -275,12 +297,7 @@ export function SpaceHeader({
                 Use automatic
               </Button>
             </span>
-          ) : (
-            <span>
-              Automatic: the furthest phase where work has started. The lead can
-              override it.
-            </span>
-          )}
+          ) : null}
           {skippedList.map((item) => (
             <span key={item.phase}>
               {item.phase} was skipped by {PEOPLE[item.byId]!.name}:{' '}
@@ -289,26 +306,6 @@ export function SpaceHeader({
           ))}
         </div>
       ) : null}
-      <div className={styles['space-header__meta']}>
-        <span className={styles['space-header__fact']}>
-          Lead <strong>{PEOPLE[space.leadId]!.name}</strong>
-        </span>
-        <span className={styles['space-header__fact']}>
-          Sponsor <strong>{PEOPLE[space.sponsorId]!.name}</strong>
-        </span>
-        <span className={styles['space-header__fact']}>
-          Target end <strong>{space.targetEnd}</strong>
-        </span>
-        <UserAvatarGroup
-          size="24"
-          max={5}
-          avatars={space.memberIds.map((id) => ({
-            key: id,
-            src: PEOPLE[id]!.avatar,
-            name: PEOPLE[id]!.name,
-          }))}
-        />
-      </div>
     </header>
   );
 }

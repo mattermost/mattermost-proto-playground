@@ -28,6 +28,20 @@
     line-height: var(--line-height-600);
   }
 
+  &__status-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-xs) var(--spacing-s);
+  }
+
+  &__facts {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-l);
+    margin-left: auto;
+  }
+
   &__because {
     color: rgba(var(--center-channel-color-rgb), 0.72);
     font-size: var(--font-size-75);
@@ -40,11 +54,13 @@
     margin-left: auto;
   }
 
+  // Phases are context, not the headline: a smaller, quieter row.
   &__phase-row {
     display: flex;
     align-items: center;
     gap: var(--spacing-l);
-    margin-top: var(--spacing-xxs);
+    padding-block: var(--spacing-xs) var(--spacing-xl);
+    font-size: var(--font-size-75);
   }
 
   &__phase-menu {
@@ -91,22 +107,6 @@
     }
   }
 
-  &__outcome {
-    max-width: 72ch;
-    margin: 0;
-    color: rgba(var(--center-channel-color-rgb), 0.72);
-    font-size: var(--font-size-100);
-    line-height: var(--line-height-100);
-  }
-
-  &__meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--spacing-l);
-    padding: var(--spacing-xs) 0 var(--spacing-xxs);
-  }
-
   &__lifecycle {
     display: flex;
     flex: 1;
@@ -124,8 +124,8 @@
     gap: var(--spacing-xxs);
     min-width: 0;
     color: rgba(var(--center-channel-color-rgb), 0.56);
-    font-size: var(--font-size-75);
-    line-height: var(--line-height-75);
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
 
     &:last-child {
       flex: none;
@@ -165,9 +165,10 @@
     flex: none;
     align-items: center;
     justify-content: center;
-    width: var(--spacing-xl);
-    height: var(--spacing-xl);
+    width: var(--spacing-xxl);
+    height: var(--spacing-xxl);
     border: 1px solid rgba(var(--center-channel-color-rgb), 0.24);
+    font-size: var(--font-size-75);
     border-radius: var(--radius-full);
     background: var(--center-channel-bg);
     font-weight: var(--font-weight-semibold);

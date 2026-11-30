@@ -80,4 +80,29 @@
       color: rgba(var(--center-channel-color-rgb), 0.64);
     }
   }
+
+  // The small version, for a header: shorter, with a lighter shadow.
+  &--compact {
+    gap: var(--spacing-xxs);
+    padding: var(--spacing-xxs);
+    // Small offset, wide blur: soft rather than tight.
+    box-shadow: 0 2px 16px 0 #0000001f;
+
+    &:focus-within {
+      box-shadow: 0 4px 20px 0 #00000029;
+    }
+
+    .agent-chat-box__plus,
+    .agent-chat-box__send {
+      width: calc(var(--spacing-xxxl) - var(--spacing-xxxs));
+      height: calc(var(--spacing-xxxl) - var(--spacing-xxxs));
+      padding: 0;
+    }
+
+    .agent-chat-box__input {
+      padding-block: var(--spacing-xxs);
+      font-size: var(--font-size-75);
+      line-height: var(--line-height-75);
+    }
+  }
 }
