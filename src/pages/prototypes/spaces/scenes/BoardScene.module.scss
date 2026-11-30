@@ -36,7 +36,7 @@
     flex-direction: column;
     gap: var(--spacing-xxs);
     width: calc(var(--spacing-xxxxxl) * 6);
-    padding: var(--spacing-xs) var(--spacing-xs) var(--spacing-s);
+    padding: var(--spacing-xxs) var(--spacing-xs) var(--spacing-s);
     border-radius: var(--radius-l);
     background: rgba(var(--center-channel-color-rgb), 0.04);
   }
@@ -45,8 +45,8 @@
     display: flex;
     align-items: center;
     gap: var(--spacing-xs);
-    min-height: var(--spacing-xxxxl);
-    padding: var(--spacing-xs) var(--spacing-s) 0;
+    min-height: var(--spacing-xxxl);
+    padding: 0 var(--spacing-s);
   }
 
   &__lane-count {
@@ -61,12 +61,6 @@
     font-weight: var(--font-weight-semibold);
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  &__lane-meta {
-    padding: 0 var(--spacing-s);
-    color: rgba(var(--center-channel-color-rgb), 0.72);
-    font-size: var(--font-size-75);
   }
 
   &__cards {
@@ -113,6 +107,13 @@
     gap: var(--spacing-xs);
   }
 
+  // Centres the 8px dot on the title's first line.
+  &__dot {
+    display: flex;
+    flex: none;
+    margin-top: calc((var(--line-height-100) - var(--spacing-xs)) / 2);
+  }
+
   &__card-title {
     font-size: var(--font-size-100);
     font-weight: var(--font-weight-semibold);
@@ -144,6 +145,12 @@
     display: inline-flex;
     align-items: center;
     gap: var(--spacing-xs);
+  }
+
+  &__note-plain {
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
   }
 
   &__note {

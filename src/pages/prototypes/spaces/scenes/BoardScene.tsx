@@ -24,12 +24,13 @@ import {
 import shared from '../Spaces.module.scss';
 import styles from './BoardScene.module.scss';
 
-type GroupBy = 'run' | 'workstream' | 'owner';
+type GroupBy = 'status' | 'run' | 'workstream' | 'owner';
 type SortBy = 'status' | 'title' | 'due';
 type Field = 'status' | 'owner' | 'due';
 
 const GROUP_OPTIONS = [
-  { key: 'run', label: 'Run' },
+  { key: 'status', label: 'Status' },
+  { key: 'run', label: 'Stage' },
   { key: 'owner', label: 'Owner' },
 ];
 const SORT_OPTIONS = [
@@ -123,6 +124,25 @@ export default function BoardScene({
         if (sortBy === 'due') return (a.due ?? '~').localeCompare(b.due ?? '~');
         return ORDER[a.status] - ORDER[b.status];
       });
+    if (groupBy === 'status') {
+      return (['todo', 'in-progress', 'blocked', 'done'] as const).map(
+        (status) => {
+          const inColumn = tasks.filter((t) => t.status === status);
+          return {
+            key: status,
+            title: STATUS_TAG[status].label,
+            meta: `${inColumn.length === 1 ? '1 task' : `${inColumn.length} tasks`}`,
+            health:
+              status === 'blocked'
+                ? ('critical' as const)
+                : status === 'done'
+                  ? ('nominal' as const)
+                  : undefined,
+            tasks: sorted(inColumn),
+          };
+        },
+      );
+    }
     if (groupBy === 'run') {
       if (catalogRuns) {
         // Lanes are for runs that have open work on the board.
@@ -358,9 +378,6 @@ export default function BoardScene({
                     {g.tasks.length}
                   </span>
                 </header>
-                <span className={styles['board-scene__lane-meta']}>
-                  {g.meta}
-                </span>
                 <ul className={styles['board-scene__cards']}>
                   {g.tasks.map((task) => {
                     const owner = PEOPLE[task.ownerId]!;
@@ -396,7 +413,7 @@ export default function BoardScene({
                           </span>
                         ) : null}
                         <div className={styles['board-scene__card-meta']}>
-                          {fields.includes('status') ? (
+                          {fields.includes('status') && groupBy !== 'status' ? (
                             <Tag
                               label={status.label}
                               type={status.type}

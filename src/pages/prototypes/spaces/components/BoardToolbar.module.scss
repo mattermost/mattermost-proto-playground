@@ -6,7 +6,7 @@
   flex: 0 0 auto;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: var(--spacing-xxs);
+  gap: var(--spacing-xxxs);
   padding: 0 var(--spacing-xl);
   border-bottom: 1px solid rgba(var(--center-channel-color-rgb), 0.08);
 
@@ -14,26 +14,28 @@
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
-    gap: var(--spacing-xxs);
+    gap: var(--spacing-xxxs);
     min-width: 0;
   }
 
-  // The accent sits over the row's bottom border.
+  // The accent sits over the row's bottom border. Sizes follow the Boards
+  // plugin's view bar: 12px semibold labels, 10px 8px padding.
   &__tab {
     display: flex;
     align-items: center;
-    gap: var(--spacing-xs);
+    gap: var(--spacing-xxs);
     max-width: 240px;
     min-width: 0;
     margin-bottom: -1px;
-    padding: var(--spacing-s) var(--spacing-m);
+    padding: var(--spacing-s) var(--spacing-xs);
     border: 0;
     border-bottom: 2px solid transparent;
     border-radius: var(--radius-s) var(--radius-s) 0 0;
     background: transparent;
     color: rgba(var(--center-channel-color-rgb), 0.72);
-    font-size: var(--font-size-100);
+    font-size: var(--font-size-75);
     font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-75);
     cursor: pointer;
 
     &:hover {
@@ -54,12 +56,18 @@
     white-space: nowrap;
   }
 
+  // Centred on the tabs' row rather than sitting on its bottom border.
+  .board-menu {
+    align-self: center;
+    padding-bottom: 0;
+  }
+
   &__actions {
     display: flex;
     align-items: center;
-    gap: var(--spacing-xxs);
+    align-self: center;
+    gap: var(--spacing-xs);
     margin-left: auto;
-    padding-bottom: var(--spacing-xxs);
   }
 }
 
@@ -85,13 +93,13 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--spacing-xs);
-  padding: var(--spacing-xs) var(--spacing-xl);
+  padding: var(--spacing-xxs) var(--spacing-xl);
 
   &__controls {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--spacing-xxs);
+    gap: var(--spacing-xxxs);
 
     // Menus in the row sit level with the buttons, not under the tab bar's inset.
     .board-menu {
