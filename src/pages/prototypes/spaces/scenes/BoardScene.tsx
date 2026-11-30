@@ -71,13 +71,16 @@ export default function BoardScene({
       [...list].sort((a, b) => ORDER[a.status] - ORDER[b.status]);
     if (groupBy === 'run') {
       if (catalogRuns) {
-        return catalogRuns.map((run) => ({
-          key: run.id,
-          title: run.title,
-          meta: `${run.done} of ${run.total} done · ${run.source}`,
-          health: run.health,
-          tasks: sorted(tasks.filter((t) => t.runId === run.id)),
-        }));
+        // Lanes are for runs that have open work on the board.
+        return catalogRuns
+          .filter((run) => tasks.some((t) => t.runId === run.id))
+          .map((run) => ({
+            key: run.id,
+            title: run.title,
+            meta: `${run.kind ?? 'Run'} · ${run.done} of ${run.total} done`,
+            health: run.health,
+            tasks: sorted(tasks.filter((t) => t.runId === run.id)),
+          }));
       }
       return visibleRuns(story)
         .filter((run) => !run.restricted)
@@ -174,7 +177,6 @@ export default function BoardScene({
           onChange={(key) => setGroupBy(key as GroupBy)}
           options={[
             { key: 'run', label: 'Run' },
-            { key: 'workstream', label: 'Workstream' },
             { key: 'owner', label: 'Owner' },
           ]}
         />

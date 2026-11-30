@@ -28,8 +28,67 @@
     line-height: var(--line-height-600);
   }
 
+  &__because {
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+  }
+
   &__aside {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
     margin-left: auto;
+  }
+
+  &__phase-row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-l);
+    margin-top: var(--spacing-xxs);
+  }
+
+  &__phase-menu {
+    position: relative;
+    flex: none;
+  }
+
+  &__menu {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + var(--spacing-xxs));
+    right: 0;
+    min-width: calc(var(--spacing-xxxxxl) * 5);
+    transform-origin: top right;
+  }
+
+  &__phase-editor {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-s);
+    max-width: 640px;
+    margin: var(--spacing-xs) 0 var(--spacing-s);
+    padding: var(--spacing-m);
+    border: 1px solid rgba(var(--center-channel-color-rgb), 0.12);
+    border-radius: var(--radius-l);
+  }
+
+  &__phase-editor-actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  &__phase-note {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xxxs);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+
+    strong {
+      color: var(--center-channel-color);
+      font-weight: var(--font-weight-semibold);
+    }
   }
 
   &__outcome {
@@ -50,9 +109,10 @@
 
   &__lifecycle {
     display: flex;
+    flex: 1;
     align-items: center;
-    width: 100%;
-    margin: var(--spacing-xxs) 0 0;
+    min-width: 0;
+    margin: 0;
     padding: 0;
     list-style: none;
   }
@@ -82,7 +142,21 @@
     }
   }
 
+  &__step-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
   &__step-label {
+    white-space: nowrap;
+  }
+
+  &__step-note {
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-50);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-50);
     white-space: nowrap;
   }
 
@@ -120,7 +194,34 @@
     font-weight: var(--font-weight-semibold);
   }
 
+  &__step--skipped {
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+
+  &__step--skipped &__marker {
+    border-style: dashed;
+    border-color: rgba(var(--center-channel-color-rgb), 0.48);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    text-decoration: line-through;
+  }
+
+  &__step--skipped::after {
+    background: var(--button-bg);
+  }
+
+  &__step--started {
+    color: var(--center-channel-color);
+  }
+
+  &__step--started &__marker {
+    border-style: dashed;
+    border-color: var(--button-bg);
+    color: var(--button-bg);
+  }
+
+  // The ring sits outside the marker, so give it room on both sides.
   &__step--current &__marker {
+    margin-inline: var(--spacing-xxxs) var(--spacing-xxs);
     box-shadow:
       0 0 0 var(--spacing-xxxxs) var(--center-channel-bg),
       0 0 0 var(--spacing-xxxs) var(--button-bg);

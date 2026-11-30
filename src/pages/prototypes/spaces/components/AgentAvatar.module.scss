@@ -1,0 +1,30 @@
+.agent-avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-m);
+  background: rgba(var(--button-bg-rgb), 0.12);
+  color: var(--button-bg);
+
+  &--small {
+    width: var(--spacing-xl);
+    height: var(--spacing-xl);
+    border-radius: var(--radius-s);
+  }
+
+  &--medium {
+    width: var(--spacing-xxl);
+    height: var(--spacing-xxl);
+  }
+
+  &--large {
+    width: var(--spacing-xxxl);
+    height: var(--spacing-xxxl);
+  }
+
+  &--lead {
+    background: var(--button-bg);
+    color: var(--button-color);
+  }
+}

@@ -23,6 +23,10 @@ export interface TreeNode {
   freshness?: Freshness;
   /** Omitted from a safe rollup. An unsafe rollup leaks that it exists. */
   restricted?: boolean;
+  /** For channels: shows the private channel glyph. */
+  private?: boolean;
+  /** A count badge, e.g. agent work waiting on you. */
+  mentions?: number;
   note?: string;
   children?: TreeNode[];
 }

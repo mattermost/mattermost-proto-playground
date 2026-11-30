@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   BookOpenVariantOutlineIcon,
   BullseyeArrowIcon,
@@ -6,17 +6,20 @@ import {
   ChannelsSidebarHeader,
   ChannelsSidebarNavigator,
   channelsSidebarStyles,
-  ClipboardTextOutlineIcon,
-  MessageProcessingOutlineIcon,
 } from '@mattermost/compass-proto';
 import { ChannelSidebarItem } from '@mattermost/compass-ui/components/channel-sidebar-item';
 import { Icon } from '@mattermost/compass-ui/components/icon';
 import { Scrollbar } from '@mattermost/compass-ui/components/scrollbar';
 import { HealthDot } from './HealthDot';
+import CreationOutlineIcon from '@mattermost/compass-icons/components/creation-outline';
 import EyeOutlineIcon from '@mattermost/compass-icons/components/eye-outline';
+import FileTextOutlineIcon from '@mattermost/compass-icons/components/file-text-outline';
+import FlagOutlineIcon from '@mattermost/compass-icons/components/flag-outline';
 import HomeVariantOutlineIcon from '@mattermost/compass-icons/components/home-variant-outline';
 import LayersOutlineIcon from '@mattermost/compass-icons/components/layers-outline';
 import LockIcon from '@mattermost/compass-icons/components/lock';
+import PlusIcon from '@mattermost/compass-icons/components/plus';
+import PlayOutlineIcon from '@mattermost/compass-icons/components/play-outline';
 import {
   rollupNodes,
   type EnvironmentFixture,
@@ -41,27 +44,36 @@ export interface SpacesSidebarProps {
   active: SidebarActive;
   /** Channels, the board, docs, and playbook runs for the open Space. */
   linked?: { spaceId: string; nodes: RollupNode[] };
-  /** Status for a Space row. Falls back to the fixture when omitted. */
-  healthById?: Record<string, Health>;
-  onHome: () => void;
+  /** Status for a Space row. Falls back to the fixture when omitted. `null` means the Space has no status, so no dot. */
+  healthById?: Record<string, Health | null>;
+  /** Expands this Space, e.g. one that was just created. */
+  revealId?: string;
+  /** Shows a New Space row. */
+  onNewSpace?: () => void;
+  /** Omit to hide the Home row. */
+  onHome?: () => void;
   onOpenSpace: (spaceId: string) => void;
   onOpenChild: (child: SidebarChild) => void;
 }
 
 function childGlyph(kind: string) {
   switch (kind.toLowerCase()) {
-    case 'channel':
-      return <MessageProcessingOutlineIcon />;
     case 'board':
       return <BullseyeArrowIcon />;
     case 'run':
-      return <ClipboardTextOutlineIcon />;
-    case 'doc':
+      // Playbooks marks runs with a play glyph in its sidebar.
+      return <PlayOutlineIcon />;
     case 'page':
+      return <FileTextOutlineIcon />;
+    case 'agents':
+      return <CreationOutlineIcon />;
+    case 'doc':
     case 'record':
       return <BookOpenVariantOutlineIcon />;
     default:
-      return <LayersOutlineIcon />;
+      // Missions, cells, and workstreams are groups inside the Space, not
+      // Spaces of their own, so they never take the Space glyph.
+      return <FlagOutlineIcon />;
   }
 }
 
@@ -103,11 +115,21 @@ function ChildRows({
       leadingVisual={
         node.leaked ? (
           <Icon glyph={<LockIcon />} />
+        ) : node.kind.toLowerCase() === 'channel' ? (
+          // Channels use the standard public and private channel glyphs.
+          node.private ? (
+            'private'
+          ) : (
+            'public'
+          )
         ) : (
           <Icon glyph={childGlyph(node.kind)} />
         )
       }
       active={active === `child:${node.id}`}
+      status={node.mentions ? 'mention' : undefined}
+      mentionCount={node.mentions}
+      formatMentionLabel={(count) => `${count} waiting on you`}
       hideMenu
       onClick={() =>
         onOpenChild({
@@ -122,8 +144,9 @@ function ChildRows({
 }
 
 /**
- * Shared structure (temporary, standing, managed floors) stays separate from
- * the personal Watching section.
+ * One Spaces category: each Space expands to the runs, channels and pages it
+ * holds. The team's own channel categories and the personal Watching section
+ * sit below it.
  */
 export function SpacesSidebar({
   environment,
@@ -131,6 +154,8 @@ export function SpacesSidebar({
   active,
   linked,
   healthById,
+  revealId,
+  onNewSpace,
   onHome,
   onOpenSpace,
   onOpenChild,
@@ -139,27 +164,44 @@ export function SpacesSidebar({
     environment.spaces.find((space) => space.tenure === 'temporary')?.id ??
       null,
   );
-  const temporary = environment.spaces.filter(
-    (space) => space.tenure === 'temporary',
-  );
-  const standing = environment.spaces.filter(
-    (space) => space.tenure === 'standing',
-  );
+  useEffect(() => {
+    if (revealId) setExpanded(revealId);
+  }, [revealId]);
+  // Opening a Space expands it, so its Agents, runs and channels are in reach.
+  useEffect(() => {
+    if (!active.startsWith('space:')) return;
+    const id = active.slice('space:'.length);
+    if (environment.spaces.some((space) => space.id === id)) setExpanded(id);
+  }, [active, environment.spaces]);
+  // Channel rows outside a Space still open in the first Space's context.
+  const homeSpaceId = environment.spaces[0]?.id ?? '';
 
   return (
     <div className={channelsSidebarStyles['channels-sidebar']}>
       <ChannelsSidebarHeader teamName={environment.audience} />
       <ChannelsSidebarNavigator />
 
-      <div className={channelsSidebarStyles['channels-sidebar__top-group']}>
-        <ChannelSidebarItem
-          name="Home"
-          leadingVisual={<Icon glyph={<HomeVariantOutlineIcon />} />}
-          active={active === 'home'}
-          hideMenu
-          onClick={onHome}
-        />
-      </div>
+      {onHome || onNewSpace ? (
+        <div className={channelsSidebarStyles['channels-sidebar__top-group']}>
+          {onHome ? (
+            <ChannelSidebarItem
+              name="Home"
+              leadingVisual={<Icon glyph={<HomeVariantOutlineIcon />} />}
+              active={active === 'home'}
+              hideMenu
+              onClick={onHome}
+            />
+          ) : null}
+          {onNewSpace ? (
+            <ChannelSidebarItem
+              name="New Space"
+              leadingVisual={<Icon glyph={<PlusIcon />} />}
+              hideMenu
+              onClick={onNewSpace}
+            />
+          ) : null}
+        </div>
+      ) : null}
 
       <div className={channelsSidebarStyles['channels-sidebar__scroll-view']}>
         <Scrollbar color="--sidebar-text-rgb">
@@ -169,22 +211,8 @@ export function SpacesSidebar({
             }
           >
             <SpaceGroup
-              label="Active"
-              hint="Open"
-              spaces={temporary}
-              leak={leak}
-              expanded={expanded}
-              active={active}
-              onExpanded={setExpanded}
-              linked={linked}
-              healthById={healthById}
-              onOpenSpace={onOpenSpace}
-              onOpenChild={onOpenChild}
-            />
-            <SpaceGroup
-              label="Reference"
-              hint="Kept"
-              spaces={standing}
+              label="Spaces"
+              spaces={environment.spaces}
               leak={leak}
               expanded={expanded}
               active={active}
@@ -196,12 +224,12 @@ export function SpacesSidebar({
             />
 
             <FloorGroup
-              label="COMMAND"
+              label="Command"
               items={environment.floors.command}
               active={active}
               onOpen={(name) =>
                 onOpenChild({
-                  spaceId: temporary[0]?.id ?? standing[0]?.id ?? '',
+                  spaceId: homeSpaceId,
                   id: `channel:${name}`,
                   name,
                   kind: 'Channel',
@@ -209,12 +237,12 @@ export function SpacesSidebar({
               }
             />
             <FloorGroup
-              label="CURRENT OPS"
+              label="Current ops"
               items={environment.floors.currentOps}
               active={active}
               onOpen={(name) =>
                 onOpenChild({
-                  spaceId: temporary[0]?.id ?? standing[0]?.id ?? '',
+                  spaceId: homeSpaceId,
                   id: `channel:${name}`,
                   name,
                   kind: 'Channel',
@@ -222,12 +250,12 @@ export function SpacesSidebar({
               }
             />
             <FloorGroup
-              label="SUPPORT"
+              label="Support"
               items={environment.floors.support}
               active={active}
               onOpen={(name) =>
                 onOpenChild({
-                  spaceId: temporary[0]?.id ?? standing[0]?.id ?? '',
+                  spaceId: homeSpaceId,
                   id: `channel:${name}`,
                   name,
                   kind: 'Channel',
@@ -259,7 +287,6 @@ export function SpacesSidebar({
 
 function SpaceGroup({
   label,
-  hint,
   spaces,
   leak,
   expanded,
@@ -271,36 +298,38 @@ function SpaceGroup({
   onOpenChild,
 }: {
   label: string;
-  hint: string;
   spaces: EnvironmentFixture['spaces'];
   leak: boolean;
   expanded: string | null;
   active: SidebarActive;
   onExpanded: (id: string | null) => void;
   linked?: { spaceId: string; nodes: RollupNode[] };
-  healthById?: Record<string, Health>;
+  healthById?: Record<string, Health | null>;
   onOpenSpace: (spaceId: string) => void;
   onOpenChild: (child: SidebarChild) => void;
 }) {
+  if (spaces.length === 0) return null;
   return (
     <div className={channelsSidebarStyles['channels-sidebar__channel-group']}>
       <ChannelsSidebarCategory label={label} />
-      <p className={styles['spaces-sidebar__hint']}>{hint}</p>
       {spaces.map((space) => {
         const open = expanded === space.id;
-        const children = [
-          ...rollupNodes(space.children, leak),
-          ...(linked?.spaceId === space.id ? linked.nodes : []),
-        ];
+        // The open Space lists its runs, channels and pages. Others keep their tree.
+        const children =
+          linked?.spaceId === space.id
+            ? linked.nodes
+            : rollupNodes(space.children, leak);
         return (
           <div key={space.id}>
             <ChannelSidebarItem
               name={space.name}
               leadingVisual={<Icon glyph={<LayersOutlineIcon />} />}
               trailingVisual={
-                <HealthDot
-                  health={healthById?.[space.id] ?? spaceHealth(space)}
-                />
+                healthById?.[space.id] === null ? undefined : (
+                  <HealthDot
+                    health={healthById?.[space.id] ?? spaceHealth(space)}
+                  />
+                )
               }
               hideMenu
               active={active === `space:${space.id}`}
@@ -351,7 +380,7 @@ function FloorGroup({
         <ChannelSidebarItem
           key={item.name}
           name={item.name}
-          leadingVisual={<Icon glyph={<MessageProcessingOutlineIcon />} />}
+          leadingVisual={item.private ? 'private' : 'public'}
           active={active === `child:channel:${item.name}`}
           hideMenu
           onClick={() => onOpen(item.name)}

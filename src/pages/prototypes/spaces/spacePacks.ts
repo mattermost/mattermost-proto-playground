@@ -13,6 +13,14 @@ export interface PackRun {
   ownerId: string;
   workstream: string;
   restricted?: boolean;
+  /**
+   * What the playbook calls its runs: "Mission" for the Mission playbook,
+   * "Run" by default. Only the name changes; it is still a run.
+   */
+  kind?: string;
+  playbook?: string;
+  /** 0–100, for runs that read out a stage rather than a task count. */
+  progress?: number;
 }
 
 export interface PackTask {
@@ -36,6 +44,12 @@ export interface PackWorkstream {
 
 export interface SpacePack {
   groupLabel: string;
+  /**
+   * Set when the groups are really runs of one playbook, like missions from
+   * the Mission playbook. Other groups (cells, workstreams) are just folders,
+   * so they're dropped and only their runs remain.
+   */
+  groupPlaybook?: string;
   name: string;
   shortName: string;
   type: string;
@@ -68,6 +82,7 @@ export interface SpacePack {
 
 const AIR: SpacePack = {
   groupLabel: 'Missions',
+  groupPlaybook: 'Mission',
   name: 'Operation BLUE HARBOR',
   shortName: 'BLUE HARBOR',
   type: 'Operation',
@@ -118,7 +133,7 @@ const AIR: SpacePack = {
     {
       id: 'msn-104',
       label: 'MSN-104 ISR Orbit',
-      meta: 'Critical · in-flight emergency',
+      meta: 'On station · in-flight emergency',
       health: 'critical',
       leadId: 'hstevens',
       progress: 20,
@@ -128,6 +143,8 @@ const AIR: SpacePack = {
     {
       id: 'divert',
       title: 'Divert',
+      playbook: 'Divert',
+      kind: 'Incident',
       source: 'MSN-101 Tanker Track Alpha',
       phase: 'Step 3/6',
       done: 3,
@@ -139,6 +156,8 @@ const AIR: SpacePack = {
     {
       id: 'intercept',
       title: 'Intercept',
+      playbook: 'Intercept',
+      kind: 'Incident',
       source: 'MSN-102 CAS Package',
       phase: 'Step 2/5',
       done: 2,
@@ -150,6 +169,8 @@ const AIR: SpacePack = {
     {
       id: 'csar',
       title: 'CSAR',
+      playbook: 'Combat search and rescue',
+      kind: 'Incident',
       source: 'MSN-103 CSAR Standby',
       phase: 'Not started',
       done: 0,
@@ -161,6 +182,8 @@ const AIR: SpacePack = {
     {
       id: 'ife',
       title: 'In-flight emergency (IFE)',
+      playbook: 'In-flight emergency',
+      kind: 'Incident',
       source: 'MSN-104 ISR Orbit',
       phase: 'Blocked on Maintenance',
       done: 1,
@@ -312,6 +335,8 @@ const COALITION: SpacePack = {
     {
       id: 'cad-intercept',
       title: 'Intercept',
+      playbook: 'Air defense inject',
+      kind: 'Inject',
       source: 'Coalition Air Defense',
       phase: 'Step 4/5',
       done: 4,
@@ -323,6 +348,8 @@ const COALITION: SpacePack = {
     {
       id: 'cyber-effects',
       title: 'Cyber effects',
+      playbook: 'Cyber effects inject',
+      kind: 'Inject',
       source: 'Cyber Effects Cell',
       phase: 'Warning',
       done: 2,
@@ -335,6 +362,8 @@ const COALITION: SpacePack = {
     {
       id: 'deconflict',
       title: 'Effects deconfliction',
+      playbook: 'Effects deconfliction',
+      kind: 'Coordination',
       source: 'Cyber Effects Cell',
       phase: 'Waiting on partner',
       done: 1,
@@ -347,6 +376,8 @@ const COALITION: SpacePack = {
     {
       id: 'collection',
       title: 'Collection plan',
+      playbook: 'Collection planning',
+      kind: 'Tasking',
       source: 'SIGINT Fusion Cell',
       phase: 'Critical',
       done: 1,
@@ -359,6 +390,8 @@ const COALITION: SpacePack = {
     {
       id: 'source-check',
       title: 'Source compromise',
+      playbook: 'Source compromise',
+      kind: 'Investigation',
       source: 'SIGINT Fusion Cell',
       phase: 'Step 1/4',
       done: 1,
@@ -519,6 +552,8 @@ const RANSOM: SpacePack = {
     {
       id: 'rw-contain',
       title: 'Ransomware containment',
+      playbook: 'Cyber incident response',
+      kind: 'Incident',
       source: 'Containment',
       phase: 'Blocked on IT Ops',
       done: 2,
@@ -530,6 +565,8 @@ const RANSOM: SpacePack = {
     {
       id: 'imaging',
       title: 'Forensic imaging',
+      playbook: 'Forensics',
+      kind: 'Investigation',
       source: 'Forensics',
       phase: 'Step 1/4',
       done: 1,
@@ -541,6 +578,8 @@ const RANSOM: SpacePack = {
     {
       id: 'custody',
       title: 'Chain-of-custody record',
+      playbook: 'Chain of custody',
+      kind: 'Custody record',
       source: 'Forensics',
       phase: 'Sealed',
       done: 1,
@@ -552,6 +591,8 @@ const RANSOM: SpacePack = {
     {
       id: 'breach',
       title: 'Breach notification',
+      playbook: 'Customer notice',
+      kind: 'Notice',
       source: 'Legal & Comms',
       phase: 'Not started',
       done: 0,
@@ -694,6 +735,8 @@ const OOB: SpacePack = {
     {
       id: 'net-fail',
       title: 'Network failover',
+      playbook: 'Network failover',
+      kind: 'Failover',
       source: 'Network',
       phase: 'Step 5/6',
       done: 5,
@@ -705,6 +748,8 @@ const OOB: SpacePack = {
     {
       id: 'id-fail',
       title: 'Identity failover',
+      playbook: 'Identity failover',
+      kind: 'Failover',
       source: 'Identity',
       phase: 'Waiting on vendor',
       done: 2,
@@ -716,6 +761,8 @@ const OOB: SpacePack = {
     {
       id: 'app-restore',
       title: 'Core app restore',
+      playbook: 'App restore',
+      kind: 'Restore',
       source: 'Core apps',
       phase: 'Step 3/9, behind plan',
       done: 3,
@@ -757,11 +804,8 @@ const OOB: SpacePack = {
   ],
   pages: [
     { title: 'Decision log', updated: '20 Nov', by: 'jthomas' },
-    {
-      title: 'Disaster Recovery Library',
-      updated: 'Pinned at declare',
-      by: 'areid',
-    },
+    // The DR Library is a standing Space the event references, not a page in it.
+    { title: 'Failover timeline', updated: '20 Nov', by: 'mcruz' },
   ],
   library: [
     { title: 'DR Library · WAN cutover v14', from: 'Pinned at declaration' },
@@ -855,6 +899,8 @@ const DEVSECOPS: SpacePack = {
     {
       id: 'triage',
       title: 'CVE triage',
+      playbook: 'Dependency triage',
+      kind: 'Triage',
       source: 'Critical CVEs',
       phase: 'Step 4/5',
       done: 4,
@@ -866,6 +912,8 @@ const DEVSECOPS: SpacePack = {
     {
       id: 'hotfix-run',
       title: 'Hotfix release',
+      playbook: 'Release review',
+      kind: 'Release',
       source: 'Hotfix release',
       phase: 'Waiting on QA sign-off',
       done: 3,
@@ -877,6 +925,8 @@ const DEVSECOPS: SpacePack = {
     {
       id: 'review',
       title: 'Weekly dependency review',
+      playbook: 'Dependency review',
+      kind: 'Review',
       source: 'Backlog burn-down',
       phase: 'Recurring',
       done: 2,
@@ -963,6 +1013,45 @@ export const SPACE_PACKS: Record<UseCaseId, SpacePack> = {
   e: DEVSECOPS,
 };
 
+/**
+ * No groups inside a Space, only runs. A mission is a run of the Mission
+ * playbook; the playbook only sets the name people see.
+ */
+function asRuns(pack: SpacePack): SpacePack {
+  const kind = pack.groupPlaybook ?? '';
+  const groups = pack.groupPlaybook ? pack.workstreams : [];
+  const named: PackRun[] = groups.map((group) => ({
+    id: group.id,
+    title: group.label,
+    source: `${kind} playbook`,
+    phase: group.meta.split(' · ')[0] ?? group.meta,
+    done: 0,
+    total: 0,
+    health: group.health,
+    ownerId: group.leadId,
+    workstream: '',
+    restricted: group.restricted,
+    kind,
+    playbook: kind,
+    progress: group.progress,
+  }));
+  return {
+    ...pack,
+    runs: [
+      ...named,
+      ...pack.runs.map((run) => ({
+        ...run,
+        kind: run.kind ?? 'Run',
+        playbook: run.playbook ?? run.title,
+      })),
+    ],
+  };
+}
+
+const PACKS_AS_RUNS = Object.fromEntries(
+  Object.entries(SPACE_PACKS).map(([id, pack]) => [id, asRuns(pack)]),
+) as Record<UseCaseId, SpacePack>;
+
 export function spacePack(id: UseCaseId): SpacePack {
-  return SPACE_PACKS[id];
+  return PACKS_AS_RUNS[id];
 }

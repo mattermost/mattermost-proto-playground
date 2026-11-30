@@ -82,7 +82,7 @@
   }
 
   &__use-case {
-    width: 220px;
+    width: 180px;
   }
 
   &__scroll {
@@ -117,6 +117,7 @@
     border: 1px solid rgba(var(--center-channel-color-rgb), 0.12);
     border-radius: var(--radius-l);
     background: var(--center-channel-bg);
+    container-type: inline-size;
   }
 
   &__panel-header {
@@ -137,6 +138,42 @@
     margin-left: auto;
     color: rgba(var(--center-channel-color-rgb), 0.72);
     font-size: var(--font-size-75);
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  // A narrow widget puts its link on a second line under the title.
+  @container (max-width: 360px) {
+    &__panel-header {
+      flex-wrap: wrap;
+      row-gap: var(--spacing-xxs);
+    }
+
+    &__panel-aside {
+      flex-basis: 100%;
+      order: 1;
+      margin-left: 0;
+    }
+
+    &__panel-aside + * {
+      margin-left: auto;
+    }
+  }
+
+  // A line of context above a widget's list.
+  &__panel-lede {
+    margin: 0;
+    padding: 0 var(--spacing-l) var(--spacing-s);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+
+    strong {
+      color: var(--center-channel-color);
+      font-weight: var(--font-weight-semibold);
+    }
   }
 
   &__panel-body {
@@ -162,8 +199,24 @@
     border-top: 1px solid rgba(var(--center-channel-color-rgb), 0.08);
   }
 
+  // A run listed under its mission or workstream.
+  &__row--nested {
+    padding-left: calc(var(--spacing-l) + var(--spacing-xl));
+    border-top-color: rgba(var(--center-channel-color-rgb), 0.04);
+  }
+
   &__row--arrived {
     animation: spaces-arrive calc(var(--duration-moderate) * 8) var(--ease-exit);
+  }
+
+  // A small leading dot or icon, centred on the first line of the title.
+  &__row-lead {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--spacing-l);
+    height: var(--line-height-100);
   }
 
   &__row-main {
@@ -191,6 +244,28 @@
     flex: none;
     align-items: center;
     gap: var(--spacing-xs);
+  }
+
+  // A row that opens something: same layout, button behaviour.
+  &__row-button {
+    width: 100%;
+    border-right: 0;
+    border-bottom: 0;
+    border-left: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      background: rgba(var(--center-channel-color-rgb), 0.04);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--button-bg);
+      outline-offset: -2px;
+    }
   }
 
   &__muted {
@@ -226,6 +301,43 @@
   &__icon-tile--info {
     background: rgba(var(--button-bg-rgb), 0.12);
     color: var(--button-bg);
+  }
+
+  &__note {
+    margin: 0;
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+
+    strong {
+      color: var(--center-channel-color);
+      font-weight: var(--font-weight-semibold);
+    }
+  }
+
+  &__facts {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: var(--spacing-xs) var(--spacing-l);
+    margin: 0;
+    padding: var(--spacing-s) var(--spacing-l) var(--spacing-m);
+    border-top: 1px solid rgba(var(--center-channel-color-rgb), 0.08);
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+
+    dt {
+      color: rgba(var(--center-channel-color-rgb), 0.72);
+    }
+
+    dd {
+      margin: 0;
+    }
+  }
+
+  &__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xxs);
   }
 
   &__toast {

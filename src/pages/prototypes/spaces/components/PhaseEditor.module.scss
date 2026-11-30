@@ -1,0 +1,103 @@
+.phase-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-s);
+
+  &__list {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    margin: 0 calc(var(--spacing-xs) * -1);
+    padding: var(--spacing-xxxs) var(--spacing-xs);
+    border-radius: var(--radius-m);
+    background: var(--center-channel-bg);
+    transition:
+      transform var(--duration-quick) var(--ease-transition),
+      box-shadow var(--duration-quick) var(--ease-transition);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+
+    &--lifted {
+      z-index: 1;
+      box-shadow: var(--elevation-3);
+      transition: box-shadow var(--duration-quick) var(--ease-transition);
+    }
+  }
+
+  &__handle {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-xxxxs);
+    border: 0;
+    border-radius: var(--radius-s);
+    background: none;
+    color: rgba(var(--center-channel-color-rgb), 0.56);
+    cursor: grab;
+    touch-action: none;
+
+    &:hover:not(:disabled) {
+      background: rgba(var(--center-channel-color-rgb), 0.08);
+      color: rgba(var(--center-channel-color-rgb), 0.72);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--button-bg);
+      outline-offset: 1px;
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+  }
+
+  &--dragging {
+    cursor: grabbing;
+    user-select: none;
+
+    .phase-editor__handle {
+      cursor: grabbing;
+    }
+  }
+
+  &__number {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--spacing-xl);
+    height: var(--spacing-xl);
+    border: 1px solid rgba(var(--center-channel-color-rgb), 0.32);
+    border-radius: 50%;
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+  }
+
+  &__field {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__current {
+    flex: none;
+    width: auto;
+  }
+
+  &__add {
+    align-self: flex-start;
+  }
+}

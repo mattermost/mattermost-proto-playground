@@ -1,0 +1,144 @@
+.rich-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xxs);
+
+  &__label {
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-75);
+  }
+
+  &__frame {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid rgba(var(--center-channel-color-rgb), 0.16);
+    border-radius: var(--radius-s);
+    background: var(--center-channel-bg);
+    transition: border-color var(--duration-quick) var(--ease-transition);
+
+    &:focus-within {
+      border-color: var(--button-bg);
+      box-shadow: inset 0 0 0 1px var(--button-bg);
+    }
+  }
+
+  &__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-xxxxs);
+    padding: var(--spacing-xxs);
+    border-bottom: 1px solid rgba(var(--center-channel-color-rgb), 0.08);
+  }
+
+  &__divider {
+    width: 1px;
+    height: var(--spacing-l);
+    margin: 0 var(--spacing-xxs);
+    background: rgba(var(--center-channel-color-rgb), 0.16);
+  }
+
+  &__link {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-xs);
+    border-bottom: 1px solid rgba(var(--center-channel-color-rgb), 0.08);
+  }
+
+  &__link-field {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__editor {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-s);
+    min-height: calc(var(--spacing-xxxxxl) * 3);
+    max-height: calc(var(--spacing-xxxxxl) * 8);
+    padding: var(--spacing-s) var(--spacing-m);
+    overflow-y: auto;
+    color: var(--center-channel-color);
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
+    outline: none;
+    position: relative;
+
+    // Match the rendered Markdown, so what you see is what you get.
+    p,
+    ul,
+    ol,
+    blockquote,
+    pre {
+      margin: 0;
+    }
+
+    h3,
+    h4,
+    h5 {
+      margin: var(--spacing-xxs) 0 0;
+      font-family: Metropolis, sans-serif;
+      font-weight: var(--font-weight-semibold);
+    }
+
+    h3 {
+      font-size: var(--font-size-300);
+      line-height: var(--line-height-300);
+    }
+
+    h4 {
+      font-size: var(--font-size-200);
+      line-height: var(--line-height-200);
+    }
+
+    h5 {
+      font-size: var(--font-size-100);
+      line-height: var(--line-height-100);
+    }
+
+    ul,
+    ol {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-xxs);
+      padding-left: var(--spacing-xl);
+    }
+
+    ul {
+      list-style: disc;
+    }
+
+    ol {
+      list-style: decimal;
+    }
+
+    blockquote {
+      padding-left: var(--spacing-m);
+      border-left: var(--spacing-xxxxs) solid
+        rgba(var(--center-channel-color-rgb), 0.16);
+      color: rgba(var(--center-channel-color-rgb), 0.72);
+    }
+
+    code {
+      padding: var(--spacing-xxxxs) var(--spacing-xxs);
+      border-radius: var(--radius-s);
+      background: rgba(var(--center-channel-color-rgb), 0.08);
+      font-family: Menlo, Consolas, monospace;
+      font-size: var(--font-size-75);
+    }
+
+    a {
+      color: var(--link-color, var(--button-bg));
+    }
+
+    &--empty::before {
+      content: attr(data-placeholder);
+      position: absolute;
+      color: rgba(var(--center-channel-color-rgb), 0.64);
+      pointer-events: none;
+    }
+  }
+}
