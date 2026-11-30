@@ -5,7 +5,7 @@ import { EmptyState } from '@mattermost/compass-ui/components/empty-state';
 import { Icon } from '@mattermost/compass-ui/components/icon';
 import { MenuItem } from '@mattermost/compass-ui/components/menu-item';
 import { Scrollbar } from '@mattermost/compass-ui/components/scrollbar';
-import { SegmentedControl } from '@mattermost/compass-ui/components/segmented-control';
+import { Tabs } from '@mattermost/compass-ui/components/tabs';
 import { Select } from '@mattermost/compass-ui/components/select';
 import { Tag } from '@mattermost/compass-ui/components/tag';
 import { UserAvatar } from '@mattermost/compass-ui/components/user-avatar';
@@ -165,13 +165,6 @@ export default function AgentsScene({
   const selectedChat = agents.chats.find((chat) => chat.id === selectedId);
   const agentOf = (id: string) => agents.agents.find((a) => a.id === id);
 
-  const counts = {
-    needs: waiting,
-    working: agents.work.filter((item) => item.state === 'working').length,
-    done: agents.work.filter((item) => item.state === 'done').length,
-    chats: agents.chats.length,
-  };
-
   const startChat = (agentId: string) => {
     setDrafting(agentId);
     onFocus(null);
@@ -235,6 +228,8 @@ export default function AgentsScene({
         <>
           <div className={styles['agents__listening']}>
             <ListeningTo
+              inline
+              max={5}
               agents={
                 agentFilter
                   ? agents.agents.filter((agent) => agent.id === agentFilter)
@@ -248,17 +243,15 @@ export default function AgentsScene({
               aria-label="Agent work and chats"
             >
               <div className={styles['agents__filters']}>
-                <SegmentedControl
+                <Tabs
                   aria-label="Show"
-                  size="small"
-                  value={filter}
+                  activeKey={filter}
                   onChange={(key) => setFilter(key as Filter)}
-                  options={[
+                  tabs={[
                     { key: 'all', label: 'All' },
-                    { key: 'needs', label: `Needs you ${counts.needs}` },
-                    { key: 'working', label: `Working ${counts.working}` },
+                    { key: 'working', label: 'Working' },
                     { key: 'done', label: 'Done' },
-                    { key: 'chats', label: `Chats ${counts.chats}` },
+                    { key: 'chats', label: 'Chats' },
                   ]}
                 />
                 {agents.agents.length > 1 ? (
@@ -300,7 +293,7 @@ export default function AgentsScene({
                           secondaryLabel={`${agent?.name ?? ''} · ${row.item.where.name} · ${row.item.updated}`}
                           leadingVisual={
                             agent ? (
-                              <AgentAvatar agent={agent} size="medium" />
+                              <AgentAvatar agent={agent} size="medium" plain />
                             ) : undefined
                           }
                           trailingElement
@@ -337,7 +330,7 @@ export default function AgentsScene({
                         }`}
                         leadingVisual={
                           agent ? (
-                            <AgentAvatar agent={agent} size="medium" />
+                            <AgentAvatar agent={agent} size="medium" plain />
                           ) : undefined
                         }
                         trailingElement
@@ -473,7 +466,7 @@ function WorkDetail({
           <ul className={styles['agents__facts']}>
             {agent ? (
               <li>
-                <AgentAvatar agent={agent} size="small" />
+                <AgentAvatar agent={agent} size="small" plain />
                 <strong>{agent.name}</strong>
                 <span>· {item.updated}</span>
               </li>

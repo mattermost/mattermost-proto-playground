@@ -23,19 +23,27 @@ const GLYPH: Record<AgentGlyph, React.ReactNode> = {
 export function AgentAvatar({
   agent,
   size = 'medium',
+  plain = false,
+  iconSize,
 }: {
   agent: Pick<SpaceAgent, 'glyph' | 'lead' | 'name'>;
   size?: 'small' | 'medium' | 'large';
+  /** No filled tile for the lead: the same soft tile as every other row's icon. */
+  plain?: boolean;
+  iconSize?: '12' | '16' | '20';
 }) {
   return (
     <span
       className={`${styles['agent-avatar']} ${styles[`agent-avatar--${size}`]} ${
-        agent.lead ? styles['agent-avatar--lead'] : ''
+        agent.lead && !plain ? styles['agent-avatar--lead'] : ''
       }`}
       role="img"
       aria-label={agent.name}
     >
-      <Icon glyph={GLYPH[agent.glyph]} size={size === 'small' ? '12' : '16'} />
+      <Icon
+        glyph={GLYPH[agent.glyph]}
+        size={iconSize ?? (size === 'small' ? '12' : '16')}
+      />
     </span>
   );
 }

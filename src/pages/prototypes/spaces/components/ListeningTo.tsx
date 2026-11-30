@@ -11,6 +11,8 @@ export interface ListeningToProps {
   agents: SpaceAgent[];
   /** Chips shown before "+N". Everything shows when omitted. */
   max?: number;
+  /** The label and chips share one line instead of stacking. */
+  inline?: boolean;
   /** A chip was chosen: a channel opens it, a topic opens the Agents page. */
   onOpen?: (item: { kind: 'channel' | 'topic'; name: string }) => void;
 }
@@ -20,13 +22,22 @@ export interface ListeningToProps {
  * so people can see what is being read. Channels read as `# name`, private
  * channels get a lock, and topics read as a search for a phrase.
  */
-export function ListeningTo({ agents, max, onOpen }: ListeningToProps) {
+export function ListeningTo({
+  agents,
+  max,
+  inline = false,
+  onOpen,
+}: ListeningToProps) {
   const items = listeningTo(agents);
   if (items.length === 0) return null;
   const shown = max ? items.slice(0, max) : items;
   const rest = items.length - shown.length;
   return (
-    <div className={styles['listening-to']}>
+    <div
+      className={`${styles['listening-to']} ${
+        inline ? styles['listening-to--inline'] : ''
+      }`}
+    >
       <span className={styles['listening-to__label']}>
         <Icon glyph={<EyeOutlineIcon />} size="12" />
         Listening to

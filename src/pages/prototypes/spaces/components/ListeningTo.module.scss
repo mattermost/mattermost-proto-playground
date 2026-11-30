@@ -33,4 +33,25 @@
     color: rgba(var(--center-channel-color-rgb), 0.72);
     font-size: var(--font-size-75);
   }
+
+  // One line: the label, then the chips, which clip rather than wrap.
+  &--inline {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--spacing-s);
+
+    .listening-to__label {
+      flex: none;
+    }
+
+    .listening-to__list {
+      flex-wrap: nowrap;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .listening-to__more {
+      flex: none;
+    }
+  }
 }
