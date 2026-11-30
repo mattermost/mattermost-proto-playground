@@ -183,6 +183,7 @@ function ToolbarMenu({
   badge,
   options,
   multi = false,
+  active = false,
   onChoose,
   footer,
 }: {
@@ -192,6 +193,8 @@ function ToolbarMenu({
   options: ToolbarOption[];
   /** Check boxes (any number) rather than radios (one). */
   multi?: boolean;
+  /** The setting changes what the view shows (a filter, a non-default sort). */
+  active?: boolean;
   onChoose: (key: string) => void;
   footer?: { label: string; onSelect: () => void };
 }) {
@@ -200,7 +203,7 @@ function ToolbarMenu({
       trigger={(open, toggle) => (
         <Button
           className={`${styles['board-toolbar__button']} ${
-            open || badge ? styles['board-toolbar__button--active'] : ''
+            open || active ? styles['board-toolbar__button--active'] : ''
           }`}
           emphasis="dim"
           size="small"
@@ -323,6 +326,7 @@ export function BoardToolbar({
           label="Filter"
           glyph={<FilterVariantIcon />}
           badge={filterCount || undefined}
+          active={filterCount > 0}
           options={statuses}
           multi
           onChoose={onStatus}
@@ -335,7 +339,8 @@ export function BoardToolbar({
         <ToolbarMenu
           label="Sort"
           glyph={<SortAscendingIcon />}
-          badge={sort === 'status' ? undefined : sortLabel}
+          badge={sort === sortOptions[0]?.key ? undefined : sortLabel}
+          active={sort !== sortOptions[0]?.key}
           options={sortOptions.map((option) => ({
             ...option,
             checked: option.key === sort,

@@ -127,8 +127,18 @@
     text-align: center;
   }
 
+  // Level with the 28px compact buttons beside it.
   &__search {
-    width: calc(var(--spacing-xxxxxl) * 5);
+    width: calc(var(--spacing-xxxxxl) * 4);
     max-width: 100%;
+
+    :global([class*='search-input__inner']) {
+      height: calc(var(--spacing-xxxl) - var(--spacing-xxxs));
+      padding-block: 0;
+    }
+
+    :global([class*='search-input__input']) {
+      font-size: var(--font-size-75);
+    }
   }
 }
