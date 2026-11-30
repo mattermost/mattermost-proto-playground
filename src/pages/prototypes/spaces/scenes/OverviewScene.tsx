@@ -49,6 +49,7 @@ import { orgMeasure, type OrgMeasure } from '../spaceTemplates';
 import {
   STATE_LABEL,
   STATE_TAG,
+  latestMessage,
   waitingOnYou,
   type SpaceAgents,
 } from '../spaceAgents';
@@ -413,15 +414,6 @@ export default function OverviewScene({
               size="x-small"
             />
           ) : undefined,
-          aside: onOpenAgents ? (
-            <Button
-              emphasis="link"
-              size="x-small"
-              onClick={() => onOpenAgents()}
-            >
-              Open agents
-            </Button>
-          ) : undefined,
           glyph: <RobotHappyIcon />,
           detail: 'What the agents in this Space are doing',
           actions: onAddAgent
@@ -473,27 +465,27 @@ export default function OverviewScene({
                           onClick={() => onOpenAgents?.(item.id)}
                         >
                           {agent ? (
-                            <AgentAvatar
-                              agent={agent}
-                              size="large"
-                              iconSize="20"
-                              plain
-                            />
+                            <AgentAvatar agent={agent} size="medium" plain />
                           ) : null}
                           <span className={styles['spaces__row-main']}>
                             <span className={styles['spaces__row-title']}>
                               {item.title}
                             </span>
-                            <span className={styles['spaces__row-meta']}>
-                              {agent?.name} · {item.where.name} · {item.updated}
+                            <span className={styles['spaces__row-preview']}>
+                              <strong>{agent?.name}</strong>{' '}
+                              {latestMessage(item)}
                             </span>
-                          </span>
-                          <span className={styles['spaces__row-end']}>
-                            <Tag
-                              label={STATE_LABEL[item.state]}
-                              type={STATE_TAG[item.state]}
-                              size="x-small"
-                            />
+                            {/* Under the text, not beside it: the panel is narrow. */}
+                            <span className={styles['spaces__row-status']}>
+                              <Tag
+                                label={STATE_LABEL[item.state]}
+                                type={STATE_TAG[item.state]}
+                                size="x-small"
+                              />
+                              <span className={styles['spaces__row-meta']}>
+                                {item.updated}
+                              </span>
+                            </span>
                           </span>
                         </button>
                       </li>
@@ -522,7 +514,7 @@ export default function OverviewScene({
     {
       id: 'channels',
       title: 'Channels',
-      aside: `${channels.length}`,
+      titleExtra: <Tag label={String(channels.length)} size="x-small" />,
       glyph: <GlobeIcon />,
       detail: 'Channels in this Space',
       body: (
@@ -558,7 +550,9 @@ export default function OverviewScene({
     {
       id: 'pages',
       title: 'Pages',
-      aside: `${pages.length + library.length}`,
+      titleExtra: (
+        <Tag label={String(pages.length + library.length)} size="x-small" />
+      ),
       glyph: <FileTextOutlineIcon />,
       detail: 'Pages, and library documents this Space links to',
       body: (

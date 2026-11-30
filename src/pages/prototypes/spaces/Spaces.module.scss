@@ -136,6 +136,11 @@
     align-items: center;
     gap: var(--spacing-xs);
     padding: var(--spacing-m) var(--spacing-l);
+
+    // The widget menu stays at the right edge, with or without an aside.
+    > :global([class*='menu-anchor']) {
+      margin-left: auto;
+    }
   }
 
   &__panel-title {
@@ -155,6 +160,10 @@
     }
   }
 
+  &__panel-aside + :global([class*='menu-anchor']) {
+    margin-left: 0;
+  }
+
   // A narrow widget puts its link on a second line under the title.
   @container (max-width: 360px) {
     &__panel-header {
@@ -168,7 +177,8 @@
       margin-left: 0;
     }
 
-    &__panel-aside + * {
+    &__panel-aside + *,
+    &__panel-aside + :global([class*='menu-anchor']) {
       margin-left: auto;
     }
   }
@@ -256,6 +266,29 @@
     color: rgba(var(--center-channel-color-rgb), 0.72);
     font-size: var(--font-size-75);
     line-height: var(--line-height-75);
+  }
+
+  // A preview of the latest message, two lines at most.
+  &__row-preview {
+    display: -webkit-box;
+    overflow: hidden;
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+
+    strong {
+      color: var(--center-channel-color);
+      font-weight: var(--font-weight-semibold);
+    }
+  }
+
+  &__row-status {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    margin-top: var(--spacing-xxs);
   }
 
   &__row-end {

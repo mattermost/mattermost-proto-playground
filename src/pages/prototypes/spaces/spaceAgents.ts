@@ -413,6 +413,16 @@ function fromPack(pack: SpacePack): SpaceAgents {
   };
 }
 
+/**
+ * The agent's latest message on a piece of work: the question it is waiting
+ * on, or else the last step it finished (or the first it will take).
+ */
+export function latestMessage(item: AgentWorkItem): string {
+  if (item.state === 'needs-input' && item.question) return item.question.text;
+  const done = [...item.steps].reverse().find((step) => step.done);
+  return (done ?? item.steps[0])?.label ?? item.title;
+}
+
 /** Everything the agents listen to, once each, with who listens. */
 export function listeningTo(agents: SpaceAgent[]) {
   const seen = new Map<string, AgentListen & { by: string[] }>();
