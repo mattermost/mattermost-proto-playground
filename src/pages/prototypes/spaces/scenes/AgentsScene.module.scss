@@ -1,0 +1,278 @@
+.agents {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+
+  &__actions {
+    display: flex;
+    gap: var(--spacing-xs);
+  }
+
+  &__empty {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-xxl);
+  }
+
+  &__listening {
+    padding: var(--spacing-xs) var(--spacing-xxl) var(--spacing-xs)
+      var(--spacing-l);
+    border-bottom: 1px solid rgba(var(--center-channel-color-rgb), 0.12);
+  }
+
+  &__panes {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+
+  &__list {
+    display: flex;
+    flex: 0 0 380px;
+    flex-direction: column;
+    min-height: 0;
+    border-right: 1px solid rgba(var(--center-channel-color-rgb), 0.12);
+  }
+
+  &__filters {
+    display: flex;
+    flex-direction: column;
+    padding: 0 var(--spacing-m);
+
+    // Tabs sit against each other: no gap beyond their own padding.
+    :global([class*='tabs--appearance-underlined'])
+      :global([class*='tabs__tab-list']) {
+      gap: 0;
+    }
+
+    // Smaller tab labels (12px).
+    :global([class*='tabs__tab-label']) {
+      font-size: var(--font-size-75);
+    }
+
+    // The popover wrapper adds room for a toolbar; here it would make the row taller.
+    :global([class*='board-menu']) {
+      padding-bottom: 0;
+    }
+  }
+
+  &__agent-filter {
+    align-self: flex-start;
+  }
+
+  &__rows {
+    display: flex;
+    flex-direction: column;
+    padding: var(--spacing-xxs) 0;
+  }
+
+  &__row {
+    width: 100%;
+
+    :global([class*='menu-item__label']) {
+      font-weight: var(--font-weight-semibold);
+    }
+
+    // A larger unread badge: the default is hard to see beside a bold title.
+    :global([class*='mention-badge']) {
+      min-width: var(--spacing-l);
+      height: var(--spacing-l);
+      padding: 0 var(--spacing-xxs);
+      font-size: var(--font-size-75);
+      line-height: var(--spacing-l);
+    }
+
+    // A preview of the latest message: two lines, then cut off.
+    :global([class*='menu-item__secondary-label-below']) {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+  }
+
+  &__time {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xxxs);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-50);
+    white-space: nowrap;
+  }
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+
+    & + & {
+      margin-top: var(--spacing-xs);
+    }
+  }
+
+  &__section-head {
+    margin: 0;
+    padding: var(--spacing-xs) var(--spacing-l) var(--spacing-xxs);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  &__none {
+    margin: 0;
+    padding: var(--spacing-l);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+  }
+
+  &__detail {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  &__pane {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  &__pane-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-m);
+    max-width: 720px;
+    padding: var(--spacing-l) var(--spacing-xxl);
+  }
+
+  &__title-row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-s);
+  }
+
+  &__title {
+    margin: 0;
+    font-family: Metropolis, sans-serif;
+    font-size: var(--font-size-300);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-300);
+  }
+
+  &__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs) var(--spacing-l);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+
+    li {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--spacing-xxs);
+    }
+
+    strong {
+      color: var(--center-channel-color);
+      font-weight: var(--font-weight-semibold);
+    }
+  }
+
+  &__callout {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-m);
+    border: 1px solid rgba(var(--center-channel-color-rgb), 0.12);
+    border-radius: var(--radius-l);
+    background: rgba(var(--center-channel-color-rgb), 0.04);
+
+    p {
+      margin: 0;
+      font-size: var(--font-size-100);
+      line-height: var(--line-height-100);
+    }
+
+    &--warning {
+      border-color: rgba(var(--color-warning-rgb), 0.48);
+      background: rgba(var(--color-warning-rgb), 0.08);
+    }
+  }
+
+  &__callout-label {
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  &__callout-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+  }
+
+  &__note {
+    margin: 0;
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+
+    strong {
+      color: var(--center-channel-color);
+      font-weight: var(--font-weight-semibold);
+    }
+  }
+
+  &__subhead {
+    margin: 0 0 var(--spacing-xs);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-75);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  &__steps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__step {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
+
+    &--done {
+      color: var(--center-channel-color);
+
+      :global(svg) {
+        color: var(--color-success);
+      }
+    }
+  }
+
+  &__pick {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: var(--spacing-xs);
+  }
+
+  &__composer {
+    padding: 0 var(--spacing-xxl) var(--spacing-xxl);
+  }
+}

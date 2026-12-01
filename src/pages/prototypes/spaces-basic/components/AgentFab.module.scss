@@ -1,0 +1,101 @@
+// Floats over the bottom right of the Space's center area. Spans the area's
+// height (without catching clicks) so the chat can shrink to fit it.
+.agent-fab {
+  position: absolute;
+  z-index: 20;
+  top: var(--spacing-l);
+  right: var(--spacing-xl);
+  bottom: var(--spacing-xl);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: var(--spacing-s);
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
+
+  &__button {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--spacing-xxxxxl);
+    height: var(--spacing-xxxxxl);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--button-bg);
+    box-shadow: var(--elevation-4);
+    color: var(--button-color);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-quick) var(--ease-transition),
+      transform var(--duration-quick) var(--ease-transition);
+
+    &:hover {
+      background:
+        linear-gradient(
+          0deg,
+          rgba(var(--button-color-rgb), 0.16),
+          rgba(var(--button-color-rgb), 0.16)
+        ),
+        var(--button-bg);
+    }
+
+    &:active {
+      transform: scale(0.96);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--button-bg);
+      outline-offset: 2px;
+    }
+  }
+
+  // The chat: grows out of the button. Scale 90% to 100% and fade.
+  &__popover {
+    display: flex;
+    flex-direction: column;
+    // Compact: about a third of the Space's height on a laptop, and never
+    // taller than the room above the button.
+    flex: 0 1 440px;
+    width: 340px;
+    min-height: 0;
+    overflow: hidden;
+    border: 1px solid rgba(var(--center-channel-color-rgb), 0.12);
+    border-radius: var(--radius-l);
+    background: var(--center-channel-bg);
+    box-shadow: var(--elevation-5);
+    opacity: 0;
+    transform: scale(0.9);
+    transform-origin: bottom right;
+    transition:
+      opacity var(--duration-quick) var(--ease-exit),
+      transform var(--duration-quick) var(--ease-exit);
+
+    &--open {
+      opacity: 1;
+      transform: none;
+      transition-timing-function: var(--ease-entrance);
+    }
+
+    // The Ask panel is built as a right sidebar: fill the popover instead.
+    > * {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      max-width: none;
+      border: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__popover,
+    &__button {
+      transition: none;
+    }
+  }
+}

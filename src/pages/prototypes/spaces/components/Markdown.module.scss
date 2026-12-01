@@ -1,0 +1,78 @@
+.markdown {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-s);
+  font-size: var(--font-size-100);
+  line-height: var(--line-height-100);
+
+  &__p,
+  &__list,
+  &__quote,
+  &__pre {
+    margin: 0;
+  }
+
+  &__h1,
+  &__h2,
+  &__h3 {
+    margin: var(--spacing-xxs) 0 0;
+    font-family: Metropolis, sans-serif;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  &__h1 {
+    font-size: var(--font-size-300);
+    line-height: var(--line-height-300);
+  }
+
+  &__h2 {
+    font-size: var(--font-size-200);
+    line-height: var(--line-height-200);
+  }
+
+  &__h3 {
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xxs);
+    padding-left: var(--spacing-xl);
+    list-style: disc;
+  }
+
+  ol#{&}__list {
+    list-style: decimal;
+  }
+
+  &__quote {
+    padding-left: var(--spacing-m);
+    border-left: var(--spacing-xxxxs) solid
+      rgba(var(--center-channel-color-rgb), 0.16);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+
+  &__code,
+  &__pre {
+    border-radius: var(--radius-s);
+    background: rgba(var(--center-channel-color-rgb), 0.08);
+    font-family: Menlo, Consolas, monospace;
+    font-size: var(--font-size-75);
+  }
+
+  &__code {
+    padding: var(--spacing-xxxxs) var(--spacing-xxs);
+  }
+
+  &__pre {
+    padding: var(--spacing-s) var(--spacing-m);
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  &__link {
+    color: var(--link-color, var(--button-bg));
+  }
+}

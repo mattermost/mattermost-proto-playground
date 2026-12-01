@@ -1,0 +1,30 @@
+.add-agent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-m);
+
+  &__examples {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-xxs);
+    margin-top: calc(var(--spacing-xs) * -1);
+  }
+
+  &__hint {
+    margin: 0;
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+  }
+
+  &__row {
+    display: flex;
+    gap: var(--spacing-s);
+  }
+
+  &__field {
+    flex: 1;
+    min-width: 0;
+  }
+}

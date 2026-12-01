@@ -3,7 +3,6 @@
   flex-direction: column;
   gap: var(--spacing-xs);
   padding: var(--spacing-xl) var(--spacing-xxl) 0;
-  border-bottom: 1px solid rgba(var(--center-channel-color-rgb), 0.12);
 
   &__eyebrow {
     display: flex;
@@ -28,50 +27,212 @@
     line-height: var(--line-height-600);
   }
 
-  &__aside {
-    margin-left: auto;
-  }
-
-  &__outcome {
-    max-width: 72ch;
-    margin: 0;
-    color: rgba(var(--center-channel-color-rgb), 0.72);
-    font-size: var(--font-size-100);
-    line-height: var(--line-height-100);
-  }
-
-  &__meta {
+  &__status-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    gap: var(--spacing-xs) var(--spacing-s);
+  }
+
+  &__facts {
+    display: flex;
+    align-items: center;
     gap: var(--spacing-l);
-    padding: var(--spacing-xs) 0 var(--spacing-xxs);
+    margin-left: auto;
+  }
+
+  &__because {
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+  }
+
+  &__aside {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    margin-left: auto;
+  }
+
+  // Phases are context, not the headline: a smaller, quieter row.
+  &__phase-row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-l);
+    margin: var(--spacing-xs) 0 var(--spacing-xl);
+    padding: var(--spacing-m) var(--spacing-l);
+    border-radius: var(--radius-l);
+    background: rgba(var(--center-channel-color-rgb), 0.06);
+    font-size: var(--font-size-75);
+  }
+
+  &__phase-menu {
+    position: relative;
+    flex: none;
+  }
+
+  &__menu {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + var(--spacing-xxs));
+    right: 0;
+    min-width: calc(var(--spacing-xxxxxl) * 5);
+    transform-origin: top right;
+  }
+
+  &__phase-editor {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-s);
+    max-width: 640px;
+    margin: var(--spacing-xs) 0 var(--spacing-s);
+    padding: var(--spacing-m);
+    border: 1px solid rgba(var(--center-channel-color-rgb), 0.12);
+    border-radius: var(--radius-l);
+  }
+
+  &__phase-editor-actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  &__phase-note {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xxxs);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+
+    strong {
+      color: var(--center-channel-color);
+      font-weight: var(--font-weight-semibold);
+    }
   }
 
   &__lifecycle {
     display: flex;
-    gap: var(--spacing-xxxs);
+    flex: 1;
+    align-items: center;
+    min-width: 0;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
   &__step {
-    padding: var(--spacing-xxxs) var(--spacing-xs);
-    border-radius: var(--radius-s);
-    background: rgba(var(--center-channel-color-rgb), 0.04);
-    color: rgba(var(--center-channel-color-rgb), 0.72);
-    font-size: var(--font-size-75);
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--spacing-xxs);
+    min-width: 0;
+    color: rgba(var(--center-channel-color-rgb), 0.56);
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
+
+    &:last-child {
+      flex: none;
+    }
+
+    &:not(:last-child)::after {
+      content: '';
+      flex: 1;
+      height: var(--spacing-xxxxs);
+      min-width: var(--spacing-s);
+      margin-inline: var(--spacing-xxs);
+      border-radius: var(--radius-full);
+      background: rgba(var(--center-channel-color-rgb), 0.16);
+    }
   }
 
-  &__step--past {
+  &__step-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__step-label {
+    white-space: nowrap;
+  }
+
+  &__step-note {
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-50);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-50);
+    white-space: nowrap;
+  }
+
+  &__marker {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--spacing-xxl);
+    height: var(--spacing-xxl);
+    border: 1px solid rgba(var(--center-channel-color-rgb), 0.24);
+    font-size: var(--font-size-75);
+    border-radius: var(--radius-full);
+    background: transparent;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  &__step--past,
+  &__step--current {
     color: var(--center-channel-color);
   }
 
+  &__step--past &__marker,
+  &__step--current &__marker {
+    border-color: var(--button-bg);
+    background: var(--button-bg);
+    color: var(--button-color);
+  }
+
+  &__step--past::after {
+    background: var(--button-bg);
+  }
+
   &__step--current {
-    background: rgba(var(--button-bg-rgb), 0.12);
     color: var(--button-bg);
     font-weight: var(--font-weight-semibold);
+  }
+
+  &__step--skipped {
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+
+  &__step--skipped &__marker {
+    border-style: dashed;
+    border-color: rgba(var(--center-channel-color-rgb), 0.48);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    text-decoration: line-through;
+  }
+
+  &__step--skipped::after {
+    background: var(--button-bg);
+  }
+
+  &__step--started {
+    color: var(--center-channel-color);
+  }
+
+  &__step--started &__marker {
+    border-style: dashed;
+    border-color: var(--button-bg);
+    color: var(--button-bg);
+  }
+
+  // The ring sits outside the marker, so give it room on both sides.
+  &__step--current &__marker {
+    margin-inline: var(--spacing-xxxs) var(--spacing-xxs);
+    box-shadow:
+      0 0 0 var(--spacing-xxxxs)
+        color-mix(
+          in srgb,
+          var(--center-channel-color) 6%,
+          var(--center-channel-bg)
+        ),
+      0 0 0 var(--spacing-xxxs) var(--button-bg);
   }
 
   &__fact {

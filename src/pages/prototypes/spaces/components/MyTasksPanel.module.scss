@@ -1,0 +1,35 @@
+.my-tasks {
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-m) var(--spacing-l);
+  }
+
+  // One line, cut off with an ellipsis; the full title is on hover.
+  &__title {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__due {
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+    white-space: nowrap;
+
+    &--soon {
+      color: var(--error-text, var(--color-danger));
+      font-weight: var(--font-weight-semibold);
+    }
+  }
+
+  &__empty {
+    margin: 0;
+    padding: var(--spacing-m) var(--spacing-l) var(--spacing-l);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-100);
+  }
+}

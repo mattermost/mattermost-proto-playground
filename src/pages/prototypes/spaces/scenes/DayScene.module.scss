@@ -16,17 +16,28 @@
   &__ask {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-xs);
+    gap: var(--spacing-xl);
+    width: 100%;
+    // Same column as the agents chat composer.
+    max-width: 800px;
+    margin-block: var(--spacing-xxxxl);
+    margin-inline: auto;
   }
 
   &__suggestions {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--spacing-xs);
+    gap: var(--spacing-m);
   }
 
-  &__tabs {
-    padding: 0 var(--spacing-l);
+  &__subhead {
+    margin: 0;
+    padding: var(--spacing-m) var(--spacing-l) var(--spacing-xxs);
+    border-top: 1px solid rgba(var(--center-channel-color-rgb), 0.08);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-75);
   }
 
   &__empty {
@@ -36,18 +47,10 @@
     font-size: var(--font-size-100);
   }
 
-  &__source {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--spacing-xxs);
-    color: rgba(var(--center-channel-color-rgb), 0.72);
-    font-size: var(--font-size-75);
-  }
-
   &__space {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-xxs);
+    gap: var(--spacing-xs);
     width: 100%;
     padding: var(--spacing-s) var(--spacing-l);
     border: 0;
@@ -78,35 +81,5 @@
   &__chevron {
     margin-left: auto;
     color: rgba(var(--center-channel-color-rgb), 0.56);
-  }
-
-  &__stats {
-    display: flex;
-    gap: var(--spacing-m);
-    padding-top: var(--spacing-xxs);
-    color: rgba(var(--center-channel-color-rgb), 0.72);
-    font-size: var(--font-size-75);
-
-    strong {
-      color: var(--center-channel-color);
-      font-size: var(--font-size-200);
-      font-weight: var(--font-weight-semibold);
-    }
-  }
-
-  &__since {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-xs);
-    margin: 0;
-    padding: 0 var(--spacing-l) 0 calc(var(--spacing-l) + var(--spacing-m));
-    font-size: var(--font-size-100);
-    line-height: var(--line-height-100);
-  }
-
-  &__footnote {
-    padding: var(--spacing-s) var(--spacing-l) var(--spacing-l);
-    color: rgba(var(--center-channel-color-rgb), 0.72);
-    font-size: var(--font-size-75);
   }
 }

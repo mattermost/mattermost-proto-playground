@@ -4,12 +4,17 @@
   flex-direction: column;
   min-height: 0;
 
-  &__toolbar {
+  &__empty {
     display: flex;
+    flex: none;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-l);
-    padding: var(--spacing-m) var(--spacing-xxl);
+    gap: var(--spacing-xs);
+    margin: var(--spacing-xs) var(--spacing-xl) 0;
+    padding: var(--spacing-s) var(--spacing-m);
+    border-radius: var(--radius-m);
+    background: rgba(var(--center-channel-color-rgb), 0.04);
+    font-size: var(--font-size-100);
   }
 
   &__scroll {
@@ -17,11 +22,12 @@
     min-height: 0;
   }
 
+  // Columns share one row, as in Boards: the board scrolls, not each column.
   &__lanes {
     display: flex;
     align-items: flex-start;
     gap: var(--spacing-m);
-    padding: 0 var(--spacing-xxl) var(--spacing-xxl);
+    padding: var(--spacing-l) var(--spacing-xl);
   }
 
   &__lane {
@@ -30,7 +36,7 @@
     flex-direction: column;
     gap: var(--spacing-xxs);
     width: calc(var(--spacing-xxxxxl) * 6);
-    padding: var(--spacing-s);
+    padding: var(--spacing-xxs) var(--spacing-xs) var(--spacing-s);
     border-radius: var(--radius-l);
     background: rgba(var(--center-channel-color-rgb), 0.04);
   }
@@ -39,6 +45,14 @@
     display: flex;
     align-items: center;
     gap: var(--spacing-xs);
+    min-height: var(--spacing-xxxl);
+    padding: 0 var(--spacing-s);
+  }
+
+  &__lane-count {
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+    font-weight: var(--font-weight-semibold);
   }
 
   &__lane-title {
@@ -49,16 +63,11 @@
     white-space: nowrap;
   }
 
-  &__lane-meta {
-    color: rgba(var(--center-channel-color-rgb), 0.72);
-    font-size: var(--font-size-75);
-  }
-
   &__cards {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-xs);
-    margin: var(--spacing-xs) 0 0;
+    margin: 0;
     padding: 0;
     list-style: none;
   }
@@ -68,10 +77,11 @@
     flex-direction: column;
     gap: var(--spacing-xs);
     padding: var(--spacing-s);
-    border: 1px solid rgba(var(--center-channel-color-rgb), 0.12);
     border-radius: var(--radius-m);
     background: var(--center-channel-bg);
-    box-shadow: var(--elevation-1);
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.08),
+      inset 0 0 0 1px rgba(var(--center-channel-color-rgb), 0.08);
     transition: opacity var(--duration-quick) var(--ease-transition);
   }
 
@@ -97,9 +107,50 @@
     gap: var(--spacing-xs);
   }
 
+  // Centres the 8px dot on the title's first line.
+  &__dot {
+    display: flex;
+    flex: none;
+    margin-top: calc((var(--line-height-100) - var(--spacing-xs)) / 2);
+  }
+
   &__card-title {
     font-size: var(--font-size-100);
+    font-weight: var(--font-weight-semibold);
     line-height: var(--line-height-100);
+  }
+
+  &__table {
+    width: calc(100% - var(--spacing-xl) * 2);
+    margin: var(--spacing-xs) var(--spacing-xl) var(--spacing-xl);
+    border-collapse: collapse;
+    font-size: var(--font-size-100);
+
+    th,
+    td {
+      padding: var(--spacing-s) var(--spacing-m);
+      border-bottom: 1px solid rgba(var(--center-channel-color-rgb), 0.08);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      color: rgba(var(--center-channel-color-rgb), 0.72);
+      font-size: var(--font-size-75);
+      font-weight: var(--font-weight-semibold);
+    }
+  }
+
+  &__person {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+  }
+
+  &__note-plain {
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
   }
 
   &__note {

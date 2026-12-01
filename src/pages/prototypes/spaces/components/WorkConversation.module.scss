@@ -1,0 +1,27 @@
+.work-conversation {
+  display: flex;
+  flex-direction: column;
+  margin-inline: calc(var(--spacing-l) * -1);
+
+  // Cards and replies inside a message line up with its text.
+  &__replies {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+    margin-top: var(--spacing-xs);
+  }
+
+  &__result {
+    margin-top: var(--spacing-xs);
+    padding: var(--spacing-s) var(--spacing-m);
+    border: 1px solid rgba(var(--center-channel-color-rgb), 0.12);
+    border-radius: var(--radius-l);
+    background: rgba(var(--center-channel-color-rgb), 0.04);
+  }
+
+  &__result-text {
+    margin: 0;
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
+  }
+}

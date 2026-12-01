@@ -15,10 +15,87 @@
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
+  width: 100%;
+  height: 100%;
   min-width: 0;
   min-height: 0;
   background: var(--center-channel-bg);
   color: var(--center-channel-color);
+
+  &__channel {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+
+    // Items in a Space aren't favorited one by one: the Space is.
+    :global([aria-label='Add to favorites']),
+    :global([aria-label='Remove from favorites']) {
+      display: none;
+    }
+  }
+
+  // Same stage as the call prototypes: flex centering and padding, so the
+  // shell sits below PrototypeTopNav instead of flush against it.
+  &__stage {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: var(--spacing-xxl);
+    gap: var(--spacing-m);
+  }
+
+  &__frame {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    max-width: 1440px;
+    max-height: 800px;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+  }
+
+  // ChannelShell ships its own height and horizontal margin, which pins it
+  // to the top of the stage. Fill the padded frame instead.
+  &__frame :global([class*='channel-shell']:not([class*='channel-shell__'])) {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+
+  // The shell body leaves 4px at the left, which shows as a stripe beside the
+  // product rail. Spaces runs the rail to the edge.
+  &__frame :global([class*='channel-shell__body']) {
+    padding-left: 0;
+  }
+
+  // Prototype controls in the top-nav centre slot, beside the use-case switcher.
+  &__chrome {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-m);
+
+    button {
+      white-space: nowrap;
+    }
+  }
+
+  &__use-case {
+    width: 180px;
+  }
 
   &__scroll {
     flex: 1;
@@ -30,6 +107,11 @@
     flex-direction: column;
     gap: var(--spacing-xl);
     padding: var(--spacing-xl) var(--spacing-xxl) var(--spacing-xxxxl);
+
+    // Under the Space header, which already leaves room below the phase bar.
+    &--under-header {
+      padding-top: 0;
+    }
   }
 
   &__grid {
@@ -52,6 +134,7 @@
     border: 1px solid rgba(var(--center-channel-color-rgb), 0.12);
     border-radius: var(--radius-l);
     background: var(--center-channel-bg);
+    container-type: inline-size;
   }
 
   &__panel-header {
@@ -59,6 +142,11 @@
     align-items: center;
     gap: var(--spacing-xs);
     padding: var(--spacing-m) var(--spacing-l);
+
+    // The widget menu stays at the right edge, with or without an aside.
+    > :global([class*='menu-anchor']) {
+      margin-left: auto;
+    }
   }
 
   &__panel-title {
@@ -72,6 +160,55 @@
     margin-left: auto;
     color: rgba(var(--center-channel-color-rgb), 0.72);
     font-size: var(--font-size-75);
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  &__panel-aside + :global([class*='menu-anchor']) {
+    margin-left: 0;
+  }
+
+  // A narrow widget puts its link on a second line under the title.
+  @container (max-width: 360px) {
+    &__panel-header {
+      flex-wrap: wrap;
+      row-gap: var(--spacing-xxs);
+    }
+
+    &__panel-aside {
+      flex-basis: 100%;
+      order: 1;
+      margin-left: 0;
+    }
+
+    &__panel-aside + *,
+    &__panel-aside + :global([class*='menu-anchor']) {
+      margin-left: auto;
+    }
+  }
+
+  // A line of context above a widget's list.
+  &__ask-box {
+    width: calc(var(--spacing-xxxxxl) * 8);
+  }
+
+  &__panel-listening {
+    padding: 0 var(--spacing-l) var(--spacing-m);
+  }
+
+  &__panel-lede {
+    margin: 0;
+    padding: 0 var(--spacing-l) var(--spacing-s);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+
+    strong {
+      color: var(--center-channel-color);
+      font-weight: var(--font-weight-semibold);
+    }
   }
 
   &__panel-body {
@@ -97,8 +234,24 @@
     border-top: 1px solid rgba(var(--center-channel-color-rgb), 0.08);
   }
 
+  // A run listed under its mission or workstream.
+  &__row--nested {
+    padding-left: calc(var(--spacing-l) + var(--spacing-xl));
+    border-top-color: rgba(var(--center-channel-color-rgb), 0.04);
+  }
+
   &__row--arrived {
     animation: spaces-arrive calc(var(--duration-moderate) * 8) var(--ease-exit);
+  }
+
+  // A small leading dot or icon, centred on the first line of the title.
+  &__row-lead {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--spacing-l);
+    height: var(--line-height-100);
   }
 
   &__row-main {
@@ -121,11 +274,56 @@
     line-height: var(--line-height-75);
   }
 
+  // A preview of the latest message, two lines at most.
+  &__row-preview {
+    display: -webkit-box;
+    overflow: hidden;
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+
+    strong {
+      color: var(--center-channel-color);
+      font-weight: var(--font-weight-semibold);
+    }
+  }
+
+  &__row-status {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    margin-top: var(--spacing-xxs);
+  }
+
   &__row-end {
     display: flex;
     flex: none;
     align-items: center;
     gap: var(--spacing-xs);
+  }
+
+  // A row that opens something: same layout, button behaviour.
+  &__row-button {
+    width: 100%;
+    border-right: 0;
+    border-bottom: 0;
+    border-left: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      background: rgba(var(--center-channel-color-rgb), 0.04);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--button-bg);
+      outline-offset: -2px;
+    }
   }
 
   &__muted {
@@ -161,6 +359,43 @@
   &__icon-tile--info {
     background: rgba(var(--button-bg-rgb), 0.12);
     color: var(--button-bg);
+  }
+
+  &__note {
+    margin: 0;
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+
+    strong {
+      color: var(--center-channel-color);
+      font-weight: var(--font-weight-semibold);
+    }
+  }
+
+  &__facts {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: var(--spacing-xs) var(--spacing-l);
+    margin: 0;
+    padding: var(--spacing-s) var(--spacing-l) var(--spacing-m);
+    border-top: 1px solid rgba(var(--center-channel-color-rgb), 0.08);
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+
+    dt {
+      color: rgba(var(--center-channel-color-rgb), 0.72);
+    }
+
+    dd {
+      margin: 0;
+    }
+  }
+
+  &__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xxs);
   }
 
   &__toast {

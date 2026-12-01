@@ -1,0 +1,96 @@
+.task-tracker {
+  border: 1px solid rgba(var(--center-channel-color-rgb), 0.12);
+  border-radius: var(--radius-l);
+  background: var(--center-channel-bg);
+
+  &__summary {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    width: 100%;
+    padding: var(--spacing-s) var(--spacing-m);
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    color: var(--center-channel-color);
+    cursor: pointer;
+    font-size: var(--font-size-100);
+    text-align: left;
+
+    &:hover {
+      background: rgba(var(--center-channel-color-rgb), 0.04);
+    }
+  }
+
+  &__title {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  &__count {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // Opens and closes with grid rows, so it never snaps.
+  &__collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--duration-moderate)
+      var(--ease-transition);
+
+    &--open {
+      grid-template-rows: 1fr;
+    }
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    min-height: 0;
+    margin: 0;
+    padding: 0 var(--spacing-m);
+    overflow: hidden;
+    list-style: none;
+  }
+
+  &__collapse--open &__list {
+    padding-block: var(--spacing-xxs) var(--spacing-m);
+  }
+
+  &__task {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-100);
+
+    &--done {
+      color: var(--center-channel-color);
+    }
+  }
+
+  &__status {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--spacing-l);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+
+  &__task--done &__status {
+    color: var(--color-success);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__collapse {
+      transition: none;
+    }
+  }
+}

@@ -1,0 +1,114 @@
+// A status pill: tinted background and a colored dot. The text stays the
+// center channel color so every status color meets contrast.
+.status-picker {
+  position: relative;
+  flex: none;
+
+  &__pill {
+    --status-rgb: var(--center-channel-color-rgb);
+
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xxs);
+    height: var(--spacing-xl);
+    padding: 0 var(--spacing-s);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: rgba(var(--status-rgb), 0.12);
+    color: var(--center-channel-color);
+    font-family: inherit;
+    font-size: var(--font-size-75);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
+    white-space: nowrap;
+
+    &--neutral {
+      --status-rgb: var(--center-channel-color-rgb);
+
+      background: rgba(var(--status-rgb), 0.08);
+    }
+
+    &--info {
+      --status-rgb: var(--color-info-rgb);
+    }
+
+    &--success {
+      --status-rgb: var(--color-success-rgb);
+    }
+
+    &--warning {
+      --status-rgb: var(--color-warning-rgb);
+    }
+
+    &--danger {
+      --status-rgb: var(--error-text-color-rgb, var(--color-danger-rgb));
+    }
+
+    &--button {
+      padding-right: var(--spacing-xs);
+      cursor: pointer;
+      transition: background-color var(--duration-quick) var(--ease-transition);
+
+      &:hover,
+      &[aria-expanded='true'] {
+        background: rgba(var(--status-rgb), 0.2);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--button-bg);
+        outline-offset: 2px;
+      }
+
+      // The chevron is an icon: keep it at or above the 0.56 floor.
+      > :last-child {
+        color: rgba(var(--center-channel-color-rgb), 0.72);
+      }
+    }
+
+    // No status yet: an outlined prompt instead of a filled pill.
+    &--empty {
+      background: transparent;
+      box-shadow: inset 0 0 0 1px rgba(var(--center-channel-color-rgb), 0.24);
+      color: rgba(var(--center-channel-color-rgb), 0.72);
+      font-weight: var(--font-weight-regular);
+
+      &:hover,
+      &[aria-expanded='true'] {
+        background: rgba(var(--center-channel-color-rgb), 0.08);
+      }
+    }
+  }
+
+  &__dot {
+    flex: none;
+    width: var(--spacing-xs);
+    height: var(--spacing-xs);
+    border-radius: var(--radius-pill);
+    background: rgba(var(--center-channel-color-rgb), 0.56);
+
+    &--info {
+      background: var(--color-info);
+    }
+
+    &--success {
+      background: var(--color-success);
+    }
+
+    &--warning {
+      background: var(--color-warning);
+    }
+
+    &--danger {
+      background: var(--error-text, var(--color-danger));
+    }
+  }
+
+  &__menu {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + var(--spacing-xxs));
+    left: 0;
+    min-width: calc(var(--spacing-xxxxxl) * 5);
+    transform-origin: top left;
+  }
+}

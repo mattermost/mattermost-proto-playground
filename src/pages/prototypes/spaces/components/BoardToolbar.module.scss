@@ -1,0 +1,150 @@
+// The view bar and toolbar of a board, after Boards: tabs with an underline
+// for the selected view, then a row of dim buttons and a search field.
+
+.board-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--spacing-xxxs);
+  padding: 0 var(--spacing-xl);
+  border-bottom: 1px solid rgba(var(--center-channel-color-rgb), 0.08);
+
+  &__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--spacing-xxxs);
+    min-width: 0;
+  }
+
+  // The accent sits over the row's bottom border. Sizes follow the Boards
+  // plugin's view bar: 12px semibold labels, 10px 8px padding.
+  &__tab {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xxs);
+    max-width: 240px;
+    min-width: 0;
+    margin-bottom: -1px;
+    padding: var(--spacing-s) var(--spacing-xs);
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: var(--radius-s) var(--radius-s) 0 0;
+    background: transparent;
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-75);
+    cursor: pointer;
+
+    &:hover {
+      background: rgba(var(--center-channel-color-rgb), 0.04);
+      color: var(--center-channel-color);
+    }
+
+    &--selected,
+    &--selected:hover {
+      border-bottom-color: var(--button-bg);
+      color: var(--button-bg);
+    }
+  }
+
+  &__title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // Centred on the tabs' row rather than sitting on its bottom border.
+  .board-menu {
+    align-self: center;
+    padding-bottom: 0;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    align-self: center;
+    gap: var(--spacing-xs);
+    margin-left: auto;
+  }
+}
+
+.board-menu {
+  position: relative;
+  flex: none;
+  padding-bottom: var(--spacing-xxs);
+
+  &__surface {
+    position: absolute;
+    z-index: 30;
+    top: 100%;
+    left: 0;
+    min-width: calc(var(--spacing-xxxxxl) * 4);
+    transform-origin: top left;
+
+    &--end {
+      right: 0;
+      left: auto;
+      transform-origin: top right;
+    }
+  }
+}
+
+.board-toolbar {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-xxs) var(--spacing-xl);
+
+  &__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-xxxs);
+
+    // Menus in the row sit level with the buttons, not under the tab bar's inset.
+    .board-menu {
+      padding-bottom: 0;
+    }
+  }
+
+  // A menu that is open, or a setting that is in use, keeps a pressed look.
+  &__button--active {
+    background-color: rgba(var(--button-bg-rgb), 0.08);
+    color: var(--button-bg);
+  }
+
+  &__badge {
+    display: inline-block;
+    min-width: var(--spacing-l);
+    margin-left: var(--spacing-xs);
+    padding: 0 6px;
+    border-radius: var(--radius-m);
+    background: rgba(var(--button-bg-rgb), 0.16);
+    color: var(--button-bg);
+    font-size: var(--font-size-50);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--spacing-l);
+    text-align: center;
+  }
+
+  // Level with the 28px compact buttons beside it.
+  &__search {
+    width: calc(var(--spacing-xxxxxl) * 4);
+    max-width: 100%;
+
+    :global([class*='search-input__inner']) {
+      height: calc(var(--spacing-xxxl) - var(--spacing-xxxs));
+      padding-block: 0;
+    }
+
+    :global([class*='search-input__input']) {
+      font-size: var(--font-size-75);
+    }
+  }
+}

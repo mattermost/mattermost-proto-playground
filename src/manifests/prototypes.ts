@@ -4,6 +4,7 @@ import MobileHomeChannel from '@/pages/prototypes/mobile-home-channel/MobileHome
 import OutboundCalls from '@/pages/prototypes/outbound-calls/OutboundCalls';
 import VideoCalls from '@/pages/prototypes/video-calls/VideoCalls';
 import Spaces from '@/pages/prototypes/spaces/Spaces';
+import SpacesBasic from '@/pages/prototypes/spaces-basic/SpacesBasic';
 
 export type PrototypeEntry = {
   id: string;
@@ -36,6 +37,12 @@ export const PROTOTYPES: PrototypeEntry[] = [
     label: 'Spaces',
     path: '/prototypes/spaces',
     component: Spaces,
+  },
+  {
+    id: 'spaces-basic',
+    label: 'Spaces (basic)',
+    path: '/prototypes/spaces-basic',
+    component: SpacesBasic,
   },
   {
     id: 'video-calls',

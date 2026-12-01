@@ -1,0 +1,215 @@
+// A Space page after the Conflux page view: one bar (formatting tools left,
+// state and actions right), a centred document column, and an outline on the
+// right edge.
+
+.page-scene {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+
+  &__bar {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--spacing-xs);
+    min-height: calc(var(--spacing-xxxxl) + var(--spacing-xs));
+    padding: 0 var(--spacing-l);
+    border-bottom: 1px solid rgba(var(--center-channel-color-rgb), 0.12);
+  }
+
+  &__tools,
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xxs);
+  }
+
+  &__tools {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__right {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-s);
+    margin-left: auto;
+  }
+
+  &__updated {
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+    white-space: nowrap;
+  }
+
+  &__menu-anchor {
+    position: relative;
+    flex: none;
+  }
+
+  &__menu {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + var(--spacing-xxs));
+    right: 0;
+    min-width: calc(var(--spacing-xxxxxl) * 5);
+    transform-origin: top right;
+  }
+
+  &__scroll {
+    flex: 1;
+    min-height: 0;
+  }
+
+  &__column {
+    width: 100%;
+    max-width: calc(var(--spacing-xxxxxl) * 12);
+    margin: 0 auto;
+    padding: var(--spacing-xl) var(--spacing-xxl)
+      calc(var(--spacing-xxxxxl) * 2);
+
+    &--wide {
+      max-width: calc(var(--spacing-xxxxxl) * 18);
+    }
+  }
+
+  &__crumbs {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xxs);
+    margin-bottom: var(--spacing-m);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+  }
+
+  &__heading {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-s);
+    margin-bottom: var(--spacing-l);
+  }
+
+  &__icon {
+    font-size: var(--font-size-500);
+    line-height: 1;
+  }
+
+  &__title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--center-channel-color);
+    font-family: Metropolis, sans-serif;
+    font-size: var(--font-size-600);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-600);
+
+    &::placeholder {
+      color: rgba(var(--center-channel-color-rgb), 0.48);
+    }
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-m);
+    color: var(--center-channel-color);
+    font-size: var(--font-size-200);
+    line-height: var(--line-height-200);
+
+    h2,
+    h3,
+    p,
+    ul,
+    ol,
+    blockquote {
+      margin: 0;
+    }
+
+    h2 {
+      margin-top: var(--spacing-m);
+      font-family: Metropolis, sans-serif;
+      font-size: var(--font-size-400);
+      font-weight: var(--font-weight-semibold);
+      line-height: var(--line-height-400);
+    }
+
+    h3 {
+      font-size: var(--font-size-300);
+      font-weight: var(--font-weight-semibold);
+    }
+
+    ul,
+    ol {
+      padding-left: var(--spacing-xl);
+    }
+
+    li + li {
+      margin-top: var(--spacing-xxs);
+    }
+
+    blockquote {
+      padding-left: var(--spacing-m);
+      border-left: 3px solid rgba(var(--center-channel-color-rgb), 0.24);
+      color: rgba(var(--center-channel-color-rgb), 0.72);
+    }
+  }
+
+  &__count {
+    margin-top: var(--spacing-m);
+    color: rgba(var(--center-channel-color-rgb), 0.56);
+    font-size: var(--font-size-75);
+  }
+
+  &__backlinks {
+    margin-top: var(--spacing-xxl);
+    padding-top: var(--spacing-l);
+    border-top: 1px solid rgba(var(--center-channel-color-rgb), 0.12);
+  }
+
+  &__backlinks-title {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    margin: 0 0 var(--spacing-xs);
+    font-size: var(--font-size-100);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  &__backlinks-list {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__outline {
+    position: absolute;
+    top: calc(var(--spacing-xxxxl) * 3);
+    right: var(--spacing-m);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--spacing-xs);
+  }
+
+  &__dash {
+    display: block;
+    height: 2px;
+    border-radius: var(--radius-s);
+    background: rgba(var(--center-channel-color-rgb), 0.24);
+
+    &--active {
+      background: var(--button-bg);
+    }
+  }
+}

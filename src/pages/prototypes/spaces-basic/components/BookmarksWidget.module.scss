@@ -1,0 +1,255 @@
+// Bookmarks as cards in three sizes. Large cards show a small drawing of
+// what they point to; the drawings are decorative.
+.bookmarks {
+  padding: 0 var(--spacing-l) var(--spacing-s);
+
+  &__empty {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-s);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-100);
+  }
+
+  &__grid {
+    display: grid;
+    gap: var(--spacing-s);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &--small {
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    }
+
+    &--medium {
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    }
+
+    &--large {
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    }
+  }
+
+  &__item {
+    position: relative;
+    display: flex;
+    min-width: 0;
+  }
+
+  &__card {
+    box-sizing: border-box;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--spacing-s);
+    min-width: 0;
+    padding: var(--spacing-s) var(--spacing-m);
+    border: 1px solid rgba(var(--center-channel-color-rgb), 0.12);
+    border-radius: var(--radius-l);
+    background: var(--center-channel-bg);
+    color: var(--center-channel-color);
+    font-family: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-quick) var(--ease-transition),
+      border-color var(--duration-quick) var(--ease-transition);
+
+    &:hover {
+      border-color: rgba(var(--center-channel-color-rgb), 0.24);
+      background: rgba(var(--center-channel-color-rgb), 0.04);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--button-bg);
+      outline-offset: 1px;
+    }
+  }
+
+  // Large cards stack the drawing over the text.
+  &__grid--large &__card {
+    flex-direction: column;
+    align-items: stretch;
+    padding: var(--spacing-xs) var(--spacing-xs) var(--spacing-s);
+  }
+
+  &__glyph {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--spacing-xxl);
+    height: var(--spacing-xxl);
+    border-radius: var(--radius-m);
+    background: rgba(var(--center-channel-color-rgb), 0.04);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+
+  &__text,
+  &__large-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xxxxs);
+    min-width: 0;
+  }
+
+  &__large-text {
+    padding: 0 var(--spacing-xxs);
+  }
+
+  &__title {
+    overflow: hidden;
+    font-size: var(--font-size-100);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-100);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__description {
+    overflow: hidden;
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // The drawing area on large cards.
+  &__thumb {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 96px;
+    overflow: hidden;
+    border-radius: var(--radius-m);
+    background: rgba(var(--center-channel-color-rgb), 0.04);
+  }
+
+  &__thumb-icon {
+    display: inline-flex;
+    color: rgba(var(--center-channel-color-rgb), 0.56);
+  }
+
+  &__thumb-board {
+    display: flex;
+    gap: var(--spacing-xxs);
+    width: 80%;
+    height: 72%;
+  }
+
+  &__thumb-column {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--spacing-xxxs);
+    padding: var(--spacing-xxxs);
+    border-radius: var(--radius-s);
+    background: rgba(var(--center-channel-color-rgb), 0.06);
+  }
+
+  &__thumb-card {
+    height: var(--spacing-s);
+    border-radius: var(--radius-xs);
+    background: var(--center-channel-bg);
+    box-shadow: var(--elevation-1);
+  }
+
+  &__thumb-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xxs);
+    width: 56%;
+    height: 84%;
+    padding: var(--spacing-xs);
+    border-radius: var(--radius-s) var(--radius-s) 0 0;
+    background: var(--center-channel-bg);
+    box-shadow: var(--elevation-1);
+    transform: translateY(var(--spacing-xs));
+
+    &--pdf .bookmarks__thumb-heading {
+      background: rgba(
+        var(--error-text-color-rgb, var(--color-danger-rgb)),
+        0.56
+      );
+    }
+  }
+
+  &__thumb-heading {
+    width: 60%;
+    height: var(--spacing-xs);
+    border-radius: var(--radius-xs);
+    background: rgba(var(--button-bg-rgb), 0.48);
+  }
+
+  &__thumb-line {
+    height: var(--spacing-xxs);
+    border-radius: var(--radius-xs);
+    background: rgba(var(--center-channel-color-rgb), 0.12);
+  }
+
+  &__thumb-sheet {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    width: 70%;
+    height: 72%;
+    overflow: hidden;
+    border-radius: var(--radius-s);
+    background: rgba(var(--center-channel-color-rgb), 0.12);
+  }
+
+  &__thumb-cell {
+    background: var(--center-channel-bg);
+
+    &--head {
+      background: rgba(var(--color-success-rgb), 0.24);
+    }
+  }
+
+  &__thumb-chat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    width: 70%;
+  }
+
+  &__thumb-message {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xxs);
+  }
+
+  &__thumb-avatar {
+    flex: none;
+    width: var(--spacing-s);
+    height: var(--spacing-s);
+    border-radius: var(--radius-pill);
+    background: rgba(var(--center-channel-color-rgb), 0.24);
+  }
+
+  &__thumb-bubble {
+    height: var(--spacing-xs);
+    border-radius: var(--radius-pill);
+    background: rgba(var(--center-channel-color-rgb), 0.12);
+  }
+
+  &__thumb-run {
+    display: flex;
+    gap: var(--spacing-xxs);
+    width: 70%;
+  }
+
+  &__thumb-step {
+    flex: 1;
+    height: var(--spacing-xs);
+    border-radius: var(--radius-pill);
+    background: rgba(var(--center-channel-color-rgb), 0.12);
+
+    &--done {
+      background: var(--color-success);
+    }
+  }
+}

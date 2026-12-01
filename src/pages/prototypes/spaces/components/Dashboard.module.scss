@@ -1,0 +1,393 @@
+// The dashboard a created Space arranges: sections of one to three columns,
+// with components placed in any column.
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xl);
+
+  // Viewing, not arranging: no cards. Hairlines split the two columns and
+  // the widgets in a column; space alone separates the sections. Pulled out
+  // by the widget padding so the content lines up with the page header.
+  &--quiet {
+    gap: var(--spacing-l);
+    margin-inline: calc(var(--spacing-l) * -1);
+
+    .dashboard__columns--two {
+      align-items: stretch;
+    }
+
+    .dashboard__gutter {
+      justify-self: center;
+      width: 1px;
+      background: rgba(var(--center-channel-color-rgb), 0.12);
+    }
+
+    .dashboard__column {
+      gap: 0;
+    }
+
+    .dashboard__panel {
+      padding-block: var(--spacing-s);
+      border-color: transparent;
+      border-radius: 0;
+      background: transparent;
+
+      + .dashboard__panel {
+        border-top-color: rgba(var(--center-channel-color-rgb), 0.08);
+      }
+    }
+  }
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-m);
+
+    &--arranging {
+      padding: var(--spacing-m);
+      border: 1px dashed rgba(var(--center-channel-color-rgb), 0.24);
+      border-radius: var(--radius-l);
+    }
+  }
+
+  &__section-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-s);
+  }
+
+  &__section-label {
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+    font-weight: var(--font-weight-semibold);
+    text-transform: uppercase;
+  }
+
+  &__section-actions {
+    display: flex;
+    gap: var(--spacing-xxxxs);
+    margin-left: auto;
+  }
+
+  &__columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+
+    // Two columns with a gutter track between them that holds the resize bar.
+    &--two {
+      grid-template-columns:
+        minmax(0, var(--col-a, 1fr)) var(--spacing-xl)
+        minmax(0, var(--col-b, 1fr));
+    }
+  }
+
+  &__column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xl);
+    min-width: 0;
+
+    &--arranging {
+      min-height: calc(var(--spacing-xxxxxl) * 2);
+      padding: var(--spacing-s);
+      border-radius: var(--radius-m);
+      background: rgba(var(--center-channel-color-rgb), 0.04);
+      gap: var(--spacing-m);
+    }
+  }
+
+  &__gutter {
+    display: block;
+  }
+
+  &__splitter {
+    position: relative;
+    display: flex;
+    align-self: stretch;
+    justify-content: center;
+    min-height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: col-resize;
+    touch-action: none;
+
+    &:focus-visible {
+      outline: 2px solid var(--button-bg);
+      outline-offset: -2px;
+      border-radius: var(--radius-s);
+    }
+  }
+
+  &__splitter-line {
+    width: var(--spacing-xxxxs);
+    border-radius: var(--radius-pill);
+    background: rgba(var(--center-channel-color-rgb), 0.16);
+    transition: background-color var(--duration-quick) var(--ease-transition);
+  }
+
+  &__splitter:hover &__splitter-line,
+  &__splitter--active &__splitter-line,
+  &__splitter:focus-visible &__splitter-line {
+    background: var(--button-bg);
+  }
+
+  &__splitter-label {
+    position: absolute;
+    top: var(--spacing-s);
+    left: 50%;
+    padding: var(--spacing-xxxxs) var(--spacing-xs);
+    border-radius: var(--radius-s);
+    background: var(--button-bg);
+    color: var(--button-color);
+    font-size: var(--font-size-75);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-50%);
+    transition: opacity var(--duration-quick) var(--ease-transition);
+  }
+
+  &__splitter:hover &__splitter-label,
+  &__splitter--active &__splitter-label,
+  &__splitter:focus-visible &__splitter-label {
+    opacity: 1;
+  }
+
+  &__panel {
+    position: relative;
+
+    // Where the dragged widget will land: an outline the size of the widget.
+    &--placeholder {
+      border-style: dashed;
+      border-color: rgba(var(--button-bg-rgb), 0.48);
+      background: rgba(var(--button-bg-rgb), 0.04);
+
+      > * {
+        visibility: hidden;
+      }
+    }
+  }
+
+  &__handle {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    margin-left: calc(var(--spacing-xs) * -1);
+    padding: var(--spacing-xxxxs);
+    border: 0;
+    border-radius: var(--radius-s);
+    background: none;
+    color: rgba(var(--center-channel-color-rgb), 0.56);
+    cursor: grab;
+    touch-action: none;
+
+    &:hover {
+      background: rgba(var(--center-channel-color-rgb), 0.08);
+      color: rgba(var(--center-channel-color-rgb), 0.72);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--button-bg);
+    }
+  }
+
+  &--dragging,
+  &--dragging * {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  // The widget under the pointer while dragging.
+  &__ghost {
+    position: absolute;
+    z-index: 40;
+    pointer-events: none;
+    transform: rotate(1deg) scale(1.02);
+    transform-origin: top left;
+
+    > section {
+      box-shadow: var(--elevation-5);
+    }
+  }
+
+  // A phase in the header doubles as a button that makes it current.
+  &__phase-button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xxs);
+    min-width: 0;
+    margin: calc(var(--spacing-xxxxs) * -1) calc(var(--spacing-xxs) * -1);
+    padding: var(--spacing-xxxxs) var(--spacing-xxs);
+    border: 0;
+    border-radius: var(--radius-s);
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+      background: rgba(var(--center-channel-color-rgb), 0.08);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--button-bg);
+    }
+  }
+
+  &__menu-anchor {
+    position: relative;
+    flex: none;
+  }
+
+  &__menu {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + var(--spacing-xxs));
+    right: 0;
+    min-width: calc(var(--spacing-xxxxxl) * 5);
+    transform-origin: top right;
+  }
+
+  &__add-component {
+    justify-content: center;
+    width: 100%;
+  }
+
+  &__add-section {
+    align-self: flex-start;
+  }
+
+  &__tray {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-m);
+    padding: var(--spacing-m);
+    border: 1px solid rgba(var(--center-channel-color-rgb), 0.12);
+    border-radius: var(--radius-l);
+    background: var(--center-channel-bg);
+  }
+
+  &__status-tray {
+    margin-bottom: var(--spacing-xl);
+  }
+
+  &__tray-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__tray-title {
+    margin: 0;
+    font-size: var(--font-size-100);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-100);
+  }
+
+  &__statuses {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: var(--spacing-s);
+  }
+
+  &__tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: var(--spacing-s);
+  }
+
+  &__tile {
+    width: 100%;
+    height: 100%;
+  }
+
+  &__tile-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xxxxs);
+  }
+
+  &__tile-detail {
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-75);
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--spacing-xs);
+  }
+
+  &__add {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-s) var(--spacing-l) var(--spacing-l);
+    border-top: 1px solid rgba(var(--center-channel-color-rgb), 0.08);
+  }
+
+  &__add-field {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__pick {
+    display: flex;
+    flex-direction: column;
+    padding: var(--spacing-xs) 0 var(--spacing-s);
+    border-top: 1px solid rgba(var(--center-channel-color-rgb), 0.08);
+  }
+
+  &__pick-header {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-xxs) var(--spacing-s) var(--spacing-xs)
+      var(--spacing-l);
+  }
+
+  &__pick-empty {
+    margin: 0;
+    padding: var(--spacing-xs) var(--spacing-l);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+  }
+
+  &__pick-hint {
+    flex: 1;
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+  }
+
+  // Narrow windows stack every section into one column.
+  @media (max-width: 900px) {
+    .dashboard__columns--two {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--spacing-xl);
+    }
+
+    .dashboard__splitter,
+    .dashboard__gutter {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dashboard__splitter-line,
+    .dashboard__splitter-label {
+      transition: none;
+    }
+
+    .dashboard__ghost {
+      transform: none;
+    }
+  }
+}
