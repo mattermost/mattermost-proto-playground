@@ -1,0 +1,43 @@
+// Stage and frame for the basic Spaces prototype. Same stage as Spaces and
+// the call prototypes, so the shell sits below PrototypeTopNav.
+.spaces-basic {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  background: var(--center-channel-bg);
+  color: var(--center-channel-color);
+
+  &__stage {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: var(--spacing-xxl);
+  }
+
+  &__frame {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    max-width: 1440px;
+    max-height: 800px;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+  }
+
+  &__viewer {
+    width: 240px;
+  }
+}

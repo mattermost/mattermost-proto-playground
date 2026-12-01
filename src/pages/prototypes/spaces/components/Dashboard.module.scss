@@ -5,6 +5,39 @@
   flex-direction: column;
   gap: var(--spacing-xl);
 
+  // Viewing, not arranging: no cards. Hairlines split the two columns and
+  // the widgets in a column; space alone separates the sections. Pulled out
+  // by the widget padding so the content lines up with the page header.
+  &--quiet {
+    gap: var(--spacing-l);
+    margin-inline: calc(var(--spacing-l) * -1);
+
+    .dashboard__columns--two {
+      align-items: stretch;
+    }
+
+    .dashboard__gutter {
+      justify-self: center;
+      width: 1px;
+      background: rgba(var(--center-channel-color-rgb), 0.12);
+    }
+
+    .dashboard__column {
+      gap: 0;
+    }
+
+    .dashboard__panel {
+      padding-block: var(--spacing-s);
+      border-color: transparent;
+      border-radius: 0;
+      background: transparent;
+
+      + .dashboard__panel {
+        border-top-color: rgba(var(--center-channel-color-rgb), 0.08);
+      }
+    }
+  }
+
   &__section {
     display: flex;
     flex-direction: column;

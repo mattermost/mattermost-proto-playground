@@ -26,6 +26,10 @@ export interface AskAgentPanelProps {
   /** Leaves the chat and goes back to the start of the panel. */
   onBack: () => void;
   onClose: () => void;
+  /** Questions to start with. Defaults to the BLUE HARBOR ones. */
+  suggestions?: string[];
+  /** Asking about one thing, e.g. a row in Needs your attention. */
+  context?: { title: string; detail?: string };
 }
 
 const SUGGESTIONS = [
@@ -48,6 +52,8 @@ export function AskAgentPanel({
   onOpenChat,
   onBack,
   onClose,
+  suggestions = SUGGESTIONS,
+  context,
 }: AskAgentPanelProps) {
   return (
     <div className={styles['ask-agent']}>
@@ -58,9 +64,11 @@ export function AskAgentPanel({
             title={`Ask ${agent.name}`}
             secondaryTitle={spaceName}
             leadingIcon={
-              chat ? undefined : <AgentAvatar agent={agent} size="small" />
+              chat || context ? undefined : (
+                <AgentAvatar agent={agent} size="small" />
+              )
             }
-            onBack={chat ? onBack : undefined}
+            onBack={chat || context ? onBack : undefined}
             backLabel="Back to the start"
             onClose={onClose}
             closeLabel="Close agent panel"
@@ -69,7 +77,9 @@ export function AskAgentPanel({
         footer={
           <div className={styles['ask-agent__composer']}>
             <AgentChatBox
-              placeholder={`Ask about ${spaceName}`}
+              placeholder={
+                context ? 'Ask about this' : `Ask about ${spaceName}`
+              }
               label={`Ask ${agent.name} about ${spaceName}`}
               onSend={onSend}
             />
@@ -82,20 +92,36 @@ export function AskAgentPanel({
           </div>
         ) : (
           <div className={styles['ask-agent__body']}>
-            <div className={styles['ask-agent__intro']}>
-              <AgentAvatar agent={agent} size="large" round />
-              <p className={styles['ask-agent__lede']}>
-                {agent.name} watches everything in {spaceName}. Ask it what
-                needs you, what changed, or who owns what.
-              </p>
-              <p className={styles['ask-agent__note']}>
-                It reads only what you can open. The chat stays with this Space,
-                so you and others can pick it up later here or on the Agents
-                page.
-              </p>
-            </div>
+            {context ? (
+              <div className={styles['ask-agent__context']}>
+                <span className={styles['ask-agent__context-label']}>
+                  Asking about
+                </span>
+                <span className={styles['ask-agent__context-title']}>
+                  {context.title}
+                </span>
+                {context.detail ? (
+                  <span className={styles['ask-agent__context-detail']}>
+                    {context.detail}
+                  </span>
+                ) : null}
+              </div>
+            ) : (
+              <div className={styles['ask-agent__intro']}>
+                <AgentAvatar agent={agent} size="large" round />
+                <p className={styles['ask-agent__lede']}>
+                  {agent.name} watches everything in {spaceName}. Ask it what
+                  needs you, what changed, or who owns what.
+                </p>
+                <p className={styles['ask-agent__note']}>
+                  It reads only what you can open. The chat stays with this
+                  Space, so you and others can pick it up later here or on the
+                  Agents page.
+                </p>
+              </div>
+            )}
             <div className={styles['ask-agent__suggestions']}>
-              {SUGGESTIONS.map((text) => (
+              {suggestions.map((text) => (
                 <Button
                   key={text}
                   emphasis="tertiary"
@@ -106,7 +132,7 @@ export function AskAgentPanel({
                 </Button>
               ))}
             </div>
-            {recent.length ? (
+            {recent.length && !context ? (
               <section
                 className={styles['ask-agent__recent']}
                 aria-label="Recent chats"

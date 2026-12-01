@@ -1,0 +1,351 @@
+// Space overview page. Panels are prototype-only: Compass has no generic
+// card surface yet.
+.overview {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xl);
+  width: 100%;
+  max-width: 1080px;
+  margin-inline: auto;
+  // Bottom room so the last widget scrolls clear of the floating agent button.
+  padding: var(--spacing-xxl) var(--spacing-xxl) calc(var(--spacing-xxxxxl) * 2);
+  color: var(--center-channel-color);
+  container-type: inline-size;
+
+  &__scroll {
+    flex: 1;
+    min-height: 0;
+  }
+
+  &__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-s);
+  }
+
+  &__title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-s);
+  }
+
+  &__title {
+    margin: 0;
+    font-size: var(--font-size-500);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-500);
+  }
+
+  &__copied {
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+  }
+
+  &__actions {
+    display: flex;
+    gap: var(--spacing-xs);
+    margin-left: auto;
+  }
+
+  &__description {
+    max-width: 72ch;
+    margin: 0;
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-l);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+  }
+
+  &__meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--spacing-xl);
+    align-items: start;
+  }
+
+  &__column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xl);
+    min-width: 0;
+  }
+
+  &__panel {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: var(--spacing-xs);
+    border: 1px solid rgba(var(--center-channel-color-rgb), 0.12);
+    border-radius: var(--radius-l);
+    background: var(--center-channel-bg);
+  }
+
+  &__panel-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-m) var(--spacing-l) var(--spacing-xs);
+  }
+
+  &__panel-title {
+    margin: 0;
+    font-size: var(--font-size-200);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-200);
+  }
+
+  &__panel-aside {
+    margin-left: auto;
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+  }
+
+  &__groups {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+  }
+
+  &__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--spacing-xl);
+    height: var(--spacing-xl);
+    padding: 0 var(--spacing-xs);
+    border-radius: var(--radius-pill);
+    background: rgba(var(--center-channel-color-rgb), 0.08);
+    font-size: var(--font-size-75);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  // The AI summary sits above the rows it summarizes.
+  &__summary {
+    display: flex;
+    gap: var(--spacing-xs);
+    margin: var(--spacing-xs) var(--spacing-l) var(--spacing-s);
+    padding: var(--spacing-s) var(--spacing-m);
+    border-radius: var(--radius-m);
+    background: rgba(var(--button-bg-rgb), 0.08);
+    color: var(--button-bg);
+  }
+
+  &__summary-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xxxs);
+    margin: 0;
+    color: var(--center-channel-color);
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
+  }
+
+  &__summary-note {
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+  }
+
+  &__rows {
+    display: flex;
+    flex-direction: column;
+
+    // Let long attention lines wrap instead of cutting off.
+    :global([class*='menu-item__label']) {
+      white-space: normal;
+    }
+  }
+
+  // A row with an Ask AI button that shows on hover or keyboard focus.
+  &__need {
+    position: relative;
+
+    > :first-child {
+      padding-right: calc(var(--spacing-xxxxl) + var(--spacing-xs));
+    }
+  }
+
+  &__need-ask {
+    position: absolute;
+    top: 50%;
+    right: var(--spacing-m);
+    opacity: 0;
+    transform: translateY(-50%);
+    transition: opacity var(--duration-quick) var(--ease-transition);
+  }
+
+  &__need:hover &__need-ask,
+  &__need:focus-within &__need-ask {
+    opacity: 1;
+  }
+
+  // Blockers carry the danger color on their icon.
+  &__need--blocking :global([class*='menu-item__leading']) {
+    color: var(--error-text, var(--color-danger));
+  }
+
+  &__need--mention :global([class*='menu-item__leading']),
+  &__need--agent :global([class*='menu-item__leading']) {
+    color: var(--button-bg);
+  }
+
+  &__hidden {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    padding: 0 var(--spacing-l);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+  }
+
+  &__empty {
+    padding-block: var(--spacing-xl);
+  }
+
+  &__locked {
+    padding-block: var(--spacing-xxxl) var(--spacing-xl);
+  }
+
+  &__people,
+  &__activity {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-s);
+    margin: 0;
+    padding: var(--spacing-xs) var(--spacing-l) var(--spacing-s);
+    list-style: none;
+  }
+
+  &__person,
+  &__event {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-s);
+  }
+
+  &__person {
+    align-items: center;
+  }
+
+  // An activity: name and time, what happened, then a card for the thing.
+  &__activity {
+    gap: var(--spacing-l);
+  }
+
+  &__event-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--spacing-xxs);
+    min-width: 0;
+  }
+
+  &__event-head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-xs);
+  }
+
+  &__event-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--font-size-100);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-100);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__event-text {
+    margin: 0 0 var(--spacing-xxs);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+  }
+
+  &__person-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__event-time,
+  &__more,
+  &__quiet {
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+  }
+
+  &__more,
+  &__quiet {
+    margin: 0;
+    padding: 0 var(--spacing-l) var(--spacing-s);
+  }
+
+  &__view-all {
+    align-self: flex-start;
+    margin: 0 var(--spacing-l) var(--spacing-xs);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--link-color);
+    font: inherit;
+    font-size: var(--font-size-75);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      border-radius: var(--radius-xs);
+      outline: 2px solid var(--button-bg);
+      outline-offset: 1px;
+    }
+  }
+
+  &__event-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--link-color);
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      border-radius: var(--radius-xs);
+      outline: 2px solid var(--button-bg);
+      outline-offset: 1px;
+    }
+  }
+
+  @container (max-width: 760px) {
+    &__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

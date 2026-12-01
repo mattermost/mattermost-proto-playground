@@ -116,6 +116,12 @@ export interface DashboardProps {
   onRemove: (id: string) => void;
   /** Open the add tray in the first column on mount, for an empty Space. */
   startAdding?: boolean;
+  /**
+   * Outside edit mode: no widget cards or ⋯ menus. Lines separate the two
+   * columns and the widgets stacked in a column instead. Edit mode keeps
+   * the cards.
+   */
+  quiet?: boolean;
 }
 
 /**
@@ -132,6 +138,7 @@ export function Dashboard({
   addOptions,
   onRemove,
   startAdding = false,
+  quiet = false,
 }: DashboardProps) {
   const [adding, setAdding] = useState<Spot | null>(() =>
     startAdding && sections[0] ? { sectionId: sections[0].id, col: 0 } : null,
@@ -417,13 +424,16 @@ export function Dashboard({
                 ) : null
               }
               menu={
-                <PanelMenu
-                  label={item.title}
-                  actions={item.actions}
-                  onEdit={item.onEdit}
-                  moves={moves}
-                  onRemove={() => onRemove(id)}
-                />
+                // A quiet dashboard only shows widget menus while editing.
+                quiet && !arranging ? undefined : (
+                  <PanelMenu
+                    label={item.title}
+                    actions={item.actions}
+                    onEdit={item.onEdit}
+                    moves={moves}
+                    onRemove={() => onRemove(id)}
+                  />
+                )
               }
             />
           );
@@ -457,7 +467,9 @@ export function Dashboard({
   return (
     <div
       ref={rootRef}
-      className={`${dash['dashboard']} ${drag ? dash['dashboard--dragging'] : ''}`}
+      className={`${dash['dashboard']} ${drag ? dash['dashboard--dragging'] : ''} ${
+        quiet && !arranging ? dash['dashboard--quiet'] : ''
+      }`}
     >
       {sections.map((section, sectionIndex) => {
         const split = section.split ?? 0.5;

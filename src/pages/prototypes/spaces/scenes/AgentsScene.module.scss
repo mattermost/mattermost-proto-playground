@@ -103,6 +103,23 @@
     white-space: nowrap;
   }
 
+  &__section {
+    display: flex;
+    flex-direction: column;
+
+    & + & {
+      margin-top: var(--spacing-xs);
+    }
+  }
+
+  &__section-head {
+    margin: 0;
+    padding: var(--spacing-xs) var(--spacing-l) var(--spacing-xxs);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+    font-weight: var(--font-weight-semibold);
+  }
+
   &__none {
     margin: 0;
     padding: var(--spacing-l);

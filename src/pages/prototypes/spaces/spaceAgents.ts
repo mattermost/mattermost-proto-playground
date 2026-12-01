@@ -35,6 +35,8 @@ export interface SpaceAgent {
   reads?: string;
   /** The channels and topics it is listening to across the workspace. */
   listens?: AgentListen[];
+  /** Canned answers for the Ask panel, by kind of question. */
+  replies?: { need?: string; summary?: string; who?: string };
 }
 
 export interface AgentWorkItem {
@@ -481,6 +483,12 @@ export const STATE_TAG = {
 /** A canned reply, so chats feel alive in the prototype. */
 export function agentReply(agent: SpaceAgent, question: string): string {
   const q = question.toLowerCase();
+  const { replies } = agent;
+  if (replies?.need && /need|attention|waiting|block|me\b/.test(q))
+    return replies.need;
+  if (replies?.summary && /summar|hours|changed|overnight|status/.test(q))
+    return replies.summary;
+  if (replies?.who && /who|owns|owner/.test(q)) return replies.who;
   const blueHarbor = agent.id === 'ops-agent';
   if (/need|attention|waiting|me\b/.test(q)) {
     if (!agent.lead) return 'Nothing waits on you from me right now.';
@@ -626,6 +634,8 @@ export function sendChat(
   text: string,
   by: string,
   at: string,
+  /** The agent's answer, when the caller already knows it. */
+  replyText?: string,
 ): { next: SpaceAgents; chatId: string } {
   const existing =
     'chatId' in target
@@ -635,7 +645,14 @@ export function sendChat(
     existing?.agentId ?? ('agentId' in target ? target.agentId : '');
   const agent = agents.agents.find((item) => item.id === agentId);
   const reply: AgentMessage[] = agent
-    ? [{ by: agent.id, at, text: agentReply(agent, text), live: true }]
+    ? [
+        {
+          by: agent.id,
+          at,
+          text: replyText ?? agentReply(agent, text),
+          live: true,
+        },
+      ]
     : [];
   const sent: AgentMessage = { by, at, text, live: true };
   if (existing) {

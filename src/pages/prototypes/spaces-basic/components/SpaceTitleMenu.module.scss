@@ -1,0 +1,38 @@
+.space-title {
+  position: relative;
+  min-width: 0;
+  // Pull the trigger back by its padding so the name lines up with the
+  // page. On this flex item, not the button: a negative margin on the
+  // button shrinks the room it gets and cuts the name.
+  margin-left: calc(var(--spacing-xs) * -1);
+
+  &__heading {
+    margin: 0;
+  }
+
+  &__trigger {
+    max-width: 100%;
+  }
+
+  // The page heading shows the whole name at heading size, wrapping if it's
+  // long, instead of the dropdown's single-line ellipsis. Scoped through the
+  // heading so it outranks the dropdown's own size rules.
+  &__heading &__trigger :global([class*='dropdown__label']) {
+    overflow: visible;
+    font-size: var(--font-size-500);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-500);
+    text-align: left;
+    text-overflow: clip;
+    white-space: normal;
+  }
+
+  &__menu {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + var(--spacing-xxs));
+    left: var(--spacing-xs);
+    min-width: calc(var(--spacing-xxxxxl) * 5);
+    transform-origin: top left;
+  }
+}

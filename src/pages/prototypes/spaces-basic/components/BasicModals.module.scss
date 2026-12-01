@@ -1,0 +1,76 @@
+// Body layout shared by the Add to Space, Invite and New Space modals.
+.basic-modal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-l);
+
+  &__intro,
+  &__empty {
+    margin: 0;
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
+  }
+
+  // Menu rows run edge to edge inside the modal body.
+  &__list {
+    display: flex;
+    flex-direction: column;
+    margin-inline: calc(var(--spacing-xl) * -1);
+  }
+
+  &__subhead {
+    margin: 0;
+    padding: var(--spacing-xs) var(--spacing-xl);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-xs) var(--spacing-xl);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+
+  &__item-name {
+    flex: 1;
+    min-width: 0;
+    color: var(--center-channel-color);
+    font-size: var(--font-size-100);
+  }
+
+  &__item-kind {
+    font-size: var(--font-size-75);
+  }
+
+  &__file {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-s);
+  }
+
+  &__choices {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-m);
+  }
+
+  &__choice {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xxxs);
+  }
+
+  &__choice-title {
+    font-size: var(--font-size-100);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  &__choice-detail {
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-75);
+  }
+}

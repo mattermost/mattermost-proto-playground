@@ -65,6 +65,11 @@ export interface AgentsSceneProps {
   onFocus: (id: string | null) => void;
   onAddAgent: () => void;
   onOpenSpace: () => void;
+  /**
+   * One list in sections (Needs you, Working, Chats, Done), with no filter
+   * tabs or agent picker. For Spaces with only a few agents.
+   */
+  grouped?: boolean;
 }
 
 function nameOf(id: string, agents: SpaceAgent[]) {
@@ -107,8 +112,11 @@ export default function AgentsScene({
   onFocus,
   onAddAgent,
   onOpenSpace,
+  grouped = false,
 }: AgentsSceneProps) {
-  const [filter, setFilter] = useState<Filter>('all');
+  const [tab, setFilter] = useState<Filter>('all');
+  // Sections show everything, so no tab applies.
+  const filter: Filter = grouped ? 'all' : tab;
   const [agentFilter, setAgentFilter] = useState<string | null>(null);
   // A new chat with this agent, before its first message.
   const [drafting, setDrafting] = useState<string | null>(null);
@@ -137,10 +145,38 @@ export default function AgentsScene({
     return [...work, ...chats];
   }, [agents, filter, agentFilter]);
 
-  const firstId = rows[0]
-    ? rows[0].type === 'work'
-      ? rows[0].item.id
-      : rows[0].chat.id
+  // The same rows, split into sections, when `grouped`.
+  const sections = grouped
+    ? [
+        {
+          label: 'Needs you',
+          rows: rows.filter(
+            (row) =>
+              row.type === 'work' &&
+              (row.item.state === 'needs-input' || row.item.state === 'ready'),
+          ),
+        },
+        {
+          label: 'Working',
+          rows: rows.filter(
+            (row) => row.type === 'work' && row.item.state === 'working',
+          ),
+        },
+        { label: 'Chats', rows: rows.filter((row) => row.type === 'chat') },
+        {
+          label: 'Done',
+          rows: rows.filter(
+            (row) => row.type === 'work' && row.item.state === 'done',
+          ),
+        },
+      ].filter((section) => section.rows.length > 0)
+    : [{ label: '', rows }];
+
+  const first = sections[0]?.rows[0];
+  const firstId = first
+    ? first.type === 'work'
+      ? first.item.id
+      : first.chat.id
     : null;
   const selectedId = drafting ? null : (focusId ?? firstId);
   const selectedWork = agents.work.find((item) => item.id === selectedId);
@@ -207,150 +243,174 @@ export default function AgentsScene({
               className={styles['agents__list']}
               aria-label="Agent work and chats"
             >
-              <div className={styles['agents__filters']}>
-                <Tabs
-                  appearance="underlined"
-                  aria-label="Show"
-                  controls={
-                    agents.agents.length > 1 ? (
-                      <Menu
-                        align="end"
-                        trigger={(open, toggle) => (
-                          <Dropdown
-                            size="small"
-                            isOpen={open}
-                            aria-label="Show work from"
-                            aria-haspopup="menu"
-                            aria-expanded={open}
-                            onClick={toggle}
-                          >
-                            {agentFilter
-                              ? (agentOf(agentFilter)?.name ?? 'All agents')
-                              : 'All agents'}
-                          </Dropdown>
-                        )}
-                      >
-                        {(close) => (
-                          <>
-                            <MenuItem
-                              role="menuitemradio"
-                              aria-checked={!agentFilter}
-                              label="All agents"
-                              leadingElement={false}
-                              trailingElement={!agentFilter}
-                              onClick={() => {
-                                setAgentFilter(null);
-                                close();
-                              }}
-                            />
-                            {agents.agents.map((agent) => (
+              {grouped ? null : (
+                <div className={styles['agents__filters']}>
+                  <Tabs
+                    appearance="underlined"
+                    aria-label="Show"
+                    controls={
+                      agents.agents.length > 1 ? (
+                        <Menu
+                          align="end"
+                          trigger={(open, toggle) => (
+                            <Dropdown
+                              size="small"
+                              isOpen={open}
+                              aria-label="Show work from"
+                              aria-haspopup="menu"
+                              aria-expanded={open}
+                              onClick={toggle}
+                            >
+                              {agentFilter
+                                ? (agentOf(agentFilter)?.name ?? 'All agents')
+                                : 'All agents'}
+                            </Dropdown>
+                          )}
+                        >
+                          {(close) => (
+                            <>
                               <MenuItem
-                                key={agent.id}
                                 role="menuitemradio"
-                                aria-checked={agentFilter === agent.id}
-                                label={agent.name}
-                                secondaryLabel={roleOf(agent, agents.agents)}
-                                leadingVisual={
-                                  <AgentAvatar
-                                    agent={agent}
-                                    size="small"
-                                    plain
-                                  />
-                                }
-                                trailingElement={agentFilter === agent.id}
+                                aria-checked={!agentFilter}
+                                label="All agents"
+                                leadingElement={false}
+                                trailingElement={!agentFilter}
                                 onClick={() => {
-                                  setAgentFilter(agent.id);
+                                  setAgentFilter(null);
                                   close();
                                 }}
                               />
-                            ))}
-                          </>
-                        )}
-                      </Menu>
-                    ) : undefined
-                  }
-                  activeKey={filter}
-                  onChange={(key) => setFilter(key as Filter)}
-                  tabs={[
-                    { key: 'all', label: 'All' },
-                    { key: 'working', label: 'Working' },
-                    { key: 'done', label: 'Done' },
-                  ]}
-                />
-              </div>
+                              {agents.agents.map((agent) => (
+                                <MenuItem
+                                  key={agent.id}
+                                  role="menuitemradio"
+                                  aria-checked={agentFilter === agent.id}
+                                  label={agent.name}
+                                  secondaryLabel={roleOf(agent, agents.agents)}
+                                  leadingVisual={
+                                    <AgentAvatar
+                                      agent={agent}
+                                      size="small"
+                                      plain
+                                    />
+                                  }
+                                  trailingElement={agentFilter === agent.id}
+                                  onClick={() => {
+                                    setAgentFilter(agent.id);
+                                    close();
+                                  }}
+                                />
+                              ))}
+                            </>
+                          )}
+                        </Menu>
+                      ) : undefined
+                    }
+                    activeKey={filter}
+                    onChange={(key) => setFilter(key as Filter)}
+                    tabs={[
+                      { key: 'all', label: 'All' },
+                      { key: 'working', label: 'Working' },
+                      { key: 'done', label: 'Done' },
+                    ]}
+                  />
+                </div>
+              )}
               <Scrollbar>
                 <div className={styles['agents__rows']}>
                   {rows.length === 0 ? (
                     <p className={styles['agents__none']}>Nothing here.</p>
                   ) : null}
-                  {rows.map((row) => {
-                    if (row.type === 'work') {
-                      const agent = agentOf(row.item.agentId);
-                      return (
-                        <MenuItem
-                          key={row.item.id}
-                          className={styles['agents__row']}
-                          label={row.item.title}
-                          secondaryLabel={`${agent?.name ?? 'Agent'}: ${latestMessage(row.item)}`}
-                          leadingVisual={
-                            agent ? (
-                              <AgentAvatar agent={agent} size="medium" plain />
-                            ) : undefined
-                          }
-                          trailingElement
-                          trailingVisual={
-                            <Tag
-                              label={STATE_LABEL[row.item.state]}
-                              type={STATE_TAG[row.item.state]}
-                              size="x-small"
+                  {sections.map((section) => (
+                    <div
+                      key={section.label || 'all'}
+                      role={section.label ? 'group' : undefined}
+                      aria-label={section.label || undefined}
+                      className={styles['agents__section']}
+                    >
+                      {section.label ? (
+                        <p className={styles['agents__section-head']}>
+                          {section.label} {section.rows.length}
+                        </p>
+                      ) : null}
+                      {section.rows.map((row) => {
+                        if (row.type === 'work') {
+                          const agent = agentOf(row.item.agentId);
+                          return (
+                            <MenuItem
+                              key={row.item.id}
+                              className={styles['agents__row']}
+                              label={row.item.title}
+                              secondaryLabel={`${agent?.name ?? 'Agent'}: ${latestMessage(row.item)}`}
+                              leadingVisual={
+                                agent ? (
+                                  <AgentAvatar
+                                    agent={agent}
+                                    size="medium"
+                                    plain
+                                  />
+                                ) : undefined
+                              }
+                              trailingElement
+                              trailingVisual={
+                                <Tag
+                                  label={STATE_LABEL[row.item.state]}
+                                  type={STATE_TAG[row.item.state]}
+                                  size="x-small"
+                                />
+                              }
+                              active={selectedId === row.item.id}
+                              aria-current={selectedId === row.item.id}
+                              onClick={() => {
+                                setDrafting(null);
+                                onFocus(row.item.id);
+                              }}
                             />
-                          }
-                          active={selectedId === row.item.id}
-                          aria-current={selectedId === row.item.id}
-                          onClick={() => {
-                            setDrafting(null);
-                            onFocus(row.item.id);
-                          }}
-                        />
-                      );
-                    }
-                    const agent = agentOf(row.chat.agentId);
-                    const last =
-                      row.chat.messages[row.chat.messages.length - 1];
-                    return (
-                      <MenuItem
-                        key={row.chat.id}
-                        className={styles['agents__row']}
-                        label={row.chat.title}
-                        secondaryLabel={`${peopleLine(row.chat, agents.agents)} · ${
-                          last
-                            ? last.text.length > 64
-                              ? `${last.text.slice(0, 62).trimEnd()}…`
-                              : last.text
-                            : ''
-                        }`}
-                        leadingVisual={
-                          agent ? (
-                            <AgentAvatar agent={agent} size="medium" plain />
-                          ) : undefined
+                          );
                         }
-                        trailingElement
-                        trailingVisual={
-                          <span className={styles['agents__time']}>
-                            <Icon glyph={<ForumOutlineIcon />} size="12" />
-                            {row.chat.updated}
-                          </span>
-                        }
-                        mentionCount={row.chat.unread ? 1 : undefined}
-                        active={selectedId === row.chat.id}
-                        aria-current={selectedId === row.chat.id}
-                        onClick={() => {
-                          setDrafting(null);
-                          onFocus(row.chat.id);
-                        }}
-                      />
-                    );
-                  })}
+                        const agent = agentOf(row.chat.agentId);
+                        const last =
+                          row.chat.messages[row.chat.messages.length - 1];
+                        return (
+                          <MenuItem
+                            key={row.chat.id}
+                            className={styles['agents__row']}
+                            label={row.chat.title}
+                            secondaryLabel={`${peopleLine(row.chat, agents.agents)} · ${
+                              last
+                                ? last.text.length > 64
+                                  ? `${last.text.slice(0, 62).trimEnd()}…`
+                                  : last.text
+                                : ''
+                            }`}
+                            leadingVisual={
+                              agent ? (
+                                <AgentAvatar
+                                  agent={agent}
+                                  size="medium"
+                                  plain
+                                />
+                              ) : undefined
+                            }
+                            trailingElement
+                            trailingVisual={
+                              <span className={styles['agents__time']}>
+                                <Icon glyph={<ForumOutlineIcon />} size="12" />
+                                {row.chat.updated}
+                              </span>
+                            }
+                            mentionCount={row.chat.unread ? 1 : undefined}
+                            active={selectedId === row.chat.id}
+                            aria-current={selectedId === row.chat.id}
+                            onClick={() => {
+                              setDrafting(null);
+                              onFocus(row.chat.id);
+                            }}
+                          />
+                        );
+                      })}
+                    </div>
+                  ))}
                 </div>
               </Scrollbar>
             </section>
