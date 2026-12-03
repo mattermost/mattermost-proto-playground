@@ -12,6 +12,7 @@ import {
 import { Link } from 'react-router-dom';
 import DotsVerticalIcon from '@mattermost/compass-icons/components/dots-vertical';
 import PlusIcon from '@mattermost/compass-icons/components/plus';
+import TrashCanOutlineIcon from '@mattermost/compass-icons/components/trash-can-outline';
 import {
   PROTOTYPES,
   BRANCH_FOCUS_PROTOTYPE_IDS,
@@ -34,8 +35,8 @@ import shellStyles from '@/pages/_shell/DocShell.module.scss';
 import {
   addCustomInitiative,
   buildOrganizedInitiativeGroups,
-  listAllInitiativeMetas,
   movePrototypeToInitiative,
+  removeCustomInitiative,
   resolveInitiativeId,
   resolveInitiativeMeta,
   type OrganizedInitiativeMeta,
@@ -100,6 +101,11 @@ export default function PrototypesIndex() {
   const [newLabel, setNewLabel] = useState('');
   const [newBlurb, setNewBlurb] = useState('');
   const [newGroup, setNewGroup] = useState<PrototypeGroup>('zero-trust-abac');
+  const [deleteTarget, setDeleteTarget] = useState<{
+    id: string;
+    label: string;
+    count: number;
+  } | null>(null);
   const [moveMenuFor, setMoveMenuFor] = useState<string | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [dropTarget, setDropTarget] = useState<string | null>(null);
@@ -118,10 +124,14 @@ export default function PrototypesIndex() {
     [category, initiativeGroups],
   );
 
-  const allInitiatives = useMemo(
-    () => listAllInitiativeMetas(),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [orgTick],
+  // Only initiatives that currently appear in Browse (have prototypes or are
+  // custom) — not every built-in from INITIATIVE_META.
+  const moveDestinations = useMemo(
+    () =>
+      initiativeGroups.map(({ initiative }) =>
+        resolveInitiativeMeta(initiative),
+      ),
+    [initiativeGroups],
   );
 
   function toggle(initiative: string) {
@@ -163,6 +173,21 @@ export default function PrototypesIndex() {
     setNewGroup('zero-trust-abac');
     setExpanded((prev) => new Set(prev).add(created.id));
     setCategory('all');
+    refreshOrg();
+  }
+
+  function handleConfirmDeleteInitiative() {
+    if (!deleteTarget) return;
+    if (!removeCustomInitiative(deleteTarget.id)) {
+      setDeleteTarget(null);
+      return;
+    }
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      next.delete(deleteTarget.id);
+      return next;
+    });
+    setDeleteTarget(null);
     refreshOrg();
   }
 
@@ -310,6 +335,7 @@ export default function PrototypesIndex() {
               const isOpen = expanded.has(initiative);
               const panelId = `initiative-${initiative}`;
               const isDropTarget = dropTarget === initiative && draggingId;
+              const hasOpenMoveMenu = entries.some((p) => moveMenuFor === p.id);
 
               return (
                 <div
@@ -318,6 +344,9 @@ export default function PrototypesIndex() {
                     styles['prototypes-index__init'],
                     isDropTarget
                       ? styles['prototypes-index__init--drop-target']
+                      : '',
+                    hasOpenMoveMenu
+                      ? styles['prototypes-index__init--menu-open']
                       : '',
                   ]
                     .filter(Boolean)
@@ -335,48 +364,68 @@ export default function PrototypesIndex() {
                   }
                   onDrop={(e) => onInitiativeDrop(initiative, e)}
                 >
-                  <button
-                    type="button"
-                    className={styles['prototypes-index__init-header']}
-                    aria-expanded={isOpen}
-                    aria-controls={panelId}
-                    onClick={() => toggle(initiative)}
-                  >
-                    <span
-                      className={`${styles['prototypes-index__chevron']} ${
-                        isOpen ? styles['prototypes-index__chevron--open'] : ''
-                      }`}
-                      aria-hidden="true"
+                  <div className={styles['prototypes-index__init-row']}>
+                    <button
+                      type="button"
+                      className={styles['prototypes-index__init-header']}
+                      aria-expanded={isOpen}
+                      aria-controls={panelId}
+                      onClick={() => toggle(initiative)}
                     >
-                      <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
-                        <path
-                          d="M3 1.5L6.5 5L3 8.5"
-                          stroke="currentColor"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </span>
-                    <span className={styles['prototypes-index__init-heading']}>
-                      <span className={styles['prototypes-index__init-title']}>
-                        {meta.label}
+                      <span
+                        className={`${styles['prototypes-index__chevron']} ${
+                          isOpen ? styles['prototypes-index__chevron--open'] : ''
+                        }`}
+                        aria-hidden="true"
+                      >
+                        <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+                          <path
+                            d="M3 1.5L6.5 5L3 8.5"
+                            stroke="currentColor"
+                            strokeWidth="1.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
                       </span>
-                      {meta.blurb && (
-                        <span className={styles['prototypes-index__init-blurb']}>
-                          {meta.blurb}
+                      <span className={styles['prototypes-index__init-heading']}>
+                        <span className={styles['prototypes-index__init-title']}>
+                          {meta.label}
                         </span>
-                      )}
-                    </span>
-                    <span className={styles['prototypes-index__init-meta']}>
-                      <span className={styles['prototypes-index__init-tag']}>
-                        {groupMeta.label}
+                        {meta.blurb && (
+                          <span className={styles['prototypes-index__init-blurb']}>
+                            {meta.blurb}
+                          </span>
+                        )}
                       </span>
-                      <span className={styles['prototypes-index__init-count']}>
-                        {entries.length}
+                      <span className={styles['prototypes-index__init-meta']}>
+                        <span className={styles['prototypes-index__init-tag']}>
+                          {groupMeta.label}
+                        </span>
+                        <span className={styles['prototypes-index__init-count']}>
+                          {entries.length}
+                        </span>
                       </span>
-                    </span>
-                  </button>
+                    </button>
+                    {meta.custom && (
+                      <IconButton
+                        size="Small"
+                        destructive
+                        className={styles['prototypes-index__init-delete']}
+                        aria-label={`Delete ${meta.label}`}
+                        icon={
+                          <Icon size="16" glyph={<TrashCanOutlineIcon />} />
+                        }
+                        onClick={() =>
+                          setDeleteTarget({
+                            id: initiative,
+                            label: meta.label,
+                            count: entries.length,
+                          })
+                        }
+                      />
+                    )}
+                  </div>
 
                   {isOpen && (
                     <div
@@ -397,7 +446,7 @@ export default function PrototypesIndex() {
                               moveMenuRef={
                                 moveMenuFor === p.id ? moveMenuRef : undefined
                               }
-                              allInitiatives={allInitiatives}
+                              allInitiatives={moveDestinations}
                               currentInitiative={initiative}
                               dragging={draggingId === p.id}
                               onOpenMoveMenu={() =>
@@ -504,6 +553,52 @@ export default function PrototypesIndex() {
           </div>
         </div>
       )}
+
+      {deleteTarget && (
+        <div
+          className={styles['prototypes-index__modal-root']}
+          role="presentation"
+          onClick={() => setDeleteTarget(null)}
+        >
+          <div onClick={(e) => e.stopPropagation()}>
+            <Modal
+              size="Small"
+              title={`Delete “${deleteTarget.label}”?`}
+              subtitle={
+                deleteTarget.count > 0
+                  ? `${deleteTarget.count} ${
+                      deleteTarget.count === 1 ? 'prototype' : 'prototypes'
+                    } will move back to ${
+                      deleteTarget.count === 1 ? 'its' : 'their'
+                    } default initiative.`
+                  : 'This removes the initiative from Browse by initiative.'
+              }
+              onClose={() => setDeleteTarget(null)}
+            >
+              <div className={styles['prototypes-index__add-actions']}>
+                <Button
+                  type="button"
+                  emphasis="Tertiary"
+                  onClick={() => setDeleteTarget(null)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="button"
+                  emphasis="Primary"
+                  destructive
+                  leadingIcon={
+                    <Icon size="16" glyph={<TrashCanOutlineIcon />} />
+                  }
+                  onClick={handleConfirmDeleteInitiative}
+                >
+                  Delete initiative
+                </Button>
+              </div>
+            </Modal>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -542,6 +637,7 @@ function PrototypeCard({
       className={[
         styles['prototypes-index__card'],
         dragging ? styles['prototypes-index__card--dragging'] : '',
+        moveMenuOpen ? styles['prototypes-index__card--menu-open'] : '',
       ]
         .filter(Boolean)
         .join(' ')}

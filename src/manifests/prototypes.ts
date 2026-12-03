@@ -75,6 +75,7 @@ import AttributeHubSimplifiedInlineSummary from '@/pages/AttributeHubSimplifiedI
 import AttributeHubChannelAligned from '@/pages/AttributeHubChannelAligned/AttributeHubChannelAligned';
 import AttributeHubChannelAlignedPerResource from '@/pages/AttributeHubChannelAlignedPerResource/AttributeHubChannelAlignedPerResource';
 import BotAttributes from '@/pages/BotAttributes/BotAttributes';
+import TeamPermissionPolicies from '@/pages/prototypes/team-permission-policies/TeamPermissionPolicies';
 import AttributeDeletionRenameDecisions from '@/pages/AttributeDeletionRenameDecisions/AttributeDeletionRenameDecisions';
 import AttributeHubMVP from '@/pages/AttributeHubMVP/AttributeHubMVP';
 import AttributeHubMVPNext from '@/pages/AttributeHubMVPNext/AttributeHubMVPNext';
@@ -152,6 +153,7 @@ export type Initiative =
   | 'hierarchical-attributes'
   | 'channel-permission-rules'
   | 'team-membership-policies'
+  | 'team-permission-policies'
   | 'session-attributes'
   | 'data-spillage'
   | 'discoverable-private-channels'
@@ -197,6 +199,12 @@ export const INITIATIVE_META: Record<Initiative, InitiativeMeta> = {
     label: 'Team Membership Policies',
     group: 'zero-trust-abac',
     blurb: 'ABAC enforcement extended to team join / leave flows.',
+  },
+  'team-permission-policies': {
+    label: 'Team Permission Policies',
+    group: 'zero-trust-abac',
+    blurb:
+      'Team-admin owned permission policies that scope ABAC overrides to a single team (MM-70743).',
   },
   'session-attributes': {
     label: 'Session & Environmental Attributes',
@@ -335,6 +343,9 @@ const INITIATIVE_OF: Record<string, Initiative> = {
   // Team Membership Policies
   'membership-policies-teams': 'team-membership-policies',
 
+  // Team Permission Policies
+  'team-permission-policies': 'team-permission-policies',
+
   // Session & Environmental Attributes
   'session-attributes': 'session-attributes',
   'simulate-access': 'session-attributes',
@@ -407,6 +418,7 @@ export const BRANCH_FOCUS_PROTOTYPE_IDS = new Set<string>([
   'post-attributes-channel-settings',
   'attribute-deletion-rename-decisions',
   'channel-attributes-channel-view',
+  'team-permission-policies',
 ]);
 
 export const PROTOTYPES: PrototypeEntry[] = [
@@ -1305,6 +1317,34 @@ export const PROTOTYPES: PrototypeEntry[] = [
     description:
       'Team-level membership policies extending ABAC enforcement to team join/leave flows.',
     addedAt: '2026-03-19',
+  },
+  {
+    id: 'team-permission-policies',
+    label: 'Team Permission Policies',
+    path: '/prototypes/team-permission-policies',
+    component: TeamPermissionPolicies,
+    group: 'zero-trust-abac',
+    description:
+      'Team Settings modal and System Console Team Configuration for team-scoped attribute-based permission policies — who the policy applies to (including bots), attribute requirements, and overridden permissions such as channel write access for read-only teams (MM-70743).',
+    addedAt: '2026-09-28',
+    isPrimary: true,
+    pages: [
+      {
+        id: 'policies-list',
+        label: 'Team Settings list',
+        search: 'scene=policies-list',
+      },
+      {
+        id: 'policy-editor',
+        label: 'Team Settings editor',
+        search: 'scene=policy-editor',
+      },
+      {
+        id: 'team-config',
+        label: 'Team Configuration',
+        search: 'scene=team-config',
+      },
+    ],
   },
   {
     id: 'channel-permission-rules',

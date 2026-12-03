@@ -183,6 +183,21 @@ export function addCustomInitiative(input: {
   return created;
 }
 
+/** Removes a custom initiative. Assigned prototypes revert to their baseline. */
+export function removeCustomInitiative(initiativeId: string): boolean {
+  const state = readState();
+  if (!state.customs.some((item) => item.id === initiativeId)) return false;
+  const nextAssignments = { ...state.assignments };
+  for (const [prototypeId, assigned] of Object.entries(nextAssignments)) {
+    if (assigned === initiativeId) delete nextAssignments[prototypeId];
+  }
+  writeState({
+    customs: state.customs.filter((item) => item.id !== initiativeId),
+    assignments: nextAssignments,
+  });
+  return true;
+}
+
 export function movePrototypeToInitiative(
   prototypeId: string,
   initiativeId: string,

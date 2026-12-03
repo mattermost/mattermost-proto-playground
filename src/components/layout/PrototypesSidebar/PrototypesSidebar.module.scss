@@ -71,6 +71,9 @@
     text-transform: uppercase;
     letter-spacing: 0.04em;
     color: rgba(var(--center-channel-color-rgb), 0.72);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   &__count {
@@ -179,6 +182,9 @@
     font-weight: var(--font-weight-semibold);
     line-height: 1.4;
     color: rgba(var(--center-channel-color-rgb), 0.8);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   &__favorite {
@@ -234,6 +240,9 @@
     color: rgba(var(--center-channel-color-rgb), 0.8);
     text-decoration: none;
     cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     transition:
       background-color var(--duration-quick) var(--ease-transition),
       color var(--duration-quick) var(--ease-transition);
@@ -290,5 +299,8 @@
     font-weight: var(--font-weight-semibold);
     line-height: 1.4;
     color: var(--center-channel-color);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
