@@ -93,13 +93,8 @@ export default function ValueRulesFields({
         />
       );
     } else {
-      limitHint = (
-        <>
-          This server&apos;s level is <strong>{vb.serverDraft}</strong>, set on
-          Classification Markings. Higher levels aren&apos;t offered when a channel is
-          created or edited.
-        </>
-      );
+      limitHint =
+        "Levels above the server level aren't offered when a channel is created or edited. The server level is set on Classification Markings.";
     }
   }
   if (res === 'Posts' && rules.limit === 'at-or-below-parent') {
