@@ -1,6 +1,8 @@
 .prototype-top-nav {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  // Side tracks keep a minimum so the title and theme control stay usable.
+  // The center track gives up space first and its contents wrap.
+  grid-template-columns: minmax(280px, 1fr) minmax(0, auto) minmax(120px, 1fr);
   align-items: center;
   gap: var(--spacing-m);
   padding: var(--spacing-m) var(--spacing-xl);
@@ -58,12 +60,16 @@
     justify-content: center;
     align-items: center;
     min-width: 0;
-    max-width: min(720px, 92vw);
+    max-width: min(1080px, 100%);
+    // Overflow stays in this track. Otherwise the end column, which fills
+    // the right grid cell, sits on top of tabs that spill past the center.
+    overflow-x: auto;
   }
 
   &__end {
     display: flex;
     justify-content: flex-end;
     align-items: center;
+    min-width: 0;
   }
 }

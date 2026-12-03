@@ -46,6 +46,9 @@
   }
 
   &__notice {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-s);
     width: 100%;
     max-width: 600px;
     margin-top: var(--spacing-s);
@@ -142,6 +145,9 @@
     }
 
     .field__notice {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-s);
       width: 100%;
       max-width: 600px;
       margin-top: var(--spacing-xs);

@@ -7,7 +7,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { NavLink, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import ChevronDownIcon from '@mattermost/compass-icons/components/chevron-down';
 import StarIcon from '@mattermost/compass-icons/components/star';
 import StarOutlineIcon from '@mattermost/compass-icons/components/star-outline';
@@ -587,21 +587,20 @@ export default function PrototypesSidebar({
               );
               return (
                 <li key={page.id}>
-                  <NavLink
+                  <Link
                     to={prototypePageHref(entry, page)}
                     onClick={onNavigate}
-                    className={() =>
-                      [
-                        styles['proto-tree__link'],
-                        styles['proto-tree__link--page'],
-                        pageActive ? styles['proto-tree__link--active'] : '',
-                      ]
-                        .filter(Boolean)
-                        .join(' ')
-                    }
+                    aria-current={pageActive ? 'page' : undefined}
+                    className={[
+                      styles['proto-tree__link'],
+                      styles['proto-tree__link--page'],
+                      pageActive ? styles['proto-tree__link--active'] : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
                   >
                     {page.label}
-                  </NavLink>
+                  </Link>
                 </li>
               );
             })}

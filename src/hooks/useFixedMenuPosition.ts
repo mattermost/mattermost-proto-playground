@@ -3,43 +3,62 @@ import { useLayoutEffect, useState, type RefObject } from 'react';
 const VIEWPORT_MARGIN = 8;
 
 export interface FixedMenuPosition {
-  top: number;
+  top?: number;
+  /** Pins the menu's bottom edge above the anchor. Used when opening upward. */
+  bottom?: number;
   left?: number;
   right?: number;
   minWidth: number;
 }
 
+export type FixedMenuSide = 'above' | 'below';
+
 export interface FixedMenuPositionOptions {
   gap?: number;
   align?: 'start' | 'end';
+  /**
+   * Preferred side. `below` still flips above when the menu would clip.
+   * `above` opens upward (composer chips sit on the bottom edge).
+   */
+  side?: FixedMenuSide;
   /** Ensures the menu is at least this wide even when the anchor is narrower. */
   minWidthFloor?: number;
   /** Measured after mount to flip above the anchor when the viewport clips below. */
   menuRef?: RefObject<HTMLElement | null>;
 }
 
-function resolveTop(
+function resolveVertical(
   anchorRect: DOMRect,
   menuHeight: number,
   gap: number,
-): number {
+  side: FixedMenuSide,
+): { top?: number; bottom?: number } {
   const belowTop = anchorRect.bottom + gap;
   const aboveTop = anchorRect.top - gap - menuHeight;
-  const spaceBelow =
-    window.innerHeight - VIEWPORT_MARGIN - belowTop;
+  const aboveBottom = window.innerHeight - anchorRect.top + gap;
+  const spaceBelow = window.innerHeight - VIEWPORT_MARGIN - belowTop;
   const spaceAbove = anchorRect.top - gap - VIEWPORT_MARGIN;
+  const fitsBelow = menuHeight > 0 && menuHeight <= spaceBelow;
+  const fitsAbove = menuHeight > 0 && menuHeight <= spaceAbove;
 
-  if (menuHeight <= 0 || menuHeight <= spaceBelow) {
-    return belowTop;
+  if (side === 'above') {
+    if (menuHeight <= 0 || fitsAbove || !fitsBelow) {
+      return { bottom: aboveBottom };
+    }
+    return { top: belowTop };
   }
 
-  if (menuHeight <= spaceAbove) {
-    return aboveTop;
+  if (menuHeight <= 0 || fitsBelow) {
+    return { top: belowTop };
+  }
+
+  if (fitsAbove) {
+    return { top: aboveTop };
   }
 
   return spaceAbove > spaceBelow
-    ? Math.max(VIEWPORT_MARGIN, aboveTop)
-    : belowTop;
+    ? { top: Math.max(VIEWPORT_MARGIN, aboveTop) }
+    : { top: belowTop };
 }
 
 /**
@@ -52,7 +71,13 @@ export function useFixedMenuPosition(
   anchorRef: RefObject<HTMLElement | null>,
   options: FixedMenuPositionOptions = {},
 ): FixedMenuPosition | null {
-  const { gap = 4, align = 'start', minWidthFloor = 0, menuRef } = options;
+  const {
+    gap = 4,
+    align = 'start',
+    side = 'below',
+    minWidthFloor = 0,
+    menuRef,
+  } = options;
   const [position, setPosition] = useState<FixedMenuPosition | null>(null);
 
   useLayoutEffect(() => {
@@ -67,17 +92,17 @@ export function useFixedMenuPosition(
       const rect = anchor.getBoundingClientRect();
       const width = Math.max(rect.width, minWidthFloor);
       const menuHeight = menuRef?.current?.offsetHeight ?? 0;
-      const top = resolveTop(rect, menuHeight, gap);
+      const vertical = resolveVertical(rect, menuHeight, gap, side);
 
       setPosition(
         align === 'end'
           ? {
-              top,
+              ...vertical,
               right: window.innerWidth - rect.right,
               minWidth: width,
             }
           : {
-              top,
+              ...vertical,
               left: rect.left,
               minWidth: width,
             },
@@ -110,7 +135,7 @@ export function useFixedMenuPosition(
       window.removeEventListener('scroll', update, true);
       window.removeEventListener('resize', update);
     };
-  }, [open, anchorRef, menuRef, gap, align, minWidthFloor]);
+  }, [open, anchorRef, menuRef, gap, align, side, minWidthFloor]);
 
   return position;
 }

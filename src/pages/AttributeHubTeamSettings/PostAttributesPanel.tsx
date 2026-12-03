@@ -20,11 +20,20 @@ import Select from '@/components/ui/Select/Select';
 import Tooltip from '@/components/ui/Tooltip/Tooltip';
 import FixedPopoverMenu from '@/components/ui/FixedPopoverMenu/FixedPopoverMenu';
 import ClassificationPill from '@/pages/attribute-system/ClassificationPill';
+import ComposerAttributeChip from './ComposerAttributeChip';
+import {
+  composerValueFromStored,
+  isEmptyComposerValue,
+  isRequiredPostAttribute,
+  serializeComposerValue,
+  type ComposerAttributeValue,
+} from './composerAttributeValue';
 import type { HubAttribute } from '@/pages/AttributeManagementHub/hubData';
 import {
   CLASSIFICATION_PICKER_OPTIONS,
   customAttributeValueLabel,
   isPostAttributeLocked,
+  isRestrictedValue,
   postBinding,
   postScopedAttributes,
   valueLabel,
@@ -165,6 +174,16 @@ export interface PostAttributesPanelProps {
   /** Opens Channel settings on the attribute definition (catalog attrs). */
   onEditAttribute?: (attributeId: string) => void;
   onUpdateAttributeValue?: (attributeId: string, valueId: string) => void;
+  /**
+   * `chip` — each value is the same chip control the composer uses (edit
+   * modal), so every row reads as something you can set. `text` — compact
+   * value text (thread sidebar). Default: text.
+   */
+  valueControl?: 'text' | 'chip';
+  /** Opens this attribute's value picker on mount (just added from + Add attribute). */
+  autoOpenAttributeId?: string | null;
+  /** Channel classification ceiling for the classification picker. */
+  classificationCeiling?: string;
 }
 
 function ThreadAttributeLabel({
@@ -431,8 +450,22 @@ function ThreadAttributeValue({
   }
 
   if (locked) {
+    const restricted = isRestrictedValue(valueId);
     return (
-      <span className={styles['panel__value-text--locked']} aria-label={attribute.name}>
+      <span
+        className={[
+          styles['panel__value-text--locked'],
+          restricted ? styles['panel__value-text--restricted'] : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+        aria-label={
+          restricted
+            ? `${attribute.name}: restricted, you don't have access to this value`
+            : attribute.name
+        }
+      >
+        {restricted && <Icon size="12" glyph={<LockOutlineIcon />} />}
         {label}
       </span>
     );
@@ -562,6 +595,71 @@ function CustomAttributeValue({
   );
 }
 
+function FieldAttributeValue({
+  attribute,
+  valueId,
+  locked,
+  pickerOpen,
+  classificationCeiling,
+  onOpenPicker,
+  onClosePicker,
+  onChange,
+  onRemove,
+}: {
+  attribute: HubAttribute;
+  valueId: string;
+  locked: boolean;
+  pickerOpen: boolean;
+  classificationCeiling: string;
+  onOpenPicker: () => void;
+  onClosePicker: () => void;
+  onChange: (valueId: string) => void;
+  onRemove: () => void;
+}) {
+  const [value, setValue] = useState<ComposerAttributeValue>(() =>
+    composerValueFromStored(attribute, valueId),
+  );
+
+  useEffect(() => {
+    setValue(composerValueFromStored(attribute, valueId));
+  }, [attribute, valueId]);
+
+  const required = isRequiredPostAttribute(attribute);
+
+  const keep = (next: ComposerAttributeValue) => {
+    setValue(next);
+    onChange(serializeComposerValue(next));
+  };
+
+  // Same rule as the composer: an optional attribute left without a value
+  // isn't kept on the post.
+  const settle = (next: ComposerAttributeValue) => {
+    onClosePicker();
+    if (isEmptyComposerValue(next) && !required) {
+      onRemove();
+      return;
+    }
+    keep(next);
+  };
+
+  return (
+    <ComposerAttributeChip
+      attribute={attribute}
+      value={value}
+      locked={locked}
+      required={required}
+      pickerOpen={pickerOpen}
+      classificationMaxValueId={classificationCeiling}
+      placeholder="Select a value"
+      onOpenPicker={onOpenPicker}
+      onDismiss={(next) => settle(next ?? value)}
+      onChange={keep}
+      onCommit={settle}
+      onRemove={onRemove}
+    />
+  );
+}
+
 export default function PostAttributesPanel({
   post,
   variant = 'default',
@@ -572,8 +670,18 @@ export default function PostAttributesPanel({
   onRenameCustomAttribute,
   onEditAttribute,
   onUpdateAttributeValue,
+  valueControl = 'text',
+  autoOpenAttributeId = null,
+  classificationCeiling = 's',
 }: PostAttributesPanelProps) {
   const attributes = useMemo(() => postScopedAttributes(), []);
+  const [openPickerId, setOpenPickerId] = useState<string | null>(
+    autoOpenAttributeId,
+  );
+
+  useEffect(() => {
+    if (autoOpenAttributeId) setOpenPickerId(autoOpenAttributeId);
+  }, [autoOpenAttributeId]);
   const [draft, setDraft] = useState<Record<string, string>>(() =>
     Object.fromEntries(post.attributes.map((row) => [row.attributeId, row.valueId])),
   );
@@ -629,11 +737,23 @@ export default function PostAttributesPanel({
           const seed = instanceById.get(attribute.id);
           const valueId = draft[attribute.id] ?? seed?.valueId ?? '';
           const systemProperty = attribute.id === 'classification';
+          const restricted = isRestrictedValue(valueId);
           const valueLocked =
-            !systemProperty && isPostAttributeLocked(attribute, binding);
+            restricted ||
+            (!systemProperty && isPostAttributeLocked(attribute, binding));
+          const useChip =
+            variant === 'thread' && valueControl === 'chip' && !restricted;
 
           return (
-            <div key={attribute.id} className={styles['panel__row']}>
+            <div
+              key={attribute.id}
+              className={styles['panel__row']}
+              data-tour-focus={
+                attribute.id === autoOpenAttributeId
+                  ? 'post-attr-new-row'
+                  : undefined
+              }
+            >
               {variant === 'thread' ? (
                 <ThreadAttributeLabel
                   name={attribute.name}
@@ -653,12 +773,30 @@ export default function PostAttributesPanel({
                 <span className={styles['panel__label']}>{attribute.name}</span>
               )}
               <div className={styles['panel__value']}>
-                <ValueComponent
-                  attribute={attribute}
-                  valueId={valueId}
-                  locked={valueLocked}
-                  onChange={(next) => updateValue(attribute.id, next)}
-                />
+                {useChip ? (
+                  <FieldAttributeValue
+                    attribute={attribute}
+                    valueId={valueId}
+                    locked={valueLocked}
+                    pickerOpen={openPickerId === attribute.id}
+                    classificationCeiling={classificationCeiling}
+                    onOpenPicker={() => setOpenPickerId(attribute.id)}
+                    onClosePicker={() =>
+                      setOpenPickerId((current) =>
+                        current === attribute.id ? null : current,
+                      )
+                    }
+                    onChange={(next) => updateValue(attribute.id, next)}
+                    onRemove={() => onRemoveAttribute?.(attribute.id)}
+                  />
+                ) : (
+                  <ValueComponent
+                    attribute={attribute}
+                    valueId={valueId}
+                    locked={valueLocked}
+                    onChange={(next) => updateValue(attribute.id, next)}
+                  />
+                )}
               </div>
             </div>
           );

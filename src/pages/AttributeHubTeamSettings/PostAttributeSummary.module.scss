@@ -27,6 +27,23 @@
   &__overflow {
     pointer-events: none;
   }
+
+  // Value changed to one the viewer isn't read into: swaps in place, no refresh.
+  &__restricted {
+    font-style: italic;
+    animation: post-attr-value-updated var(--duration-moderate) var(--ease-transition) 2;
+  }
+}
+
+@keyframes post-attr-value-updated {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(var(--button-bg-rgb), 0);
+  }
+
+  50% {
+    box-shadow: 0 0 0 var(--spacing-xxxxs) rgba(var(--button-bg-rgb), 0.32);
+  }
 }
 
 .hover-card {
@@ -56,6 +73,18 @@
     right: 0;
     bottom: 100%;
     height: var(--spacing-xxs);
+  }
+
+  // Flipped above the values when there is no room below.
+  &--above {
+    margin-top: 0;
+    margin-bottom: var(--spacing-xxs);
+    transform-origin: bottom left;
+
+    &::before {
+      top: 100%;
+      bottom: auto;
+    }
   }
 
   &__header {
@@ -135,17 +164,31 @@
     font-size: var(--font-size-75);
     line-height: var(--line-height-75);
     color: rgba(var(--center-channel-color-rgb), 0.72);
-    overflow-wrap: anywhere;
+    // Breaks only a word too long for the card, so names never split mid-word.
+    overflow-wrap: break-word;
   }
 
   &__value {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
+    min-width: 0;
     font-family: var(--font-family-body);
     font-size: var(--font-size-75);
     line-height: var(--line-height-75);
     font-weight: var(--font-weight-semibold);
     color: var(--center-channel-color);
     text-align: right;
+  }
+
+  // Each person as their own chip, spaced apart; wraps inside the card.
+  &__users {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--spacing-xxxs);
+  }
+
+  &__restricted {
+    font-style: italic;
   }
 }
 
@@ -179,7 +222,9 @@
     align-items: center;
     gap: var(--spacing-xxs);
     align-self: flex-start;
-    margin: 0;
+    // Negative margin = horizontal padding, so the + lines up with the
+    // attribute labels above while the hover fill still has room.
+    margin: 0 0 0 calc(-1 * var(--spacing-xs));
     padding: var(--spacing-xxs) var(--spacing-xs);
     border: none;
     border-radius: var(--radius-s);
@@ -204,5 +249,237 @@
 
   &__add-icon {
     display: inline-flex;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Value row: one line of chips, then "+N". Shared with the Placement study.
+ * ------------------------------------------------------------------------- */
+.value-row {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+
+  // Fit mode takes the rest of the line so it can measure what fits.
+  &--fill {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  &__anchor {
+    display: inline-flex;
+    max-width: 100%;
+    min-width: 0;
+    border-radius: var(--radius-s);
+    vertical-align: top;
+
+    &:focus-visible {
+      outline: 2px solid var(--button-bg);
+      outline-offset: 2px;
+    }
+  }
+
+  &__anchor--fill {
+    display: flex;
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  &__list {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--spacing-xxs);
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  &__item {
+    display: inline-flex;
+    flex: 0 0 auto;
+  }
+
+  &__measure {
+    position: absolute;
+    top: 0;
+    left: 0;
+    visibility: hidden;
+    pointer-events: none;
+    overflow: visible;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Value chips on posts: Compass Tag Small (20px) with extras.
+ * ------------------------------------------------------------------------- */
+.value-tag {
+  // People chip: avatars sit close to the left edge, as in user chips.
+  &#{&}--user {
+    padding-left: var(--spacing-xxxxs);
+    gap: var(--spacing-xxxs);
+  }
+
+  &--restricted {
+    font-style: italic;
+    animation: post-attr-value-updated var(--duration-moderate) var(--ease-transition) 2;
+  }
+
+  &__avatars {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  // Second avatar overlaps the first, with a ring in the page color.
+  &__avatar {
+    display: inline-flex;
+    border-radius: var(--radius-full);
+    box-shadow: 0 0 0 1px var(--center-channel-bg);
+
+    & + & {
+      margin-left: calc(-1 * var(--spacing-xxxs));
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Post list + post row (Channel · thread).
+ *
+ * Where values sit is decided per list, by its width: the list is a size
+ * container, and a post's content column is the list width minus 92px
+ * (24px padding each side, 32px avatar, 12px gap). Content ≥ 560px → list
+ * ≥ 652px → values on the author line; narrower → their own line.
+ * ------------------------------------------------------------------------- */
+.post-list {
+  container: post-list / inline-size;
+}
+
+.post-row {
+  position: relative;
+  display: flex;
+  gap: var(--spacing-m);
+  padding: var(--spacing-xs) var(--spacing-xxl);
+  background-color: var(--center-channel-bg);
+  transition: background-color var(--duration-quick) var(--ease-transition);
+
+  &:hover,
+  &:focus-within {
+    background-color: color-mix(
+      in srgb,
+      var(--center-channel-color) 4%,
+      var(--center-channel-bg)
+    );
+  }
+
+  &--consecutive {
+    padding-top: var(--spacing-xxxxs);
+  }
+
+  // Same spot as Compass Message: 16px above the header, at the content edge.
+  &__actions {
+    position: absolute;
+    top: calc(var(--spacing-xs) - var(--spacing-l));
+    right: var(--spacing-xxl);
+    z-index: 2;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-quick) var(--ease-transition);
+
+    .post-row:hover &,
+    .post-row:focus-within & {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
+  &__gutter {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: center;
+    width: 32px;
+  }
+
+  &__gutter-time {
+    visibility: hidden;
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-50);
+    line-height: var(--line-height-100);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    white-space: nowrap;
+
+    .post-row:hover & {
+      visibility: visible;
+    }
+  }
+
+  // 4px between header, values and message, as in Compass Message.
+  &__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xxxs);
+    flex: 1;
+    min-width: 0;
+  }
+
+  // Name, BOT tag, time, priority tag, values: one line that never wraps.
+  &__header {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--spacing-xxs);
+    min-width: 0;
+    min-height: var(--line-height-100);
+    font-family: var(--font-family-body);
+
+    > * {
+      flex-shrink: 0;
+    }
+  }
+
+  &__name {
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
+    font-weight: var(--font-weight-semibold);
+    color: var(--center-channel-color);
+    white-space: nowrap;
+  }
+
+  &__time {
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-100);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    white-space: nowrap;
+  }
+
+  &__values {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  // After the timestamp: takes the rest of the line so the fit can measure it.
+  &__header > &__values--inline {
+    display: none;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  @container post-list (min-width: 652px) {
+    &__header > &__values--inline {
+      display: flex;
+    }
+
+    &__values--own-line {
+      display: none;
+    }
+  }
+
+  &__footer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    min-width: 0;
+    margin-top: var(--spacing-xxxxs);
   }
 }

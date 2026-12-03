@@ -1,0 +1,164 @@
+.bug-bash {
+  &__rail-key {
+    display: block;
+    font-size: var(--font-size-50);
+    line-height: var(--line-height-50);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.02em;
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+
+  &__tickets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+    margin: var(--spacing-xs) 0 var(--spacing-m);
+  }
+
+  &__ticket {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xxxxs);
+    padding: var(--spacing-xxxxs) var(--spacing-xs);
+    border-radius: var(--radius-full);
+    background: rgba(var(--button-bg-rgb), 0.08);
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+    font-weight: var(--font-weight-semibold);
+    color: var(--button-bg);
+    text-decoration: none;
+
+    &:hover {
+      background: rgba(var(--button-bg-rgb), 0.16);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--button-bg);
+      outline-offset: 2px;
+    }
+  }
+
+  &__block {
+    margin-bottom: var(--spacing-m);
+  }
+
+  &__label {
+    margin: 0 0 var(--spacing-xxs);
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+
+  &__reported {
+    margin: 0;
+    padding-left: var(--spacing-s);
+    border-left: 3px solid rgba(var(--center-channel-color-rgb), 0.16);
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+
+  &__verify {
+    margin: var(--spacing-m) 0;
+    padding: var(--spacing-s) var(--spacing-m);
+    border-radius: var(--radius-m);
+    background: rgba(var(--color-warning-rgb), 0.12);
+    border: 1px solid rgba(var(--color-warning-rgb), 0.4);
+  }
+
+  &__verify-label {
+    margin: 0 0 var(--spacing-xxs);
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+    font-weight: var(--font-weight-semibold);
+    color: var(--center-channel-color);
+  }
+
+  &__verify-list {
+    margin: 0;
+    padding-left: var(--spacing-l);
+    list-style: disc;
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-100);
+    color: var(--center-channel-color);
+  }
+
+  &__preview-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-m);
+  }
+
+  &__replay {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xxxxs);
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+    font-weight: var(--font-weight-semibold);
+    color: var(--button-bg);
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--button-bg);
+      outline-offset: 2px;
+    }
+  }
+
+  &__variants {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xxxxs);
+    padding: var(--spacing-xxxxs);
+    border-radius: var(--radius-m);
+    background: rgba(var(--center-channel-color-rgb), 0.08);
+  }
+
+  &__variant {
+    appearance: none;
+    margin: 0;
+    padding: var(--spacing-xxxxs) var(--spacing-xs);
+    border: none;
+    border-radius: var(--radius-s);
+    background: transparent;
+    cursor: pointer;
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+    font-weight: var(--font-weight-semibold);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+
+    &:hover {
+      color: var(--center-channel-color);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--button-bg);
+      outline-offset: 1px;
+    }
+  }
+
+  &__variant--active {
+    background: var(--center-channel-bg);
+    color: var(--center-channel-color);
+    box-shadow: var(--elevation-1);
+  }
+}

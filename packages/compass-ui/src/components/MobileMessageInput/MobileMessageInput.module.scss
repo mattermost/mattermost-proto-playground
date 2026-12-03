@@ -39,6 +39,19 @@
   }
 
   // Grows to fill so the action row stays pinned to the bottom while height animates
+  &__header {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    min-width: 0;
+    padding: var(--spacing-s) var(--spacing-s) 0;
+    box-sizing: border-box;
+  }
+
+  &--focused &__header {
+    padding-right: 44px;
+  }
+
   &__top {
     position: relative;
     display: flex;

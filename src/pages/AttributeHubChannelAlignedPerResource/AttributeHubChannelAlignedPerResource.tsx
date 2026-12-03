@@ -17,11 +17,22 @@ export default function AttributeHubChannelAlignedPerResource() {
       <ChannelConfigurationPage
         channelName={params.get('channel') ?? 'off-topic'}
         adminName={params.get('admin') ?? 'Channel admin'}
+        missingAttributeId={params.get('attr') ?? undefined}
+        archived={params.get('archived') === '1'}
+        role={params.get('role') === 'delegated' ? 'delegated' : undefined}
+        result={params.get('result') === 'error' ? 'error' : undefined}
+        initialPrivacy={params.get('privacy') === 'private' ? 'private' : 'public'}
+        prefillMissing={params.get('filled') === '1'}
         onBack={() => {
           const next = new URLSearchParams(params);
           next.delete('screen');
           next.delete('channel');
           next.delete('admin');
+          next.delete('archived');
+          next.delete('role');
+          next.delete('result');
+          next.delete('privacy');
+          next.delete('filled');
           const qs = next.toString();
           window.location.href = `${window.location.pathname}${qs ? `?${qs}` : ''}`;
         }}

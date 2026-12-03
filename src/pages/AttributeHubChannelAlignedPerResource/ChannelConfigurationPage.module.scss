@@ -71,6 +71,14 @@
     display: contents;
   }
 
+  &__term {
+    align-self: center;
+  }
+
+  &__control {
+    max-width: 280px;
+  }
+
   dt {
     margin: 0;
     font-size: var(--font-size-100);
@@ -115,5 +123,15 @@
     font-size: var(--font-size-100);
     font-weight: var(--font-weight-semibold);
     color: var(--center-channel-color);
+  }
+
+  &__missing {
+    font-size: var(--font-size-75);
+    color: var(--error-text);
+  }
+
+  &__flagged {
+    font-size: var(--font-size-75);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
   }
 }

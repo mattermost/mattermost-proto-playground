@@ -67,7 +67,8 @@
     }
 
     &--leading-actions {
-      padding-right: 400px;
+      // Measured action-bar width (set inline by MessageInput); 400px only before first measure.
+      padding-right: calc(var(--message-input-actions-width, 400px) + var(--spacing-xs));
     }
 
     &--leading-actions.message-input__body--formatting-open {

@@ -26,7 +26,7 @@ const APPLIES_TO_COPY =
 
 export const CHANNEL_ATTRIBUTES_INTRO = APPLIES_TO_COPY;
 
-export const CHANNEL_CATALOG_TITLE = `Attributes used in #${CHANNEL_NAME}`;
+export const CHANNEL_CATALOG_TITLE = 'Attributes';
 
 export const CHANNEL_CATALOG_EMPTY =
   'Define your first attribute to apply it to this channel or its posts.';
@@ -102,6 +102,17 @@ export function syncChannelAttributeDetailParams(attributeId: string): void {
   url.searchParams.set('attr', attributeId);
   url.searchParams.delete('flow');
   url.searchParams.delete('applies');
+  window.history.replaceState(null, '', url);
+}
+
+/** Opens Channel settings on the Attributes list (no create/detail flow). */
+export function syncChannelAttributesTabParams(): void {
+  const url = readChannelSettingsUrl();
+  if (!url) return;
+  url.searchParams.set('tab', 'attributes');
+  url.searchParams.delete('flow');
+  url.searchParams.delete('applies');
+  url.searchParams.delete('attr');
   window.history.replaceState(null, '', url);
 }
 
@@ -243,6 +254,147 @@ const CHANNEL_LOCAL: HubAttribute[] = [
         required: false,
         whoCanSet: whoCanSet('Channel admin'),
         showWhere: ['Header', 'Sidebar'],
+      },
+    ],
+    usedByPolicies: 0,
+    policyNames: [],
+    access: defaultAccessModel('Channel Administrators'),
+    readIntoFiltering: false,
+  },
+  {
+    id: 'report-type',
+    name: 'Report type',
+    type: 'Select',
+    description: 'Kind of report this post is. Required before the post can send.',
+    values: [
+      { id: 'rt-sitrep', label: 'SITREP' },
+      { id: 'rt-spot', label: 'SPOTREP' },
+      { id: 'rt-intrep', label: 'INTREP' },
+    ],
+    source: { kind: 'manual' },
+    appliesTo: [
+      {
+        resource: 'Posts',
+        required: true,
+        whoCanSet: whoCanSet('Post author'),
+        showWhere: ['Header', 'Composer'],
+        inheritMode: 'off',
+        postDisplayMode: 'always',
+      },
+    ],
+    usedByPolicies: 0,
+    policyNames: [],
+    access: defaultAccessModel('Channel Administrators'),
+    readIntoFiltering: false,
+  },
+  {
+    id: 'effects',
+    name: 'Effects',
+    type: 'Multiselect',
+    description: 'Effects this post tasks. More than one may apply.',
+    values: [
+      { id: 'fx-fires', label: 'Fires' },
+      { id: 'fx-isr', label: 'ISR' },
+      { id: 'fx-log', label: 'Logistics' },
+      { id: 'fx-cyber', label: 'Cyber' },
+    ],
+    source: { kind: 'manual' },
+    appliesTo: [
+      {
+        resource: 'Posts',
+        required: false,
+        whoCanSet: whoCanSet('Post author'),
+        showWhere: ['Header', 'Composer'],
+        inheritMode: 'off',
+        postDisplayMode: 'always',
+      },
+    ],
+    usedByPolicies: 0,
+    policyNames: [],
+    access: defaultAccessModel('Channel Administrators'),
+    readIntoFiltering: false,
+  },
+  {
+    id: 'grid',
+    name: 'Grid',
+    type: 'Text',
+    description: 'MGRS or other location grid for this post.',
+    values: [],
+    source: { kind: 'manual' },
+    appliesTo: [
+      {
+        resource: 'Posts',
+        required: false,
+        whoCanSet: whoCanSet('Post author'),
+        showWhere: ['Header', 'Composer'],
+        inheritMode: 'off',
+        postDisplayMode: 'always',
+      },
+    ],
+    usedByPolicies: 0,
+    policyNames: [],
+    access: defaultAccessModel('Channel Administrators'),
+    readIntoFiltering: false,
+  },
+  {
+    id: 'assignee',
+    name: 'Assignee',
+    type: 'User',
+    description: 'Person responsible for the action in this post.',
+    values: [],
+    source: { kind: 'manual' },
+    appliesTo: [
+      {
+        resource: 'Posts',
+        required: false,
+        whoCanSet: whoCanSet('Post author'),
+        showWhere: ['Header', 'Composer'],
+        inheritMode: 'off',
+        postDisplayMode: 'always',
+      },
+    ],
+    usedByPolicies: 0,
+    policyNames: [],
+    access: defaultAccessModel('Channel Administrators'),
+    readIntoFiltering: false,
+  },
+  {
+    id: 'assignees',
+    name: 'Assignees',
+    type: 'User',
+    description: 'People responsible for the action in this post.',
+    values: [],
+    source: { kind: 'manual' },
+    appliesTo: [
+      {
+        resource: 'Posts',
+        required: false,
+        whoCanSet: whoCanSet('Post author'),
+        showWhere: ['Header', 'Composer'],
+        inheritMode: 'off',
+        postDisplayMode: 'always',
+      },
+    ],
+    usedByPolicies: 0,
+    policyNames: [],
+    access: defaultAccessModel('Channel Administrators'),
+    readIntoFiltering: false,
+  },
+  {
+    id: 'suspense',
+    name: 'Suspense',
+    type: 'Date',
+    description: 'No-later-than date for the action in this post.',
+    values: [],
+    source: { kind: 'manual' },
+    appliesTo: [
+      {
+        resource: 'Posts',
+        required: false,
+        whoCanSet: whoCanSet('Post author'),
+        showWhere: ['Header', 'Composer'],
+        inheritMode: 'off',
+        postDisplayMode: 'always',
       },
     ],
     usedByPolicies: 0,

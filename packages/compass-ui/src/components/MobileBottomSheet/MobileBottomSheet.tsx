@@ -18,6 +18,8 @@ export interface MobileBottomSheetProps {
   onClose?: () => void;
   /** Optional sheet title (Heading 600). */
   title?: ReactNode;
+  /** Accessible name when the sheet has no visible title. */
+  label?: string;
   /** Optional subtitle under the title (Body 200). */
   subtitle?: ReactNode;
   /** Optional visual above the title (e.g. TeamAvatar size 72). */
@@ -39,6 +41,7 @@ export default function MobileBottomSheet({
   open,
   onClose,
   title,
+  label,
   subtitle,
   leadingVisual,
   children,
@@ -105,6 +108,7 @@ export default function MobileBottomSheet({
           role='dialog'
           aria-modal='true'
           aria-labelledby={title != null ? titleId : undefined}
+          aria-label={title == null ? label : undefined}
         >
           {hasHeader && (
             <div className={styles['mobile-bottom-sheet__header']}>

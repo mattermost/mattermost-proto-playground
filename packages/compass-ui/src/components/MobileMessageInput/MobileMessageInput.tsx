@@ -9,9 +9,11 @@ import {
 } from 'react';
 import ArrowCollapseIcon from '@mattermost/compass-icons/components/arrow-collapse';
 import ArrowExpandIcon from '@mattermost/compass-icons/components/arrow-expand';
+import AlertCircleOutlineIcon from '@mattermost/compass-icons/components/alert-circle-outline';
 import AtIcon from '@mattermost/compass-icons/components/at';
 import CloseCircleIcon from '@mattermost/compass-icons/components/close-circle';
 import EmoticonOutlineIcon from '@mattermost/compass-icons/components/emoticon-outline';
+import FireIcon from '@mattermost/compass-icons/components/fire';
 import PlusIcon from '@mattermost/compass-icons/components/plus';
 import SendIcon from '@mattermost/compass-icons/components/send';
 import SlashForwardBoxOutlineIcon from '@mattermost/compass-icons/components/slash-forward-box-outline';
@@ -45,6 +47,14 @@ export interface MobileMessageInputProps {
   onMentionClick?: () => void;
   onEmojiClick?: () => void;
   onSlashClick?: () => void;
+  /** Opens message priority. Omitted buttons stay out of the toolbar. */
+  onPriorityClick?: () => void;
+  /** True when priority is Important or Urgent. */
+  priorityToggled?: boolean;
+  /** Toggles burn on read. */
+  onBurnClick?: () => void;
+  /** True when burn on read is on. */
+  burnToggled?: boolean;
   onSend?: () => void;
   onFocus?: () => void;
   onBlur?: () => void;
@@ -52,6 +62,13 @@ export interface MobileMessageInputProps {
   autoFocus?: boolean;
   /** Start in the focused composer chrome (without requiring DOM focus). */
   defaultFocused?: boolean;
+  /**
+   * Controlled focused chrome. When set, the action row and expand control
+   * follow this value instead of textarea focus.
+   */
+  focused?: boolean;
+  /** Content inside the card, above the text field. Attribute chips live here. */
+  header?: ReactNode;
   inputRef?: RefObject<HTMLTextAreaElement | null>;
   className?: string;
 }
@@ -78,11 +95,17 @@ export default function MobileMessageInput({
   onMentionClick,
   onEmojiClick,
   onSlashClick,
+  onPriorityClick,
+  priorityToggled = false,
+  onBurnClick,
+  burnToggled = false,
   onSend,
   onFocus,
   onBlur,
   autoFocus = false,
   defaultFocused = false,
+  focused: focusedProp,
+  header,
   inputRef,
   className = '',
 }: MobileMessageInputProps) {
@@ -99,12 +122,16 @@ export default function MobileMessageInput({
   );
   const isExpanded = isExpandedControlled ? expanded : uncontrolledExpanded;
 
-  const [focused, setFocused] = useState(autoFocus || defaultFocused);
+  const isFocusedControlled = focusedProp !== undefined;
+  const [uncontrolledFocused, setUncontrolledFocused] = useState(
+    autoFocus || defaultFocused,
+  );
+  const isFocused = isFocusedControlled ? focusedProp : uncontrolledFocused;
 
   const resolvedPlaceholder = placeholder ?? defaultPlaceholder(variant);
   const hasText = currentValue.trim().length > 0;
   const hasAttachments = Boolean(attachments && attachments.length > 0);
-  const showFocusedChrome = focused || isExpanded;
+  const showFocusedChrome = isFocused || isExpanded;
 
   const setTextareaRef = (node: HTMLTextAreaElement | null) => {
     localRef.current = node;
@@ -137,7 +164,9 @@ export default function MobileMessageInput({
   };
 
   const handleFocus = () => {
-    setFocused(true);
+    if (!isFocusedControlled) {
+      setUncontrolledFocused(true);
+    }
     onFocus?.();
   };
 
@@ -146,7 +175,9 @@ export default function MobileMessageInput({
     if (next instanceof Node && rootRef.current?.contains(next)) {
       return;
     }
-    setFocused(false);
+    if (!isFocusedControlled) {
+      setUncontrolledFocused(false);
+    }
     onBlur?.();
   };
 
@@ -202,6 +233,10 @@ export default function MobileMessageInput({
           }
         />
       </div>
+
+      {header != null && (
+        <div className={styles['mobile-message-input__header']}>{header}</div>
+      )}
 
       <div className={styles['mobile-message-input__top']}>
         <div className={styles['mobile-message-input__plus']}>
@@ -317,6 +352,30 @@ export default function MobileMessageInput({
                   icon={toolbarIcon(<SlashForwardBoxOutlineIcon />)}
                 />
               </div>
+              {onPriorityClick != null && (
+                <div className={styles['mobile-message-input__action']}>
+                  <IconButton
+                    aria-label='Message priority'
+                    size='Medium'
+                    toggled={priorityToggled}
+                    onClick={onPriorityClick}
+                    tabIndex={showFocusedChrome ? undefined : -1}
+                    icon={toolbarIcon(<AlertCircleOutlineIcon />)}
+                  />
+                </div>
+              )}
+              {onBurnClick != null && (
+                <div className={styles['mobile-message-input__action']}>
+                  <IconButton
+                    aria-label='Burn on read'
+                    size='Medium'
+                    toggled={burnToggled}
+                    onClick={onBurnClick}
+                    tabIndex={showFocusedChrome ? undefined : -1}
+                    icon={toolbarIcon(<FireIcon />)}
+                  />
+                </div>
+              )}
             </div>
 
             <div

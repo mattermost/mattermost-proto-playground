@@ -19,11 +19,11 @@
     box-shadow: inset 0 0 0 1px rgba(var(--center-channel-color-rgb), 0.16);
     transition: box-shadow var(--duration-quick) var(--ease-transition);
 
-    .textInput:has(.textInput__input:not(:disabled)):hover:not(:focus-within) & {
+    .textInput:has(.textInput__input:not(:disabled)):not(.textInput--read-only):hover:not(:focus-within) & {
       box-shadow: inset 0 0 0 1px rgba(var(--center-channel-color-rgb), 0.24);
     }
 
-    .textInput:has(.textInput__input:focus-visible) & {
+    .textInput:has(.textInput__input:focus-visible:not([readonly][tabindex='-1'])) & {
       box-shadow:
         inset 0 0 0 1px var(--button-bg),
         0 0 0 1px var(--button-bg);
@@ -236,7 +236,7 @@
     }
   }
 
-  &:has(.textInput__input:focus-visible) .textInput__label {
+  &:has(.textInput__input:focus-visible:not([readonly][tabindex='-1'])) .textInput__label {
     color: var(--button-bg);
   }
 
@@ -259,10 +259,7 @@
     .textInput__input {
       color: rgba(var(--center-channel-color-rgb), 0.56);
       cursor: default;
-    }
-
-    .textInput__label {
-      background-color: rgba(var(--center-channel-color-rgb), 0.04);
+      caret-color: transparent;
     }
   }
 
@@ -274,7 +271,7 @@
       box-shadow: inset 0 0 0 1px var(--error-text);
     }
 
-    &:has(.textInput__input:focus-visible) .textInput__wrapper {
+    &:has(.textInput__input:focus-visible:not([readonly][tabindex='-1'])) .textInput__wrapper {
       box-shadow:
         inset 0 0 0 1px var(--error-text),
         0 0 0 1px var(--error-text);
@@ -284,7 +281,7 @@
       color: var(--error-text);
     }
 
-    &:has(.textInput__input:focus-visible) .textInput__label {
+    &:has(.textInput__input:focus-visible:not([readonly][tabindex='-1'])) .textInput__label {
       color: var(--error-text);
     }
   }

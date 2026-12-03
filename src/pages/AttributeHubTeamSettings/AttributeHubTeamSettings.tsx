@@ -19,6 +19,7 @@ import {
   clearChannelAttributeDetailParams,
   clearChannelNewAttributeParams,
   syncChannelAttributeDetailParams,
+  syncChannelAttributesTabParams,
   syncChannelNewAttributeParams,
 } from './channelData';
 import styles from './AttributeHubTeamSettings.module.scss';
@@ -125,6 +126,12 @@ export default function AttributeHubTeamSettings() {
     setChannelSettingsFromInfoOpen(true);
   }, []);
 
+  const openChannelManageAttributes = useCallback(() => {
+    syncChannelAttributesTabParams();
+    setChannelSettingsSession((current) => current + 1);
+    setChannelSettingsFromInfoOpen(true);
+  }, []);
+
   const closeChannelSettingsFromThread = useCallback(() => {
     clearChannelNewAttributeParams();
     setChannelSettingsFromThreadOpen(false);
@@ -152,6 +159,7 @@ export default function AttributeHubTeamSettings() {
         <ChannelAttributesView
           onCreateAttribute={openChannelNewAttribute}
           onEditAttribute={openChannelEditAttribute}
+          onManageAttributes={openChannelManageAttributes}
         />
 
         {channelSettingsFromInfoOpen && (

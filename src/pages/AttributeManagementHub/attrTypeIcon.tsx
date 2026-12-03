@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import AccountOutlineIcon from '@mattermost/compass-icons/components/account-outline';
+import CalendarOutlineIcon from '@mattermost/compass-icons/components/calendar-outline';
 import FormatListBulletedIcon from '@mattermost/compass-icons/components/format-list-bulleted';
 import FormatListNumberedIcon from '@mattermost/compass-icons/components/format-list-numbered';
 import MenuDownIcon from '@mattermost/compass-icons/components/menu-down';
@@ -12,6 +14,10 @@ export function attributeTypeIcon(type: AttrType): ReactNode {
   switch (type) {
     case 'Text':
       return <Icon size="16" glyph={<TextLongIcon />} />;
+    case 'Date':
+      return <Icon size="16" glyph={<CalendarOutlineIcon />} />;
+    case 'User':
+      return <Icon size="16" glyph={<AccountOutlineIcon />} />;
     case 'Select':
       return <Icon size="16" glyph={<MenuDownIcon />} />;
     case 'Multiselect':

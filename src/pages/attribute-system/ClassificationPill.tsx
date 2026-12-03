@@ -27,9 +27,34 @@ export interface ClassificationPillProps {
   /** Classification value id (ts | s | c | cui | u). */
   valueId: string;
   label: string;
-  size?: 'Small' | 'Medium';
+  /**
+   * Small (22px) matches Compass Chip Small. X-Small (16px) matches Compass
+   * Tag X-Small, the label tag used beside usernames (e.g. BOT). Small
+   * Compact (18px) is Chip Small with Compass's compact spacing. Small Tag
+   * (20px) matches Compass Tag Small: value chips on posts, the same height
+   * as the BOT and message priority tags beside them.
+   */
+  size?: 'X-Small' | 'Small Compact' | 'Small Tag' | 'Small' | 'Medium';
   /** Render a leading lock glyph (e.g. value is locked after assignment). */
   locked?: boolean;
+}
+
+/**
+ * Color dot for a Classification level, for menu rows that already show the
+ * level's name. Shares the pill's colors so menus and pills always match.
+ */
+export function ClassificationDot({ valueId }: { valueId: string }) {
+  const level = LEVEL_BY_ID[valueId] ?? 'u';
+  return (
+    <span
+      className={[
+        styles.pill,
+        styles[`pill--${level}`],
+        styles['pill--dot'],
+      ].join(' ')}
+      aria-hidden
+    />
+  );
 }
 
 export default function ClassificationPill({
@@ -45,6 +70,9 @@ export default function ClassificationPill({
         styles.pill,
         styles[`pill--${level}`],
         size === 'Medium' ? styles['pill--medium'] : '',
+        size === 'X-Small' ? styles['pill--x-small'] : '',
+        size === 'Small Compact' ? styles['pill--small-compact'] : '',
+        size === 'Small Tag' ? styles['pill--small-tag'] : '',
       ]
         .filter(Boolean)
         .join(' ')}

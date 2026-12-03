@@ -53,12 +53,13 @@ export function channelScopedResourceLabels(): Partial<
   };
 }
 
-/** All system-configured roles for the "Other roles" submenu. */
+/**
+ * All system-configured roles for the "Other roles" submenu. Channel admin and
+ * Team admin are built-in roles listed above, so they aren't repeated here.
+ */
 export const OTHER_SYSTEM_ROLES = [
   'Security Administrators',
   'Program Security Officers',
-  'Channel Admins',
-  'Team Admins',
   'Directory Administrators',
   'People Operations',
   'Finance Administrators',

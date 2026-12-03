@@ -1,4 +1,8 @@
 .scene {
+  &[hidden] {
+    display: none;
+  }
+
   position: relative;
   display: flex;
   flex: 1 1 auto;
@@ -7,6 +11,19 @@
   min-height: 0;
   overflow: hidden;
   background: var(--center-channel-bg);
+
+  &__switchers {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-m);
+    min-width: 0;
+
+    // Role switch keeps its size; the scene tabs give way first.
+    > :last-child:not(:first-child) {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+  }
 
   &__settings {
     position: absolute;

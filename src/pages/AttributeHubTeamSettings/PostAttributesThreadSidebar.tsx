@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import Message from '@/components/ui/Message/Message';
 import messageStyles from '@/components/ui/Message/Message.module.scss';
 import MessageSeparator from '@/components/ui/MessageSeparator/MessageSeparator';
@@ -10,8 +10,11 @@ import type {
 import avatarAikoTan from '@/assets/avatars/Aiko Tan.png';
 import avatarDanielle from '@/assets/avatars/Danielle Okoro.png';
 import avatarLeonard from '@/assets/avatars/Leonard Riley.png';
-import PostAttributeSummary from './PostAttributeSummary';
+import PostAttributeSummary, { AttributePostRow } from './PostAttributeSummary';
+import summaryStyles from './PostAttributeSummary.module.scss';
+import PostMessageBody from './PostMessageBody';
 import { PostAttributeAddMenu } from './postAttributeAddMenu';
+import { continuesPrevious } from './postPlacementData';
 import {
   THREAD_ROOT,
   addAttributeToPost,
@@ -24,7 +27,7 @@ import {
 import styles from './PostAttributesThreadSidebar.module.scss';
 
 /** Scene helper for ChannelThreadView — `modal` starts with the editor open. */
-export type AttributeRevealMode = 'thread' | 'modal';
+export type AttributeRevealMode = 'thread' | 'modal' | 'compose';
 
 const REPLY_SEEDS: ThreadDemoPost[] = [
   {
@@ -44,6 +47,48 @@ const REPLY_SEEDS: ThreadDemoPost[] = [
     timestamp: 'Today at 10:26 AM',
     body: 'Unclassified on the ops brief looks right for the outbound sync. Channel ceiling still caps us at SECRET.',
     attributes: [],
+  },
+];
+
+const reply = (attributeId: string, valueId: string) => ({
+  attributeId,
+  valueId,
+  overridden: true,
+});
+
+const AIKO_REPLY_VALUES = [
+  reply('classification', 'c'),
+  reply('mission-phase', 'mp-exec'),
+];
+
+/**
+ * Replies for the post-row display: two from Aiko a minute apart with the
+ * same values (the second groups under the first), then Danielle.
+ */
+const REPLY_FEED: ThreadDemoPost[] = [
+  {
+    ...REPLY_SEEDS[0],
+    minutes: 622,
+    attributes: AIKO_REPLY_VALUES,
+  },
+  {
+    id: 'reply-aiko-2',
+    author: 'Aiko Tan',
+    avatarSrc: avatarAikoTan,
+    avatarAlt: 'Aiko Tan',
+    timestamp: 'Today at 10:23 AM',
+    minutes: 623,
+    body: 'Draft is in the ops log as entry 2231.',
+    attributes: AIKO_REPLY_VALUES,
+  },
+  {
+    ...REPLY_SEEDS[1],
+    minutes: 626,
+    attributes: [
+      reply('classification', 'u'),
+      reply('report-type', 'rt-intrep'),
+      reply('mission-phase', 'mp-exec'),
+    ],
   },
 ];
 
@@ -67,9 +112,25 @@ export interface PostAttributesThreadSidebarProps {
   onOpenAddAttributePicker?: (postId: string, anchor: HTMLElement) => void;
   /** Opens the shared attributes editor modal (from hover card Edit). */
   onOpenAttributesModal?: (postId: string) => void;
+  /** Admin-only: shown in place of Add attribute once nothing is left to add. */
+  onManageAttributes?: () => void;
   /** View-only attributes menu (valued attrs only). */
   readOnly?: boolean;
   showReplies?: boolean;
+  /**
+   * `summary` (default): Compass Message with value pills under the header.
+   * `post-rows`: the decided display (values after the time when the panel is
+   * wide, under the name when narrow; consecutive posts grouped).
+   */
+  display?: 'summary' | 'post-rows';
+  /** post-rows: this post is in inline edit here. */
+  editingPostId?: string | null;
+  /** post-rows: the inline editor for a post. */
+  renderEditor?: (post: ThreadDemoPost) => ReactNode;
+  /** post-rows: hover card Edit on the root (the viewer's own post). */
+  onEditPost?: (postId: string) => void;
+  /** post-rows: More actions (…) on the root. */
+  onMoreActions?: (postId: string, anchor: HTMLElement) => void;
 }
 
 export default function PostAttributesThreadSidebar({
@@ -88,10 +149,18 @@ export default function PostAttributesThreadSidebar({
   onEditAttribute,
   onOpenAddAttributePicker,
   onOpenAttributesModal,
+  onManageAttributes,
   readOnly = false,
   showReplies = true,
+  display = 'summary',
+  editingPostId = null,
+  renderEditor,
+  onEditPost,
+  onMoreActions,
 }: PostAttributesThreadSidebarProps) {
-  const [replies, setReplies] = useState<ThreadDemoPost[]>(REPLY_SEEDS);
+  const [replies, setReplies] = useState<ThreadDemoPost[]>(
+    display === 'post-rows' ? REPLY_FEED : REPLY_SEEDS,
+  );
   const [replyPickerOpen, setReplyPickerOpen] = useState(false);
   const [replyPickerPostId, setReplyPickerPostId] = useState<string | null>(
     null,
@@ -131,6 +200,88 @@ export default function PostAttributesThreadSidebar({
     );
   };
 
+  const replyPicker =
+    replyPickerPost && replyPickerPostId ? (
+      <PostAttributeAddMenu
+        open={replyPickerOpen}
+        onClose={closeReplyPicker}
+        anchorRef={replyPickerAnchorRef}
+        align="end"
+        readOnly={readOnly}
+        attachedIds={replyPickerPost.attributes.map((row) => row.attributeId)}
+        attributes={Array.from(postAttributesById.values())}
+        post={replyPickerPost}
+        onEditAttributes={
+          display === 'summary' && onOpenAttributesModal
+            ? () => onOpenAttributesModal(replyPickerPostId)
+            : undefined
+        }
+        onPickAttribute={(attributeId) => {
+          applyReplyUpdate(replyPickerPostId, (current) =>
+            addAttributeToPost(current, attributeId),
+          );
+        }}
+      />
+    ) : null;
+
+  if (display === 'post-rows') {
+    return (
+      <div
+        className={[
+          styles['thread'],
+          styles['thread--rows'],
+          summaryStyles['post-list'],
+        ].join(' ')}
+      >
+        <AttributePostRow
+          post={post}
+          postAttributesById={postAttributesById}
+          showWhereById={showWhereById}
+          actionsType="RHS"
+          onAddAttribute={(anchor) =>
+            onOpenAddAttributePicker?.(post.id, anchor)
+          }
+          onMoreActions={
+            onMoreActions
+              ? (anchor) => onMoreActions(post.id, anchor)
+              : undefined
+          }
+          onEditAttributes={onEditPost ? () => onEditPost(post.id) : undefined}
+          editor={
+            editingPostId === post.id ? renderEditor?.(post) : undefined
+          }
+        >
+          <PostMessageBody body={post.body} className={textClass} />
+        </AttributePostRow>
+
+        {showReplies && (
+          <>
+            <MessageSeparator
+              type="Reply Count"
+              label={`${replies.length} replies`}
+              className={styles['thread__reply-separator--rows']}
+            />
+            {replies.map((row, index) => (
+              <AttributePostRow
+                key={row.id}
+                post={row}
+                postAttributesById={postAttributesById}
+                showWhereById={showWhereById}
+                consecutive={continuesPrevious(row, replies[index - 1])}
+                actionsType="RHS"
+                onAddAttribute={(anchor) => openAddForReply(row.id, anchor)}
+              >
+                <PostMessageBody body={row.body} className={textClass} />
+              </AttributePostRow>
+            ))}
+          </>
+        )}
+
+        {replyPicker}
+      </div>
+    );
+  }
+
   return (
     <div className={styles['thread']}>
       <div className={styles['thread__root']}>
@@ -159,13 +310,14 @@ export default function PostAttributesThreadSidebar({
             onAddAttributeClick={(anchor) =>
               onOpenAddAttributePicker?.(post.id, anchor)
             }
+            onManageAttributes={onManageAttributes}
             onEditAttributes={
               onOpenAttributesModal
                 ? () => onOpenAttributesModal(post.id)
                 : undefined
             }
           >
-            <p className={textClass}>{post.body}</p>
+            <PostMessageBody body={post.body} className={textClass} />
           </PostAttributeSummary>
         </Message>
       </div>
@@ -205,6 +357,7 @@ export default function PostAttributesThreadSidebar({
                 onAddAttributeClick={(anchor) =>
                   openAddForReply(reply.id, anchor)
                 }
+                onManageAttributes={onManageAttributes}
               >
                 <p className={textClass}>{reply.body}</p>
               </PostAttributeSummary>
@@ -213,30 +366,7 @@ export default function PostAttributesThreadSidebar({
         </div>
       )}
 
-      {replyPickerPost && replyPickerPostId && (
-        <PostAttributeAddMenu
-          open={replyPickerOpen}
-          onClose={closeReplyPicker}
-          anchorRef={replyPickerAnchorRef}
-          align="end"
-          readOnly={readOnly}
-          attachedIds={replyPickerPost.attributes.map(
-            (row) => row.attributeId,
-          )}
-          attributes={Array.from(postAttributesById.values())}
-          post={replyPickerPost}
-          onEditAttributes={
-            onOpenAttributesModal
-              ? () => onOpenAttributesModal(replyPickerPostId)
-              : undefined
-          }
-          onPickAttribute={(attributeId) => {
-            applyReplyUpdate(replyPickerPostId, (current) =>
-              addAttributeToPost(current, attributeId),
-            );
-          }}
-        />
-      )}
+      {replyPicker}
     </div>
   );
 }

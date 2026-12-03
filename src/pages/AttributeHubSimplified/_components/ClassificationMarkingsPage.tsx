@@ -45,6 +45,11 @@ import {
   type Level,
   type SourceValue,
 } from './classificationMarkings/classificationMarkingsData';
+import { useValueBounds } from '@/pages/PropertyValueBounds/ValueBoundsContext';
+import ServerLevelGuards, {
+  ClearServerLevelModal,
+} from '@/pages/PropertyValueBounds/ServerLevelGuards';
+import type { Level as BoundsLevel } from '@/pages/PropertyValueBounds/valueBoundsModel';
 import styles from './ClassificationMarkingsPage.module.scss';
 
 export interface ClassificationMarkingsPageProps {
@@ -85,9 +90,21 @@ export default function ClassificationMarkingsPage({
   const [source, setSource] = useState<SourceValue>({ kind: 'preset', id: 'us' });
   const [levels, setLevels] = useState<Level[]>(presetById('us')!.levels);
   const [useAsClearance, setUseAsClearance] = useState(true);
-  const [globalClassificationEnabled, setGlobalClassificationEnabled] = useState(true);
+  // Value Bounds prototype: the server level feeds the channel limit's dry run.
+  const valueBounds = useValueBounds();
+  const [globalClassificationEnabled, setGlobalClassificationEnabled] = useState(
+    () => !valueBounds.enabled || valueBounds.serverDraft != null,
+  );
+  const [confirmClearOpen, setConfirmClearOpen] = useState(
+    () =>
+      valueBounds.enabled &&
+      typeof window !== 'undefined' &&
+      new URLSearchParams(window.location.search).get('confirm') === 'turn-off',
+  );
   const [globalBannerPosition, setGlobalBannerPosition] = useState<'top' | 'both'>('top');
-  const [globalLevel, setGlobalLevel] = useState('UNCLASSIFIED');
+  const [globalLevel, setGlobalLevel] = useState<string>(
+    () => (valueBounds.enabled ? valueBounds.serverDraft : null) ?? 'UNCLASSIFIED',
+  );
   const [pendingSource, setPendingSource] = useState<SourceValue | null>(null);
   const [sourceMenuOpen, setSourceMenuOpen] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -506,6 +523,9 @@ export default function ClassificationMarkingsPage({
                       checked={globalClassificationEnabled}
                       onChange={() => {
                         setGlobalClassificationEnabled(true);
+                        if (valueBounds.enabled) {
+                          valueBounds.setServerDraft(globalLevel as BoundsLevel);
+                        }
                         markDirty();
                       }}
                     >
@@ -516,6 +536,10 @@ export default function ClassificationMarkingsPage({
                       name={`${radioNs}-global-classification`}
                       checked={!globalClassificationEnabled}
                       onChange={() => {
+                        if (valueBounds.enabled) {
+                          setConfirmClearOpen(true);
+                          return;
+                        }
                         setGlobalClassificationEnabled(false);
                         markDirty();
                       }}
@@ -523,7 +547,11 @@ export default function ClassificationMarkingsPage({
                       False
                     </Radio>
                   </div>
-                  <p className={styles['markings__help']}>{COPY.globalEnabledHelp}</p>
+                  <p className={styles['markings__help']}>
+                    {valueBounds.enabled
+                      ? 'Sets the classification level for this server and shows it as a banner. Channels and posts are held to it where a limit is set on the Classification attribute.'
+                      : COPY.globalEnabledHelp}
+                  </p>
                 </div>
               </div>
 
@@ -551,6 +579,9 @@ export default function ClassificationMarkingsPage({
                           aria-label={COPY.globalLevelLabel}
                           onChange={(e) => {
                             setGlobalLevel(e.target.value);
+                            if (valueBounds.enabled) {
+                              valueBounds.setServerDraft(e.target.value as BoundsLevel);
+                            }
                             markDirty();
                           }}
                         >
@@ -561,7 +592,11 @@ export default function ClassificationMarkingsPage({
                           ))}
                         </Select>
                       </div>
-                      <p className={styles['markings__help']}>{COPY.globalLevelHelp}</p>
+                      {valueBounds.enabled ? (
+                        <ServerLevelGuards />
+                      ) : (
+                        <p className={styles['markings__help']}>{COPY.globalLevelHelp}</p>
+                      )}
                     </div>
                   </div>
 
@@ -603,6 +638,7 @@ export default function ClassificationMarkingsPage({
           </section>
         )}
 
+        {!valueBounds.enabled && (
         <ConsolePanel
           title="Applies to"
           subtitle="Resources this attribute applies to, and who can set the value on each."
@@ -629,6 +665,7 @@ export default function ClassificationMarkingsPage({
             perResourceEditability={perResourceEditability}
           />
         </ConsolePanel>
+        )}
       </div>
 
       {pendingSource && (
@@ -674,6 +711,17 @@ export default function ClassificationMarkingsPage({
             </p>
           </Modal>
         </div>
+      )}
+      {confirmClearOpen && (
+        <ClearServerLevelModal
+          onCancel={() => setConfirmClearOpen(false)}
+          onConfirm={() => {
+            setConfirmClearOpen(false);
+            setGlobalClassificationEnabled(false);
+            valueBounds.setServerDraft(null);
+            markDirty();
+          }}
+        />
       )}
     </div>
   );

@@ -11,7 +11,7 @@ import Icon from '@/components/ui/Icon/Icon';
 import FixedPopoverMenu from '@/components/ui/FixedPopoverMenu/FixedPopoverMenu';
 import MenuItem from '@/components/ui/MenuItem/MenuItem';
 import PopoverMenu from '@/components/ui/PopoverMenu/PopoverMenu';
-import ClassificationPill from '@/pages/attribute-system/ClassificationPill';
+import ClassificationPill, { ClassificationDot } from '@/pages/attribute-system/ClassificationPill';
 import type { HubAttribute } from '@/pages/AttributeManagementHub/hubData';
 import {
   channelScopedAttributes,
@@ -48,6 +48,30 @@ export type CreateChannelPayload = {
 export interface CreateChannelModalProps {
   onClose: () => void;
   onSave?: (payload: CreateChannelPayload) => void;
+  initialName?: string;
+  initialPrivacy?: ChannelPrivacy;
+  /** Limit the Classification picker to these value ids (e.g. a server ceiling). */
+  classificationOptionIds?: readonly string[];
+}
+
+interface PickerOption {
+  id: string;
+  label: string;
+  disabled?: boolean;
+}
+
+/**
+ * Values the user isn't read into arrive as "Restricted" placeholders. They
+ * can't be picked, so they're not listed one by one; a single disabled
+ * "Restricted" row says other values exist without counting them.
+ */
+function pickerOptions(values: { id: string; label: string }[]): PickerOption[] {
+  const readable = values.filter((value) => value.label !== 'Restricted');
+  const options: PickerOption[] = readable.map(({ id, label }) => ({ id, label }));
+  if (readable.length < values.length) {
+    options.push({ id: '__restricted', label: 'Restricted', disabled: true });
+  }
+  return options;
 }
 
 function SelectField({
@@ -58,7 +82,7 @@ function SelectField({
 }: {
   placeholder: string;
   valueId: string;
-  options: { id: string; label: string }[];
+  options: PickerOption[];
   onChange: (valueId: string) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -99,6 +123,7 @@ function SelectField({
               label={option.label}
               leadingElement={false}
               trailingElement={option.id === valueId}
+              disabled={option.disabled}
               onClick={() => {
                 onChange(option.id);
                 close();
@@ -113,9 +138,11 @@ function SelectField({
 
 function ClassificationField({
   valueId,
+  optionIds,
   onChange,
 }: {
   valueId: string;
+  optionIds?: readonly string[];
   onChange: (valueId: string) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -150,11 +177,14 @@ function ClassificationField({
         minWidthFloor={200}
       >
         <PopoverMenu aria-label="Classification">
-          {CLASSIFICATION_PICKER_OPTIONS.map((option) => (
+          {CLASSIFICATION_PICKER_OPTIONS.filter(
+            (option) => !optionIds || optionIds.includes(option.id),
+          ).map((option) => (
             <MenuItem
               key={option.id}
               label={option.label}
-              leadingElement={false}
+              leadingElement
+              leadingVisual={<ClassificationDot valueId={option.id} />}
               trailingElement={option.id === valueId}
               onClick={() => {
                 onChange(option.id);
@@ -176,7 +206,7 @@ function MultiselectField({
 }: {
   placeholder: string;
   valueIds: string[];
-  options: { id: string; label: string }[];
+  options: PickerOption[];
   onChange: (valueIds: string[]) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -238,6 +268,7 @@ function MultiselectField({
               label={option.label}
               leadingElement={false}
               trailingElement={valueIds.includes(option.id)}
+              disabled={option.disabled}
               onClick={() => toggle(option.id)}
             />
           ))}
@@ -250,9 +281,12 @@ function MultiselectField({
 export default function CreateChannelModal({
   onClose,
   onSave,
+  initialName = '',
+  initialPrivacy = 'public',
+  classificationOptionIds,
 }: CreateChannelModalProps) {
-  const [privacy, setPrivacy] = useState<ChannelPrivacy>('public');
-  const [name, setName] = useState('');
+  const [privacy, setPrivacy] = useState<ChannelPrivacy>(initialPrivacy);
+  const [name, setName] = useState(initialName);
   const [purpose, setPurpose] = useState('');
   const [singleValues, setSingleValues] = useState<Record<string, string>>({
     classification: 's',
@@ -291,6 +325,7 @@ export default function CreateChannelModal({
       return (
         <ClassificationField
           valueId={singleValues.classification ?? 's'}
+          optionIds={classificationOptionIds}
           onChange={(next) =>
             setSingleValues((current) => ({ ...current, classification: next }))
           }
@@ -303,10 +338,7 @@ export default function CreateChannelModal({
         <MultiselectField
           placeholder="Select one or more values"
           valueIds={multiValues[attribute.id] ?? []}
-          options={attribute.values.map((value) => ({
-            id: value.id,
-            label: value.label,
-          }))}
+          options={pickerOptions(attribute.values)}
           onChange={(next) =>
             setMultiValues((current) => ({ ...current, [attribute.id]: next }))
           }
@@ -318,10 +350,7 @@ export default function CreateChannelModal({
       <SelectField
         placeholder="Select a value"
         valueId={singleValues[attribute.id] ?? ''}
-        options={attribute.values.map((value) => ({
-          id: value.id,
-          label: value.label,
-        }))}
+        options={pickerOptions(attribute.values)}
         onChange={(next) =>
           setSingleValues((current) => ({ ...current, [attribute.id]: next }))
         }

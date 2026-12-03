@@ -11,8 +11,10 @@ import { createPortal } from 'react-dom';
 import Chip from '@/components/ui/Chip/Chip';
 import FixedPopoverMenu from '@/components/ui/FixedPopoverMenu/FixedPopoverMenu';
 import MenuItem from '@/components/ui/MenuItem/MenuItem';
+import Button from '@/components/ui/Button/Button';
 import PopoverMenu, {
   PopoverMenuDivider,
+  PopoverMenuTitle,
 } from '@/components/ui/PopoverMenu/PopoverMenu';
 import Tooltip from '@/components/ui/Tooltip/Tooltip';
 import AttributeHeaderChipValue from './AttributeHeaderChipValue';
@@ -35,6 +37,11 @@ export interface ChannelHeaderAttributeChipsProps {
   onChipClick?: () => void;
   /** Opens channel info from the overflow popover "View all attributes" action. */
   onViewAllAttributes?: () => void;
+  /**
+   * Sets a missing select / multiselect value straight from its "Set …" chip.
+   * Without it, empty chips open channel info like any other chip.
+   */
+  onSetValue?: (attributeId: string, valueId: string) => void;
 }
 
 const CHIP_HINT_TOOLTIP_GAP = 8;
@@ -194,10 +201,135 @@ function HeaderAttributeChipHint({
   );
 }
 
+/**
+ * Empty "Set …" chip for a select or multiselect attribute. Opens the value menu
+ * anchored to the chip, so the admin fills the value without leaving the header.
+ * Select applies on pick. Multiselect checks values and applies with Done.
+ */
+function HeaderSetValueChip({
+  attribute,
+  onSetValue,
+  onOpenInfo,
+}: {
+  attribute: HeaderChannelAttribute;
+  onSetValue: (attributeId: string, valueId: string) => void;
+  onOpenInfo?: () => void;
+}) {
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+  const [checked, setChecked] = useState<string[]>([]);
+  const editor = attribute.editor!;
+
+  const close = () => setOpen(false);
+  const toggleMenu = () => {
+    if (open) {
+      close();
+      return;
+    }
+    setChecked([]);
+    setOpen(true);
+  };
+  const pick = (id: string) => {
+    onSetValue(attribute.id, id);
+    close();
+  };
+  const toggleChecked = (id: string) =>
+    setChecked((current) =>
+      current.includes(id)
+        ? current.filter((item) => item !== id)
+        : [...current, id],
+    );
+  const applyChecked = () => {
+    const ordered = editor.options
+      .filter((option) => checked.includes(option.id))
+      .map((option) => option.id);
+    if (ordered.length === 0) return;
+    onSetValue(attribute.id, ordered.join(','));
+    close();
+  };
+
+  return (
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        className={styles['header-attrs__chip-trigger']}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={`Set ${attribute.name}`}
+        onClick={toggleMenu}
+      >
+        <HeaderAttributeValue attribute={attribute} />
+      </button>
+      <FixedPopoverMenu
+        open={open}
+        onClose={close}
+        anchorRef={triggerRef}
+        align="start"
+        minWidthFloor={220}
+        gap={4}
+      >
+        <PopoverMenu aria-label={`${attribute.name} values`}>
+          <PopoverMenuTitle>{attribute.name}</PopoverMenuTitle>
+          {editor.options.map((option) => (
+            <MenuItem
+              key={option.id}
+              label={option.label}
+              leadingElement={false}
+              trailingElement={editor.multiple && checked.includes(option.id)}
+              onClick={() =>
+                editor.multiple ? toggleChecked(option.id) : pick(option.id)
+              }
+            />
+          ))}
+          {editor.multiple && (
+            <div className={styles['header-attrs__set-footer']}>
+              <Button
+                size="Small"
+                emphasis="Primary"
+                disabled={checked.length === 0}
+                onClick={applyChecked}
+              >
+                Done
+              </Button>
+            </div>
+          )}
+          {onOpenInfo && (
+            <>
+              <PopoverMenuDivider />
+              <MenuItem
+                className={styles['header-attrs__view-all']}
+                label="Open in Channel info"
+                leadingElement={false}
+                onClick={() => {
+                  close();
+                  onOpenInfo();
+                }}
+              />
+            </>
+          )}
+        </PopoverMenu>
+      </FixedPopoverMenu>
+    </>
+  );
+}
+
 function renderVisibleChip(
   attribute: HeaderChannelAttribute,
   onChipClick?: () => void,
+  onSetValue?: (attributeId: string, valueId: string) => void,
 ) {
+  if (!attribute.valueId && attribute.editor && onSetValue) {
+    return (
+      <HeaderSetValueChip
+        key={attribute.id}
+        attribute={attribute}
+        onSetValue={onSetValue}
+        onOpenInfo={onChipClick}
+      />
+    );
+  }
+
   if (attribute.isClassification || attribute.useChip) {
     return (
       <HeaderAttributeChipHint
@@ -238,6 +370,7 @@ export default function ChannelHeaderAttributeChips({
   responsiveOverflow = false,
   onChipClick,
   onViewAllAttributes,
+  onSetValue,
 }: ChannelHeaderAttributeChipsProps) {
   const attributes = headerChannelAttributes(channel);
   const moreRef = useRef<HTMLButtonElement>(null);
@@ -282,7 +415,9 @@ export default function ChannelHeaderAttributeChips({
       }
     >
       <div className={rootClass} aria-label="Channel attributes">
-        {visible.map((attribute) => renderVisibleChip(attribute, onChipClick))}
+        {visible.map((attribute) =>
+          renderVisibleChip(attribute, onChipClick, onSetValue),
+        )}
 
         {overflowCount > 0 && (
           <>

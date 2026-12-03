@@ -52,6 +52,8 @@ export interface ChannelHeaderProps {
   onInfoClick?: () => void;
   /** Whether the info button is in a toggled (active) state. */
   infoToggled?: boolean;
+  /** Marker drawn on the top-right of the channel info icon. */
+  infoBadge?: ReactNode;
   /** Optional metadata after the channel name (e.g. attribute chips). */
   metaSlot?: ReactNode;
   className?: string;
@@ -73,6 +75,7 @@ export default function ChannelHeader({
   callButton,
   onInfoClick,
   infoToggled = false,
+  infoBadge,
   metaSlot,
   className = '',
 }: ChannelHeaderProps) {
@@ -231,13 +234,16 @@ export default function ChannelHeader({
               onClick={onCallClick}
             />
           ))}
-        <IconButton
-          size="Small"
-          aria-label="Channel info"
-          icon={<Icon size="16" glyph={<InformationOutlineIcon />} />}
-          onClick={onInfoClick}
-          toggled={infoToggled}
-        />
+        <span className={styles['channel-header__info']}>
+          <IconButton
+            size="Small"
+            aria-label="Channel info"
+            icon={<Icon size="16" glyph={<InformationOutlineIcon />} />}
+            onClick={onInfoClick}
+            toggled={infoToggled}
+          />
+          {infoBadge}
+        </span>
       </div>
     </div>
   );

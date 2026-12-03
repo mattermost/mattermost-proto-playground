@@ -19,6 +19,13 @@
     border-radius: var(--radius-s);
   }
 
+  // Expanded thread panel: wide enough (post content ≥ 560px) that values
+  // move up to the author line, as in the center channel. Doubled class so it
+  // outranks the shell's 400px panel width.
+  &__rhs#{&}__rhs--expanded {
+    width: min(720px, 70%);
+  }
+
   &__attr-overlay {
     position: absolute;
     inset: 0;
@@ -76,5 +83,10 @@
     background-color: rgba(var(--center-channel-color-rgb), 0.08);
     color: var(--center-channel-color);
     font-weight: var(--font-weight-semibold);
+  }
+
+  &__inline-edit {
+    width: 100%;
+    cursor: default;
   }
 }

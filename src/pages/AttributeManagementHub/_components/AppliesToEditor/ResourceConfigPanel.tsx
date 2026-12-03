@@ -1,5 +1,14 @@
-import type { ReactNode } from 'react';
-import { useEffect, useId, useState } from 'react';
+import {
+  cloneElement,
+  isValidElement,
+  useEffect,
+  useId,
+  useMemo,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
+import { useSearchParams } from 'react-router-dom';
 import Select from '@/components/ui/Select/Select';
 import Switch from '@/components/ui/Switch/Switch';
 import Checkbox from '@/components/ui/Checkbox/Checkbox';
@@ -17,6 +26,7 @@ import {
   isChannelDisplayHidden,
   isInheritFromChannelDefault,
   isLockedToChannelDefault,
+  isSourceOwned,
   listValuesForOverlay,
   postDefaultSelectPatch,
   postDefaultSelectValue,
@@ -28,6 +38,8 @@ import {
   takesValueList,
   unmarkedChannels,
   unmarkedInstanceCount,
+  unmarkedSharedChannels,
+  whoCanSet,
   whoCanSetIsEditable,
   type HubAttribute,
   type InheritMode,
@@ -56,8 +68,6 @@ export interface ResourceConfigPanelProps {
   whoCanSetHint?: string | null;
   /** Channels/Posts — render Required immediately above Default value. */
   adjacentRequiredAndDefault?: boolean;
-  /** When Required is on, Default value must be selected (inline error + no None). */
-  requireDefaultWhenRequired?: boolean;
   /** Plugin name for read-in / source-controlled copy (MVP shows plugin, not system id). */
   managedByPluginName?: string;
   /**
@@ -83,6 +93,11 @@ export interface ResourceConfigPanelProps {
   inheritanceSlot?: ReactNode;
   /** Hide the Who can set the value control entirely. */
   suppressWhoCanSet?: boolean;
+  /**
+   * Value Bounds rows (Limit + After it's set), rendered after who-can-set in
+   * place of the inheritance and "Changing the value" rows.
+   */
+  rulesSlot?: ReactNode;
 }
 
 interface FieldProps {
@@ -134,7 +149,7 @@ function RequiredStateHint({
   );
 }
 
-function Field({ label, hint, children, layout = 'default', focusId, footer }: FieldProps) {
+export function Field({ label, hint, children, layout = 'default', focusId, footer }: FieldProps) {
   if (layout === 'simplified') {
     return (
       <div
@@ -388,6 +403,162 @@ function InheritFromParentField({
   );
 }
 
+const UNFILLABLE_REQUIRED =
+  "This attribute can't be required because channel creators can't set it";
+const GRANDFATHER_WARNING =
+  "Channel creators can't set this attribute, so new channels get flagged instead.";
+const SETTER_PATCH_FAILED = "Couldn't change who can set this attribute.";
+
+export type CraMode = 'refuse' | 'grandfather-button' | 'grandfather-locked';
+
+export interface ChannelFillableOptions {
+  /** Query-param demos replace the attribute's real lock/sync/mask. */
+  ignoreAttributeLocks?: boolean;
+  forceLocked?: boolean;
+}
+
+/** Channels row summary should match the Required switch the demo query shows. */
+export function channelConfigForCraDemo(
+  config: ResourceConfig,
+  params: URLSearchParams,
+): ResourceConfig {
+  if (config.resource !== 'Channels') return config;
+  const mode = readCraMode(params);
+  if (mode == null) return config;
+  if (mode === 'refuse') {
+    return { ...config, required: false, whoCanSet: whoCanSet('System admin') };
+  }
+  return { ...config, required: true, whoCanSet: whoCanSet('System admin') };
+}
+
+function readCraMode(params: URLSearchParams): CraMode | null {
+  const value = params.get('cra');
+  switch (value) {
+    case 'refuse':
+    case 'grandfather-button':
+    case 'grandfather-locked':
+      return value;
+    default:
+      return null;
+  }
+}
+
+function creatorSubjects(config: ResourceConfig): string[] {
+  const subjects: string[] = [];
+  if (config.whoCanSet.relationalDefault) {
+    subjects.push(config.whoCanSet.relationalDefault);
+  }
+  for (const grant of config.whoCanSet.grants.roles) {
+    subjects.push(grant.subject);
+  }
+  for (const grant of config.whoCanSet.grants.users) {
+    subjects.push(grant.subject);
+  }
+  return subjects;
+}
+
+/** Channel admin (or the Channel Admins grant) can set the value at create time. */
+export function channelCreatorsCanSet(config: ResourceConfig): boolean {
+  const { whoCanSet: setters } = config;
+  if (setters.relationalDefault === 'Channel admin') return true;
+  return (
+    setters.grants.roles.some(
+      (grant) => grant.subject === 'Channel admin' || grant.subject === 'Channel Admins',
+    ) ||
+    setters.grants.users.some(
+      (grant) => grant.subject === 'Channel admin' || grant.subject === 'Channel Admins',
+    )
+  );
+}
+
+function attributeBlocksCreators(
+  attribute: HubAttribute,
+  options?: ChannelFillableOptions,
+): boolean {
+  if (options?.forceLocked) return true;
+  if (options?.ignoreAttributeLocks) return false;
+  // Policy use locks the attribute's values and their order, not who can set a
+  // channel's value, so it doesn't stop channel creators.
+  return isSourceOwned(attribute) || attribute.readIntoFiltering === true;
+}
+
+/** Fillable Channels binding: creators can set it, and it isn't locked, synced, or masked. */
+export function isChannelFillableByCreators(
+  attribute: HubAttribute,
+  config: ResourceConfig,
+  options?: ChannelFillableOptions,
+): boolean {
+  if (config.resource !== 'Channels') return true;
+  if (attributeBlocksCreators(attribute, options)) return false;
+  return channelCreatorsCanSet(config);
+}
+
+function isNobodySetter(config: ResourceConfig): boolean {
+  const setters = config.whoCanSet;
+  return (
+    setters.relationalDefault == null &&
+    setters.grants.roles.length === 0 &&
+    setters.grants.users.length === 0 &&
+    setters.grants.attributeRules.length === 0
+  );
+}
+
+function isSystemAdminOnly(config: ResourceConfig): boolean {
+  if (config.whoCanSet.grants.attributeRules.length > 0) return false;
+  const subjects = creatorSubjects(config);
+  return subjects.length > 0 && subjects.every((subject) => subject === 'System admin');
+}
+
+/** Button only when the sole problem is System admin or Nobody. */
+export function channelCreatorFixAvailable(
+  attribute: HubAttribute,
+  config: ResourceConfig,
+  options?: ChannelFillableOptions,
+): boolean {
+  if (config.resource !== 'Channels') return false;
+  if (options?.forceLocked) return false;
+  if (attributeBlocksCreators(attribute, options)) return false;
+  if (channelCreatorsCanSet(config)) return false;
+  return isSystemAdminOnly(config) || isNobodySetter(config);
+}
+
+/** Refuse a setter edit that would make an already-required, fillable field unfillable. */
+export function refuseRequiredUnfillableSetter(
+  attribute: HubAttribute,
+  current: ResourceConfig,
+  next: Partial<ResourceConfig>,
+  options?: ChannelFillableOptions,
+): boolean {
+  if (current.resource !== 'Channels' || !next.whoCanSet) return false;
+  const required = next.required ?? current.required;
+  if (!required) return false;
+  const currentFillable = isChannelFillableByCreators(attribute, current, options);
+  const nextFillable = isChannelFillableByCreators(
+    attribute,
+    { ...current, ...next },
+    options,
+  );
+  return currentFillable && !nextFillable;
+}
+
+interface CreatorRuleSlotProps {
+  config?: ResourceConfig;
+  onChange?: (next: Partial<ResourceConfig>) => void;
+  bindCreatorRule?: boolean;
+  ignoreAttributeLocks?: boolean;
+  forceLocked?: boolean;
+  onUnfillableRefuse?: () => void;
+}
+
+function isCreatorRuleSlot(
+  slot: ReactNode,
+): slot is ReactElement<CreatorRuleSlotProps> {
+  return (
+    isValidElement(slot) &&
+    Boolean((slot.props as CreatorRuleSlotProps).bindCreatorRule)
+  );
+}
+
 export default function ResourceConfigPanel({
   attribute,
   config,
@@ -399,12 +570,12 @@ export default function ResourceConfigPanel({
   userProfileDisplayOptions,
   whoCanSetHint,
   adjacentRequiredAndDefault: _adjacentRequiredAndDefault = false,
-  requireDefaultWhenRequired = false,
   managedByPluginName: managedByPluginNameProp,
   channelAlignment = false,
   channelScope = false,
   valueEditabilitySlot,
   inheritanceSlot,
+  rulesSlot,
   suppressWhoCanSet = false,
 }: ResourceConfigPanelProps) {
   const profileDisplayOptions = userProfileDisplayOptions ?? [
@@ -416,24 +587,61 @@ export default function ResourceConfigPanel({
       ? undefined
       : whoCanSetHint ?? (whoCanSetSlot ? 'Multiple roles can be selected.' : undefined);
   const postDisplayGroup = useId();
+  const [searchParams] = useSearchParams();
+  const craMode = readCraMode(searchParams);
+  const patchFail = searchParams.get('patch') === 'fail';
+  const demo = searchParams.get('demo');
   const [requiredBlockedCount, setRequiredBlockedCount] = useState<number | null>(
     null,
   );
   const [channelListOpen, setChannelListOpen] = useState(false);
   const [notifyOpen, setNotifyOpen] = useState(false);
   const [adminsPrompted, setAdminsPrompted] = useState(false);
+  const [craFixed, setCraFixed] = useState(false);
+  const [patchError, setPatchError] = useState(false);
+  const [requiredRefusal, setRequiredRefusal] = useState(false);
 
   useEffect(() => {
-    setRequiredBlockedCount(null);
-    setChannelListOpen(false);
-    setNotifyOpen(false);
+    const showBlocked =
+      craMode == null &&
+      (demo === 'blocked' || demo === 'list' || demo === 'notify');
+    setRequiredBlockedCount(
+      showBlocked ? unmarkedInstanceCount(attribute.id, 'Channels') : null,
+    );
+    setChannelListOpen(demo === 'list');
+    setNotifyOpen(demo === 'notify');
     setAdminsPrompted(false);
-  }, [attribute.id]);
+    setCraFixed(false);
+    setPatchError(false);
+    setRequiredRefusal(demo === 'refuse');
+  }, [attribute.id, craMode, demo, patchFail]);
   const isUsers = config.resource === 'Users';
   const isBots = config.resource === 'Bots';
   const isSubjectResource = isUsers || isBots;
   const isChannels = config.resource === 'Channels';
   const isPosts = config.resource === 'Posts';
+  const channelRule = isChannels && !channelScope;
+  const ignoreAttributeLocks =
+    channelRule && (craMode === 'refuse' || craMode === 'grandfather-button');
+  const forceLocked =
+    channelRule && craMode === 'grandfather-locked' && !craFixed;
+  const fillableOptions: ChannelFillableOptions = {
+    ignoreAttributeLocks,
+    forceLocked,
+  };
+  const shown = useMemo(() => {
+    if (!channelRule || craMode == null) return config;
+    if (craMode === 'refuse') {
+      return { ...config, required: false, whoCanSet: whoCanSet('System admin') };
+    }
+    if (craMode === 'grandfather-button' && craFixed) {
+      return { ...config, required: true, whoCanSet: whoCanSet('Channel admin') };
+    }
+    return { ...config, required: true, whoCanSet: whoCanSet('System admin') };
+  }, [channelRule, config, craFixed, craMode]);
+  const requiredOn = shown.required;
+  const creatorsCanFill = isChannelFillableByCreators(attribute, shown, fillableOptions);
+  const offerCreatorFix = channelCreatorFixAvailable(attribute, shown, fillableOptions);
   const readIntoSourceControlled = readIntoForced(attribute);
   const sourceControlledLabel =
     managedByPluginNameProp ?? attribute.source.system ?? 'the source';
@@ -471,91 +679,97 @@ export default function ResourceConfigPanel({
     : defaultOptionValues.some((v) => v.id === config.defaultValueId)
       ? (config.defaultValueId ?? '')
       : '';
-  // Channels/Posts can force a default when Required is on. Bots keep an
-  // explicit “No default” so creators set the value at bot account creation.
-  const defaultValueRequired =
-    !isBots &&
-    (requireDefaultWhenRequired || channelAlignment) &&
-    config.required &&
-    showDefaultValue;
-  const defaultValueMissing = defaultValueRequired && !currentDefaultId;
   // Keep Required → Default together on Channels/Posts/Bots.
   const groupRequiredWithDefault = isChannels || isPosts || isBots;
 
   const requiredHint = channelScope ? (
     isChannels ? (
       <RequiredStateHint
-        required={config.required}
+        required={requiredOn}
         enabledText="this attribute will be required on this channel."
         disabledText="it can be added to this channel optionally later."
       />
     ) : (
       <RequiredStateHint
-        required={config.required}
+        required={requiredOn}
         enabledText="this attribute will be required when a new post is created in this channel. Existing posts are not changed."
         disabledText="it can be added to a post in this channel optionally after it is created."
       />
     )
   ) : isChannels ? (
     <RequiredStateHint
-      required={config.required}
-      enabledText="this attribute will be required on all channels and at the time of channel creation."
-      disabledText="it can be added to a channel optionally after it is created."
+      required={requiredOn}
+      enabledText="users have to set a value when they create a channel. If a channel is created externally or through a plugin, it will be flagged and the channel administrator will be notified to add the missing value."
+      disabledText="it can be added to a channel after the channel is created."
     />
   ) : isPosts ? (
     <RequiredStateHint
-      required={config.required}
+      required={requiredOn}
       enabledText="this attribute will be required on all new posts. Existing posts are not changed."
       disabledText="it can be added to a post optionally after it is created."
     />
   ) : isBots ? (
     <RequiredStateHint
-      required={config.required}
+      required={requiredOn}
       enabledText="this attribute will be required on all bots and at the time of bot account creation."
       disabledText="it can be added to a bot account optionally after it is created."
     />
   ) : (
     <RequiredStateHint
-      required={config.required}
+      required={requiredOn}
       enabledText="this attribute will be required before the resource can be created or saved."
       disabledText="it can be added to the resource optionally later."
     />
   );
 
   const attributeLabel = attribute.displayName?.trim() || attribute.name;
-  const blockedChannels =
-    requiredBlockedCount != null && requiredBlockedCount > 0
-      ? unmarkedChannels(attribute.id)
-      : [];
-  const requiredBlockedNotice =
+  const channelsBlockRequired =
     isChannels &&
     !channelScope &&
     requiredBlockedCount != null &&
-    requiredBlockedCount > 0 ? (
+    requiredBlockedCount > 0;
+  const blockedChannels = channelsBlockRequired
+    ? unmarkedChannels(attribute.id)
+    : [];
+  const blockedCount = requiredBlockedCount ?? 0;
+  const sharedCount = unmarkedSharedChannels(blockedChannels).length;
+  const archivedInBlock = blockedChannels.filter((channel) => channel.archived).length;
+  const included: string[] = [];
+  if (archivedInBlock > 0) included.push('archived channels');
+  if (sharedCount > 0) {
+    included.push(
+      `${sharedCount.toLocaleString()} shared from a connected workspace`,
+    );
+  }
+  const sharedClause =
+    included.length > 0 ? `, including ${included.join(' and ')}` : '';
+  const requiredFollowup = channelsBlockRequired ? (
       <div className={styles['field__notice']}>
-        <SectionNotice
-          type={adminsPrompted ? 'Success' : 'Warning'}
-          title={
-            adminsPrompted
-              ? 'Channel admins notified'
-              : 'Set channel attribute values'
-          }
-          description={
-            adminsPrompted
-              ? `A notification was sent to admins of channels that still need a ${attributeLabel} value, including archived channels.`
-              : `${requiredBlockedCount.toLocaleString()} ${
-                  requiredBlockedCount === 1 ? 'channel doesn’t' : 'channels don’t'
-                } have a ${attributeLabel} value yet (including archived). Set a value on every existing channel before turning Required on.`
-          }
-          primaryButtonLabel={
-            adminsPrompted ? undefined : 'Notify all channel admins'
-          }
-          onPrimaryAction={
-            adminsPrompted ? undefined : () => setNotifyOpen(true)
-          }
-          secondaryButtonLabel="View channel list"
-          onSecondaryAction={() => setChannelListOpen(true)}
-        />
+        {channelsBlockRequired && (
+          <SectionNotice
+            type={adminsPrompted ? 'Success' : 'Warning'}
+            title={
+              adminsPrompted
+                ? 'Channel admins notified'
+                : 'Set channel attribute values'
+            }
+            description={
+              adminsPrompted
+                ? `Channel admins were notified. Required stays off until every channel has a ${attributeLabel} value.`
+                : `${blockedCount.toLocaleString()} ${
+                    blockedCount === 1 ? 'channel has' : 'channels have'
+                  } no ${attributeLabel} value${sharedClause}. Set a value on every existing channel before turning Required on.`
+            }
+            primaryButtonLabel={
+              adminsPrompted ? undefined : 'Notify channel admins'
+            }
+            onPrimaryAction={
+              adminsPrompted ? undefined : () => setNotifyOpen(true)
+            }
+            secondaryButtonLabel="Review channels"
+            onSecondaryAction={() => setChannelListOpen(true)}
+          />
+        )}
         {channelListOpen && (
           <UnmarkedChannelsModal
             attributeName={attributeLabel}
@@ -577,6 +791,34 @@ export default function ResourceConfigPanel({
       </div>
     ) : null;
 
+  const showGrandfather =
+    channelRule && requiredOn && !creatorsCanFill && !requiredRefusal;
+  const applyChannelAdmin = () => {
+    if (patchFail) {
+      setPatchError(true);
+      return;
+    }
+    setPatchError(false);
+    setRequiredRefusal(false);
+    setCraFixed(true);
+    onChange({ whoCanSet: whoCanSet('Channel admin') });
+  };
+  const creatorNotice = channelRule && requiredRefusal ? (
+    <div className={styles['field__notice']}>
+      <SectionNotice type="Danger" title={UNFILLABLE_REQUIRED} />
+    </div>
+  ) : showGrandfather ? (
+    <div className={styles['field__notice']}>
+      <SectionNotice
+        type="Warning"
+        title={GRANDFATHER_WARNING}
+        description={patchError ? SETTER_PATCH_FAILED : undefined}
+        primaryButtonLabel={offerCreatorFix ? 'Change to Channel admin' : undefined}
+        onPrimaryAction={offerCreatorFix ? applyChannelAdmin : undefined}
+      />
+    </div>
+  ) : null;
+
   // Users stay without Required (actors). Bots match Channels — required at create.
   const requiredField = !isUsers ? (
     <Field
@@ -584,14 +826,24 @@ export default function ResourceConfigPanel({
       label={isPosts ? 'Required for new posts' : 'Required'}
       hint={requiredHint}
       focusId={`${config.resource.toLowerCase()}-required`}
-      footer={requiredBlockedNotice}
+      footer={creatorNotice ?? requiredFollowup}
     >
       <Switch
         size="Small"
-        checked={config.required}
+        checked={requiredOn}
         onChange={(e) => {
           const next = e.target.checked;
-          if (isChannels && !channelScope && next) {
+          // Unfillable check runs before the missing-channel scan.
+          if (channelRule && next && !creatorsCanFill) {
+            setRequiredRefusal(true);
+            setRequiredBlockedCount(null);
+            setAdminsPrompted(false);
+            setChannelListOpen(false);
+            setNotifyOpen(false);
+            return;
+          }
+          setRequiredRefusal(false);
+          if (channelRule && next) {
             const count = unmarkedInstanceCount(attribute.id, 'Channels');
             if (count > 0) {
               setRequiredBlockedCount(count);
@@ -608,7 +860,7 @@ export default function ResourceConfigPanel({
           });
         }}
       >
-        {config.required ? 'On' : 'Off'}
+        {requiredOn ? 'On' : 'Off'}
       </Switch>
     </Field>
   ) : null;
@@ -641,9 +893,7 @@ export default function ResourceConfigPanel({
           size="Medium"
           width="fit"
           value={currentDefaultId}
-          invalid={defaultValueMissing}
           aria-label="Default value"
-          aria-required={defaultValueRequired || undefined}
           onChange={(e) =>
             onChange(
               isPosts
@@ -658,14 +908,7 @@ export default function ResourceConfigPanel({
             )
           }
         >
-          {!defaultValueRequired && (
-            <option value="">{isBots ? 'No default' : 'None'}</option>
-          )}
-          {defaultValueRequired && !currentDefaultId && (
-            <option value="" disabled>
-              Select a value…
-            </option>
-          )}
+          <option value="">{isBots ? 'No default' : 'None'}</option>
           {showPostInheritOptions && (
             <option value={INHERIT_FROM_CHANNEL_VALUE_ID}>
               Inherit from channel
@@ -679,11 +922,6 @@ export default function ResourceConfigPanel({
             </option>
           ))}
         </Select>
-        {defaultValueMissing && (
-          <p className={styles['field__error']}>
-            Select a default value when Required is on.
-          </p>
-        )}
       </div>
     </Field>
   ) : null;
@@ -725,21 +963,45 @@ export default function ResourceConfigPanel({
     </Field>
   ) : null;
 
+  const commitBinding = (next: Partial<ResourceConfig>) => {
+    if (refuseRequiredUnfillableSetter(attribute, shown, next, fillableOptions)) {
+      setRequiredRefusal(true);
+      return;
+    }
+    // Demo overlays own the Channels setter until the fix button clears them.
+    if (channelRule && craMode != null && !craFixed && next.whoCanSet) {
+      return;
+    }
+    if (next.whoCanSet || next.required === false) {
+      setRequiredRefusal(false);
+    }
+    onChange(next);
+  };
+  const whoCanSetControl = isCreatorRuleSlot(whoCanSetSlot)
+    ? cloneElement(whoCanSetSlot, {
+        config: shown,
+        ignoreAttributeLocks,
+        forceLocked,
+        onUnfillableRefuse: () => setRequiredRefusal(true),
+        onChange: commitBinding,
+      })
+    : whoCanSetSlot;
+
   const whoCanSetField =
-    suppressWhoCanSet ? null : whoCanSetSlot != null ? (
+    suppressWhoCanSet ? null : whoCanSetControl != null ? (
       <Field
         layout={layout}
         label="Who can set the value"
         hint={resolvedWhoCanSetHint}
         focusId={`${config.resource.toLowerCase()}-who-can-set`}
       >
-        <div className={styles['combobox-slot']}>{whoCanSetSlot}</div>
+        <div className={styles['combobox-slot']}>{whoCanSetControl}</div>
       </Field>
     ) : (
       <WhoCanSetEditor
         attribute={attribute}
-        config={config}
-        onChange={onChange}
+        config={shown}
+        onChange={commitBinding}
       />
     );
 
@@ -811,8 +1073,7 @@ export default function ResourceConfigPanel({
       {showReadIntoReflection && (
         <Field layout={layout} label="Value visibility">
           <span className={styles['reflection']}>
-            Users only see values they hold themselves — configured on the Users
-            binding.
+            Users only see values they hold themselves.
           </span>
         </Field>
       )}
@@ -883,6 +1144,8 @@ export default function ResourceConfigPanel({
       )}
 
       {whoCanSetField}
+
+      {rulesSlot && !isSubjectResource && rulesSlot}
 
       {valueEditabilitySlot && !isSubjectResource && (
         <Field

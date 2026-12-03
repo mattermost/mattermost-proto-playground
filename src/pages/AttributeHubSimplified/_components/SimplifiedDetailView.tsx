@@ -437,6 +437,7 @@ export default function SimplifiedDetailView({
           channelAlignment={channelAlignment}
           channelScope={channelScope}
           perResourceEditability={perResourceEditability}
+          onOpenMarkings={onOpenMarkings}
         />
       </ConsolePanel>
     </div>

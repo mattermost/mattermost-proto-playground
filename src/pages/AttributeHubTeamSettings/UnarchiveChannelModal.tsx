@@ -18,8 +18,13 @@ const CHANNEL_DISPLAY_NAME = 'QA Filter Run';
 
 const REQUIRED_ATTR_IDS = ['classification', 'caveat'] as const;
 
+const UNSETTABLE_WHEN_FLAGGED = 'classification';
+
+export type UnarchiveChannelVariant = 'plain' | 'fields' | 'error' | 'flagged';
+
 export interface UnarchiveChannelModalProps {
   channelName?: string;
+  variant?: UnarchiveChannelVariant;
   onClose: () => void;
   onConfirm?: (values: Record<string, string>) => void;
 }
@@ -145,26 +150,36 @@ function AttributeValuePicker({
 }
 
 /**
- * Confirm unarchive — when Required channel attributes are unset, collect
- * values here before the channel can be restored (Channel info RHS pattern).
+ * Confirm unarchive. When required values are missing, the dialog asks only
+ * for the ones this person can set.
  */
 export default function UnarchiveChannelModal({
   channelName = CHANNEL_DISPLAY_NAME,
+  variant = 'fields',
   onClose,
   onConfirm,
 }: UnarchiveChannelModalProps) {
+  const askedIds = useMemo(() => {
+    if (variant === 'plain') return [];
+    if (variant === 'flagged') {
+      return REQUIRED_ATTR_IDS.filter((id) => id !== UNSETTABLE_WHEN_FLAGGED);
+    }
+    return [...REQUIRED_ATTR_IDS];
+  }, [variant]);
+
   const requiredAttributes = useMemo(() => {
     const byId = new Map(
       channelScopedAttributes().map((attribute) => [attribute.id, attribute]),
     );
-    return REQUIRED_ATTR_IDS.map((id) => byId.get(id)).filter(
-      (attribute): attribute is HubAttribute => Boolean(attribute),
-    );
-  }, []);
+    return askedIds
+      .map((id) => byId.get(id))
+      .filter((attribute): attribute is HubAttribute => Boolean(attribute));
+  }, [askedIds]);
 
   const [values, setValues] = useState<Record<string, string>>(() =>
     Object.fromEntries(REQUIRED_ATTR_IDS.map((id) => [id, ''])),
   );
+  const [submitError, setSubmitError] = useState(false);
 
   const allRequiredSet = useMemo(
     () =>
@@ -174,8 +189,14 @@ export default function UnarchiveChannelModal({
     [requiredAttributes, values],
   );
 
+  const asksForValues = requiredAttributes.length > 0;
+
   const handleConfirm = () => {
     if (!allRequiredSet) return;
+    if (variant === 'error') {
+      setSubmitError(true);
+      return;
+    }
     onConfirm?.(values);
     onClose();
   };
@@ -202,11 +223,10 @@ export default function UnarchiveChannelModal({
               </Button>
               <Button
                 emphasis="Primary"
-                destructive
                 disabled={!allRequiredSet}
                 onClick={handleConfirm}
               >
-                Unarchive
+                {asksForValues ? 'Set and unarchive' : 'Unarchive'}
               </Button>
             </div>
           }
@@ -219,40 +239,51 @@ export default function UnarchiveChannelModal({
               </p>
             </div>
 
-            <div className={styles['unarchive-modal__required']}>
-              <p className={styles['unarchive-modal__required-lead']}>
-                This channel is missing required attributes. Set a value for
-                each before unarchiving.
-              </p>
+            {submitError && (
+              <div className={styles['unarchive-modal__notice']} role="alert">
+                <p className={styles['unarchive-modal__notice-text']}>
+                  Couldn't unarchive this channel. It is still archived. The
+                  values you set are saved on the archived channel.
+                </p>
+              </div>
+            )}
 
-              <section
-                className={styles['unarchive-modal__attrs']}
-                aria-label="Required attributes"
-              >
-                {requiredAttributes.map((attribute) => (
-                  <div
-                    key={attribute.id}
-                    className={styles['unarchive-modal__attr-row']}
-                  >
-                    <span className={styles['unarchive-modal__attr-label']}>
-                      {attribute.name}
-                    </span>
-                    <div className={styles['unarchive-modal__attr-value']}>
-                      <AttributeValuePicker
-                        attribute={attribute}
-                        valueId={values[attribute.id] ?? ''}
-                        onChange={(next) =>
-                          setValues((current) => ({
-                            ...current,
-                            [attribute.id]: next,
-                          }))
-                        }
-                      />
+            {asksForValues && (
+              <div className={styles['unarchive-modal__required']}>
+                <p className={styles['unarchive-modal__required-lead']}>
+                  This channel is missing required attributes. Set a value for
+                  each before unarchiving.
+                </p>
+
+                <section
+                  className={styles['unarchive-modal__attrs']}
+                  aria-label="Required attributes"
+                >
+                  {requiredAttributes.map((attribute) => (
+                    <div
+                      key={attribute.id}
+                      className={styles['unarchive-modal__attr-row']}
+                    >
+                      <span className={styles['unarchive-modal__attr-label']}>
+                        {attribute.name}
+                      </span>
+                      <div className={styles['unarchive-modal__attr-value']}>
+                        <AttributeValuePicker
+                          attribute={attribute}
+                          valueId={values[attribute.id] ?? ''}
+                          onChange={(next) =>
+                            setValues((current) => ({
+                              ...current,
+                              [attribute.id]: next,
+                            }))
+                          }
+                        />
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </section>
-            </div>
+                  ))}
+                </section>
+              </div>
+            )}
           </div>
         </Modal>
       </div>

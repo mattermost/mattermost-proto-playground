@@ -1,0 +1,8 @@
+.info-scene {
+  // Same height as the Info label cell so the label lines up with the pill.
+  &__value {
+    display: flex;
+    align-items: center;
+    min-height: 28px;
+  }
+}

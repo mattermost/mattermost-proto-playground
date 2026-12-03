@@ -1,5 +1,6 @@
 import Chip from '@/components/ui/Chip/Chip';
 import ClassificationPill from '@/pages/attribute-system/ClassificationPill';
+import styles from './AttributeHeaderChipValue.module.scss';
 
 export interface AttributeHeaderChipValueProps {
   label: string;
@@ -23,6 +24,17 @@ export default function AttributeHeaderChipValue({
         size="Small"
         locked={locked}
       />
+    );
+  }
+
+  if (!valueId) {
+    return (
+      <Chip
+        size="Small"
+        className={`${styles['header-chip']} ${styles['header-chip--empty']}`}
+      >
+        {label}
+      </Chip>
     );
   }
 

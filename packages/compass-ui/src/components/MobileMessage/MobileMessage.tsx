@@ -10,6 +10,8 @@ export interface MobileMessageProps {
   avatarAlt: string;
   username: string;
   timestamp: string;
+  /** Sits on the header line, to the right of the timestamp. Priority and burn on read. */
+  headerTrailing?: ReactNode;
   isBot?: boolean;
   botLabel?: string;
   /** When true, Pinned + Saved row appears at the top of the message container. */
@@ -47,6 +49,7 @@ export default function MobileMessage({
   avatarAlt,
   username,
   timestamp,
+  headerTrailing,
   isBot = false,
   botLabel = 'Bot',
   showPinnedSavedIndicators = false,
@@ -87,6 +90,9 @@ export default function MobileMessage({
             <span className={styles['mobile-message__username']}>{username}</span>
             {isBot && <Tag label={botLabel} />}
             <span className={styles['mobile-message__timestamp']}>{timestamp}</span>
+            {headerTrailing != null && (
+              <span className={styles['mobile-message__header-trailing']}>{headerTrailing}</span>
+            )}
           </div>
           <div className={styles['mobile-message__body']}>
             {children}

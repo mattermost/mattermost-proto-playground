@@ -63,6 +63,14 @@ export const WALKTHROUGH_FOCUS_LABELS: Record<string, string> = {
   'posts-remove-resource': 'Remove Posts — always confirms the impact first',
   'self-edit-warning-dialog':
     'Self-edit warning — non-blocking, names the affected policies',
+
+  // Post Attributes bug bash fixes (2026-12-01)
+  'post-attr-add': '+ Add attribute lines up with the attribute names',
+  'post-attr-new-row': 'New attribute: empty, with its value picker already open',
+  'post-modal-message': 'The message renders formatted, as in the channel',
+  'post-attr-pills': 'Caveat changed to a value this member cannot see',
+  'post-inline-edit': 'Editing the post: message and attributes together',
+  'post-attr-placement': 'Where this option puts the attributes',
 };
 
 export interface WalkthroughAnnotation {
@@ -76,6 +84,32 @@ export interface WalkthroughAnnotation {
  * WalkthroughFocusProvider — used to explain a control in place, not just label it.
  */
 export const WALKTHROUGH_FOCUS_ANNOTATIONS: Record<string, WalkthroughAnnotation> = {
+  // Post Attributes bug bash fixes (2026-12-01)
+  'post-attr-new-row': {
+    title: 'Why the picker opens by itself',
+    points: [
+      'Picking an attribute from + Add attribute is only half the job; the value is the other half.',
+      'The row starts empty ("Select a value") instead of silently taking the first option.',
+      'Close the picker without choosing and the attribute is not kept, same as the composer.',
+    ],
+  },
+  'post-attr-pills': {
+    title: 'Updates in place, no refresh',
+    points: [
+      'About 1.5s after load an admin changes Caveat to a value this member is not read into.',
+      'The pill, the hover summary and the thread panel switch to "Restricted" together.',
+      'The old value is never left on screen for someone who no longer has access to it.',
+    ],
+  },
+  'post-inline-edit': {
+    title: 'Same controls as writing a new post',
+    points: [
+      'Chips above the box and + Add work exactly as in the composer.',
+      'Required attributes still have to have a value before Save.',
+      'Enter saves, Escape cancels, and Save is the only primary button.',
+    ],
+  },
+
   'value-picker': {
     title: 'How the value field is filtered',
     points: [

@@ -4,7 +4,11 @@ import ExternalCallParticipants from '@/pages/prototypes/external-call-participa
 import MobileHomeChannel from '@/pages/prototypes/mobile-home-channel/MobileHomeChannel';
 import OutboundCalls from '@/pages/prototypes/outbound-calls/OutboundCalls';
 import PostAttributesChannelSettings from '@/pages/PostAttributesChannelSettings/PostAttributesChannelSettings';
+import PostAttributesBugBashWalkthrough from '@/pages/PostAttributesChannelSettings/BugBashWalkthrough/PostAttributesBugBashWalkthrough';
+import PostAttributesMobile from '@/pages/prototypes/post-attributes-mobile/PostAttributesMobile';
 import ChannelAttributesChannelView from '@/pages/ChannelAttributesChannelView/ChannelAttributesChannelView';
+import ConvertGmFlow from '@/pages/ChannelRequiredWebapp/ConvertGmFlow';
+import ConvertPrivateFlow from '@/pages/ChannelRequiredWebapp/ConvertPrivateFlow';
 import SimulateAccess from '@/pages/SimulateAccess/SimulateAccess';
 import PBEFinalDesignV2 from '@/pages/PBEFinalDesignV2/PBEFinalDesignV2';
 import MaskingNoticeOptions from '@/pages/MaskingNoticeOptions/MaskingNoticeOptions';
@@ -74,6 +78,7 @@ import AttributeHubSimplified from '@/pages/AttributeHubSimplified/AttributeHubS
 import AttributeHubSimplifiedInlineSummary from '@/pages/AttributeHubSimplifiedInlineSummary/AttributeHubSimplifiedInlineSummary';
 import AttributeHubChannelAligned from '@/pages/AttributeHubChannelAligned/AttributeHubChannelAligned';
 import AttributeHubChannelAlignedPerResource from '@/pages/AttributeHubChannelAlignedPerResource/AttributeHubChannelAlignedPerResource';
+import PropertyValueBounds from '@/pages/PropertyValueBounds/PropertyValueBounds';
 import BotAttributes from '@/pages/BotAttributes/BotAttributes';
 import AttributeDeletionRenameDecisions from '@/pages/AttributeDeletionRenameDecisions/AttributeDeletionRenameDecisions';
 import AttributeHubMVP from '@/pages/AttributeHubMVP/AttributeHubMVP';
@@ -259,9 +264,13 @@ const INITIATIVE_OF: Record<string, Initiative> = {
   'attribute-hub-simplified': 'attribute-management',
   'attribute-hub-simplified-inline-summary': 'attribute-management',
   'post-attributes-channel-settings': 'attribute-management',
+  'post-attributes-bug-bash-walkthrough': 'attribute-management',
   'channel-attributes-channel-view': 'attribute-management',
+  'convert-gm-to-channel': 'attribute-management',
+  'convert-to-private': 'attribute-management',
   'attribute-hub-channel-aligned': 'attribute-management',
   'attribute-hub-channel-aligned-per-resource': 'attribute-management',
+  'property-value-bounds': 'attribute-management',
   'bot-attributes': 'attribute-management',
   'attribute-deletion-rename-decisions': 'attribute-management',
   'attribute-hub-basics-advanced': 'attribute-management',
@@ -402,14 +411,47 @@ export type PrototypeEntry = {
  * links still work; clear this when the branch merges or you need the full index.
  */
 export const BRANCH_FOCUS_PROTOTYPE_IDS = new Set<string>([
+  'property-value-bounds',
   'attribute-hub-channel-aligned-per-resource',
   'bot-attributes',
   'post-attributes-channel-settings',
+  'post-attributes-bug-bash-walkthrough',
+  'post-attributes-mobile',
   'attribute-deletion-rename-decisions',
   'channel-attributes-channel-view',
+  'convert-gm-to-channel',
+  'convert-to-private',
 ]);
 
 export const PROTOTYPES: PrototypeEntry[] = [
+  // Property Value Bounds — Limit + Changing the value, worklist, picker (2026-11-11)
+  {
+    id: 'property-value-bounds',
+    label: 'Attribute Management \u00b7 Value limits and locks',
+    navLabel: 'Value limits & locks',
+    path: '/prototypes/property-value-bounds',
+    component: PropertyValueBounds,
+    group: 'zero-trust-abac',
+    description:
+      'UI for property value bounds and mutability (tech spec ICT 5051449375, PRs #39793/#39854), built on the channel-aligned hub. Each binding gets Limit (can\u2019t be higher than the server / its channel) and Changing the value (any time / only raised / only lowered / locked after first set). Attributes start with no limit; Classification starts with both limits on, and removing one shows a warning. Save is blocked while channels sit above the level: lower them one at a time, or for locked channels make the value changeable, lower, and lock again (archiving doesn\u2019t count). Lowering a channel below its posts is refused. End-user scenes cover create channel and changing a channel\u2019s value in its Info sidebar.',
+    addedAt: '2026-11-11',
+    collections: ['attribute-management'],
+    pages: [
+      { id: 'rules', label: 'Rule setup', search: 'attr=classification' },
+      { id: 'no-limit', label: 'Removing the limit', search: 'attr=classification&draft=no-limit' },
+      { id: 'dry-run', label: 'Limit with channels above', search: 'attr=classification&draft=limit' },
+      { id: 'worklist', label: 'Channels above the limit', search: 'attr=classification&draft=limit&worklist=1' },
+      { id: 'locked', label: 'Channels above \u00b7 locked rule', search: 'attr=classification&draft=limit&demo=locked&worklist=1' },
+      { id: 'server-level', label: 'Server level', search: 'markings=classification' },
+      { id: 'turn-off', label: 'Turn off server level', search: 'markings=classification&confirm=turn-off' },
+      { id: 'no-level', label: 'No server level', search: 'attr=classification&demo=no-level' },
+      { id: 'license', label: 'License lapsed', search: 'attr=classification&demo=license' },
+      { id: 'create', label: 'Create channel', search: 'screen=create' },
+      { id: 'raise', label: 'Info \u00b7 raise only', search: 'screen=settings-raise' },
+      { id: 'settings-locked', label: 'Info \u00b7 locked', search: 'screen=settings-locked' },
+      { id: 'posts', label: 'Info \u00b7 lowering below posts', search: 'screen=settings-posts' },
+    ],
+  },
   // "Who can set the value" — 3 redesign options for the per-resource setter
   // control, optimized for the 80/10/5 usage curve (2026-07-05)
   {
@@ -642,14 +684,60 @@ export const PROTOTYPES: PrototypeEntry[] = [
     component: PostAttributesChannelSettings,
     group: 'zero-trust-abac',
     description:
-      'Focused post-attributes MVP: Channel settings catalog to create attributes for this channel and posts; Channel · thread with RHS post attributes (inherited, overridden, locked) and + Add attribute / composer Create new opening Channel settings on the new-attribute flow with Posts pre-selected. Deep-links: ?view=channel|channel-thread|attrs-modal, ?tab=attributes, ?attr=<id>, ?flow=new, ?applies=Posts|Channels|Posts,Channels.',
+      'Focused post-attributes MVP: Channel settings catalog to create attributes for this channel and posts; Channel · thread with RHS post attributes (inherited, overridden, locked) and + Add attribute / composer Create new opening Channel settings on the new-attribute flow with Posts pre-selected. Bug bash follow-up (2026-12-01): modal values use the composer chips (new attribute starts empty with its picker open), + Add attribute aligned, markdown rendered everywhere, restricted value swaps live (?change=restricted), and Edit · inline edits message and attributes together. Placement scene compares attribute styles and positions, all before the message text (?option=today|chips-header|chips-compact-header|tags-above|tags-header|a|b|d|d-header|dividers|changes|portion, ?display=compact, ?lead=newline, ?group=every); hover card + Edit follows the Edit attributes switch. Design review (2026-12-02): Channel · thread groups consecutive posts with the same values, uses 20px chips with BOT/Urgent tags at the same height, places values after the time when the post list has 560px+ of content and under the name when narrower (container query, channel and RHS each decide; expanded RHS goes inline), shows max 3 values then +N with a per-chip attribute-name tooltip, and lists several assignees as one chip (two avatars + "Name +N"). Composer chips sit inside the message box with Remove inside each picker (no x on chips). Editing attributes goes through Edit post (proposed); ?edit=modal keeps the Post attributes modal for comparison. Deep-links: ?view=channel|channel-thread|attrs-modal|edit-inline|placement, ?edit=inline|modal, ?composer=filled|none, ?add=<attributeId> (with attrs-modal), ?change=restricted, ?tab=attributes, ?attr=<id>, ?flow=new, ?applies=Posts|Channels|Posts,Channels.',
     addedAt: '2026-08-04',
     isPrimary: true,
     collections: ['attribute-management'],
     pages: [
       { id: 'channel', label: 'Channel settings' },
       { id: 'channel-thread', label: 'Channel · thread', search: 'view=channel-thread' },
+      {
+        id: 'channel-thread-member',
+        label: 'Channel · thread · member',
+        search: 'view=channel-thread&role=member',
+      },
+      { id: 'compose', label: 'Compose · add attributes', search: 'view=compose' },
       { id: 'attrs-modal', label: 'Edit · modal', search: 'view=attrs-modal' },
+      { id: 'edit-inline', label: 'Edit · inline', search: 'view=edit-inline' },
+      {
+        id: 'restricted',
+        label: 'Value restricted · live',
+        search: 'view=channel-thread&role=member&change=restricted',
+      },
+      { id: 'placement', label: 'Placement options', search: 'view=placement' },
+    ],
+  },
+  {
+    id: 'post-attributes-bug-bash-walkthrough',
+    label: 'Post Attributes · Bug bash fixes',
+    navLabel: 'Post Attributes · Bug bash fixes',
+    path: '/prototypes/post-attributes-bug-bash-walkthrough',
+    component: PostAttributesBugBashWalkthrough,
+    group: 'zero-trust-abac',
+    description:
+      'Guided walkthrough of the changes made to the Post Attributes prototype after the 2026-11-30 bug bash. One step per ticket (MM-72477, MM-72478, MM-72480, MM-72481, MM-72482), each with what was reported, what changed and why, and a live preview opened on the exact state with the changed element highlighted. Also covers the findings tracked elsewhere (MM-72479, MM-72362, PR #40133) and the open [VERIFY WITH PM] decisions.',
+    addedAt: '2026-12-01',
+    collections: ['attribute-management'],
+  },
+  {
+    id: 'post-attributes-mobile',
+    label: 'Post Attributes · Mobile',
+    navLabel: 'Post Attributes · Mobile',
+    path: '/prototypes/post-attributes-mobile',
+    component: PostAttributesMobile,
+    group: 'zero-trust-abac',
+    description:
+      'Mobile compose for post attribute values on the Mobile Channel layout. Required values sit in a chip row above the field. Tap a chip to edit that value in a bottom sheet. + Add on the chip row and Attributes in the + menu open the attribute list. Message priority and burn on read are toolbar controls whose tags share the chip row. Chips and tags are 16px tall with 44px hit areas; turn on Show hit areas or add ?hits=show to see them. Assignee takes several people and shows two avatars with the first name and a count. Recommended layout is Chip sheet (?layout=sheet); In field and Above field are alternates (?layout=field|above). Scenes: ?scene=composer|optional|add|report-type|classification|blocked|posted.',
+    addedAt: '2026-11-27',
+    collections: ['attribute-management'],
+    pages: [
+      { id: 'composer', label: 'Composer' },
+      { id: 'optional', label: 'No required', search: 'scene=optional' },
+      { id: 'add', label: 'Add attribute', search: 'scene=add' },
+      { id: 'report-type', label: 'Report type', search: 'scene=report-type' },
+      { id: 'classification', label: 'Classification', search: 'scene=classification' },
+      { id: 'blocked', label: 'Blocked send', search: 'scene=blocked' },
+      { id: 'posted', label: 'Posted', search: 'scene=posted' },
     ],
   },
   {
@@ -665,8 +753,83 @@ export const PROTOTYPES: PrototypeEntry[] = [
     collections: ['attribute-management'],
     pages: [
       { id: 'channel-view', label: 'Channel view' },
-      { id: 'bot-message', label: 'Bot message', search: 'view=bot-message' },
-      { id: 'unarchive-modal', label: 'Unarchive modal', search: 'view=unarchive-modal' },
+      {
+        id: 'channel-view-member',
+        label: 'Channel view · member',
+        search: 'rhs=info&role=member',
+      },
+      {
+        id: 'missing-values',
+        label: 'F-25 Missing values',
+        search: 'channel=Incident+Bridge&rhs=info',
+      },
+      {
+        id: 'create-channel',
+        label: 'F-01 Create channel',
+        search: 'create=1',
+      },
+      { id: 'bot-message', label: 'B-3 Bot message', search: 'view=bot-message' },
+      { id: 'bot-created', label: 'New channel bot', search: 'view=bot-created' },
+      {
+        id: 'unarchive-modal',
+        label: 'F-08 Unarchive',
+        search: 'view=unarchive-modal',
+      },
+      {
+        id: 'unarchive-plain',
+        label: 'F-08 Nothing missing',
+        search: 'view=unarchive-plain',
+      },
+      {
+        id: 'unarchive-error',
+        label: 'F-08 Error',
+        search: 'view=unarchive-error',
+      },
+      {
+        id: 'unarchive-flagged',
+        label: 'F-08 Flagged',
+        search: 'view=unarchive-flagged',
+      },
+    ],
+  },
+  {
+    id: 'convert-gm-to-channel',
+    label: 'Convert group message to private channel',
+    navLabel: 'Convert group message',
+    path: '/prototypes/convert-gm-to-channel',
+    component: ConvertGmFlow,
+    group: 'zero-trust-abac',
+    description:
+      'Convert a group message to a private channel. The dialog asks for a team, a channel name, and the required attributes the converter can set. Confirm stays disabled until those are filled. Scenes: fields, plain (no attributes), error, flagged, and a duplicate name.',
+    addedAt: '2026-11-06',
+    collections: ['attribute-management'],
+    pages: [
+      { id: 'gm-fields', label: 'F-04 With attributes' },
+      { id: 'gm-plain', label: 'F-04 No attributes', search: 'view=gm-plain' },
+      { id: 'gm-error', label: 'F-04 Error', search: 'view=gm-error' },
+      { id: 'gm-flagged', label: 'F-04 Flagged', search: 'view=gm-flagged' },
+      { id: 'gm-duplicate', label: 'F-04 Duplicate name', search: 'view=gm-duplicate' },
+    ],
+  },
+  {
+    id: 'convert-to-private',
+    label: 'Convert a channel to private',
+    navLabel: 'Convert to private',
+    path: '/prototypes/convert-to-private',
+    component: ConvertPrivateFlow,
+    group: 'zero-trust-abac',
+    description:
+      'Make a public channel private from the header menu confirm dialog, and from Channel Settings → Info. The Info tab does not ask for attributes. Save opens the same confirm dialog, which asks only for required values the channel does not already have. Confirm stays disabled until those are filled.',
+    addedAt: '2026-11-06',
+    collections: ['attribute-management'],
+    pages: [
+      { id: 'convert-fields', label: 'F-05 Dialog with fields' },
+      { id: 'convert-plain', label: 'F-05 Plain dialog', search: 'view=convert-plain' },
+      { id: 'convert-flagged', label: 'F-05 Flagged', search: 'view=convert-flagged' },
+      { id: 'info-fields', label: 'F-06 Info save dialog', search: 'view=info-fields' },
+      { id: 'info-plain', label: 'F-06 Nothing missing', search: 'view=info-plain' },
+      { id: 'info-error', label: 'F-06 Error', search: 'view=info-error' },
+      { id: 'info-flagged', label: 'F-06 Flagged', search: 'view=info-flagged' },
     ],
   },
   {
@@ -708,9 +871,56 @@ export const PROTOTYPES: PrototypeEntry[] = [
     pages: [
       { id: 'hub', label: 'Attribute hub' },
       {
-        id: 'channel-settings',
-        label: 'Channel settings',
-        search: 'screen=channel-settings',
+        id: 'required-blocked',
+        label: 'B-1 Turn Required on',
+        search: 'attr=program&demo=blocked',
+      },
+      {
+        id: 'missing-list',
+        label: 'B-2 Channels without a value',
+        search: 'attr=program&demo=list',
+      },
+      {
+        id: 'notify-admins',
+        label: 'B-3 Notify admins',
+        search: 'attr=program&demo=notify',
+      },
+      {
+        id: 'refuse-required',
+        label: "F-02 Can't require",
+        search: 'attr=program&cra=refuse&demo=refuse',
+      },
+      {
+        id: 'grandfather',
+        label: 'F-03 Grandfather warning',
+        search: 'attr=program&cra=grandfather-button&demo=grandfather',
+      },
+      {
+        id: 'grandfather-locked',
+        label: 'F-03 No fix',
+        search: 'attr=program&cra=grandfather-locked&demo=grandfather-locked',
+      },
+      {
+        id: 'delete-in-use',
+        label: 'F-12 Delete in-use value',
+        search: 'attr=caveat&demo=delete',
+      },
+      {
+        id: 'channel-values',
+        label: 'B-4 Channel values',
+        search: 'screen=channel-settings&demo=edit&attr=program&channel=off-topic',
+      },
+      {
+        id: 'console-private',
+        label: 'F-07 Make private',
+        search:
+          'screen=channel-settings&demo=private&attr=program&channel=off-topic&privacy=private',
+      },
+      {
+        id: 'console-unarchive',
+        label: 'F-09 Unarchive',
+        search:
+          'screen=channel-settings&demo=unarchive&attr=program&channel=off-topic&archived=1',
       },
     ],
   },
@@ -1730,11 +1940,23 @@ export function isPrototypePageActive(
     return true;
   }
 
-  const targetParams = new URLSearchParams(page.search);
-  for (const [key, value] of targetParams.entries()) {
-    if (currentParams.get(key) !== value) return false;
-  }
-  return true;
+  const matches = (search: string) => {
+    for (const [key, value] of new URLSearchParams(search).entries()) {
+      if (currentParams.get(key) !== value) return false;
+    }
+    return true;
+  };
+  if (!matches(page.search)) return false;
+
+  // A sibling that matches with more params is the more specific page.
+  const size = [...new URLSearchParams(page.search).keys()].length;
+  return !(entry.pages ?? []).some(
+    (sibling) =>
+      sibling !== page &&
+      sibling.search != null &&
+      [...new URLSearchParams(sibling.search).keys()].length > size &&
+      matches(sibling.search),
+  );
 }
 
 export function getCollectionPrototypes(

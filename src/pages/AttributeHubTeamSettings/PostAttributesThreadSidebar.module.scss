@@ -16,6 +16,15 @@
     padding-inline: 0;
   }
 
+  // Post rows carry their own 24px side padding, as in the center channel.
+  &--rows {
+    padding: var(--spacing-xs) 0 var(--spacing-l);
+  }
+
+  &__reply-separator--rows {
+    padding-inline: var(--spacing-xxl);
+  }
+
   &__attrs {
     display: flex;
     flex-direction: column;

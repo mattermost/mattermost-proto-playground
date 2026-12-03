@@ -1,9 +1,13 @@
 .thread-reply-input {
+  // Sits inside the message box, above the text (portaled into the box body,
+  // which is a flex column), like the message priority label.
   &__chip-row {
+    order: -1;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--spacing-xs);
+    gap: var(--spacing-xxs) var(--spacing-xs);
+    min-width: 0;
     padding-bottom: var(--spacing-xs);
   }
 
@@ -51,40 +55,138 @@
     border-radius: var(--radius-s);
     background: transparent;
     cursor: pointer;
-    transition: box-shadow var(--duration-quick) var(--ease-transition);
-
-    &:hover {
-      box-shadow: 0 0 0 1px rgba(var(--center-channel-color-rgb), 0.12);
-    }
 
     &:focus-visible {
       outline: 2px solid var(--button-bg);
       outline-offset: 2px;
     }
-  }
 
-  &__value-chip {
-    max-width: 100%;
-    background-color: rgba(var(--center-channel-color-rgb), 0.08);
-    color: var(--center-channel-color);
-
-    &:hover {
-      background-color: rgba(var(--center-channel-color-rgb), 0.12);
+    // Hold every chip (Classification pill included) at 20px, Compass Tag
+    // Small. Chip and pill keep a transparent 1px border, so their padding
+    // gives up 1px to land on Tag Small's 2px / 6px.
+    > * {
+      box-sizing: border-box;
+      height: 20px;
+      padding: calc(var(--spacing-xxxxs) - 1px) calc(var(--spacing-xxs) - 1px);
     }
   }
 
+  &__value-chip {
+    box-sizing: border-box;
+    height: 20px;
+    max-width: 100%;
+    padding: calc(var(--spacing-xxxxs) - 1px) calc(var(--spacing-xxs) - 1px);
+    background-color: rgba(var(--center-channel-color-rgb), 0.08);
+    color: var(--center-channel-color);
+    cursor: pointer;
+
+    &:hover {
+      background-color: rgba(var(--center-channel-color-rgb), 0.16);
+    }
+
+    // Chip Small sets 10px / 12px on its label; Tag Small is 12px / 16px.
+    [class*='chip__label'] {
+      display: inline-flex;
+      min-width: 0;
+      font-size: var(--font-size-75);
+      line-height: var(--line-height-75);
+      letter-spacing: normal;
+    }
+  }
+
+  // Avatar chips: the avatar sits 2px from the chip edge on every side.
+  &__value-chip--avatar {
+    padding-left: calc(var(--spacing-xxxxs) - 1px);
+  }
+
   &__chip-value {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xxs);
+    max-width: 180px;
+    overflow: hidden;
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
     font-weight: var(--font-weight-semibold);
     color: var(--center-channel-color);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  &__chip-value-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__avatar-stack {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  &__avatar-stack-item {
+    display: inline-flex;
+    border-radius: var(--radius-full);
+    box-shadow: 0 0 0 1px var(--center-channel-bg);
+
+    & + & {
+      margin-left: calc(var(--spacing-xxxs) * -1);
+    }
+  }
+
+  &__chip-cluster {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  &__chip-trigger &__value-chip--unset {
+    background: transparent;
+    border: 1px dashed rgba(var(--center-channel-color-rgb), 0.4);
+    box-shadow: none;
+  }
+
+  &__chip-trigger &__value-chip--unset:hover {
+    background: rgba(var(--center-channel-color-rgb), 0.08);
+    border-color: rgba(var(--center-channel-color-rgb), 0.4);
+  }
+
+  &__chip-trigger &__value-chip--unset-error,
+  &__chip-trigger &__value-chip--unset-error:hover {
+    background: transparent;
+    border-color: var(--error-text);
+    color: var(--error-text);
+  }
+
+  &__chip-trigger &__value-chip--unset-error &__chip-value,
+  &__chip-trigger &__value-chip--unset-error:hover &__chip-value {
+    color: var(--error-text);
+  }
+
+  // Non-list content (text field, calendar) inside a picker's PopoverMenu.
+  &__editor-section {
+    box-sizing: border-box;
+    padding: var(--spacing-xxs) var(--spacing-s);
+  }
+
+  &__required-note {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+    color: var(--error-text);
   }
 
   &__add-chip {
     appearance: none;
+    box-sizing: border-box;
     display: inline-flex;
     align-items: center;
+    height: 20px;
     gap: var(--spacing-xxxs);
-    padding: var(--spacing-xxxs) var(--spacing-xs);
-    border: 1px dashed rgba(var(--center-channel-color-rgb), 0.24);
+    padding: var(--spacing-xxxxs) var(--spacing-xxs);
+    border: none;
     border-radius: var(--radius-s);
     background: transparent;
     cursor: pointer;
@@ -92,16 +194,19 @@
     font-size: var(--font-size-75);
     line-height: var(--line-height-75);
     font-weight: var(--font-weight-semibold);
-    color: rgba(var(--center-channel-color-rgb), 0.64);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
     transition:
       color var(--duration-quick) var(--ease-transition),
-      border-color var(--duration-quick) var(--ease-transition),
       background var(--duration-quick) var(--ease-transition);
 
     &:hover {
-      color: var(--button-bg);
-      border-color: rgba(var(--button-bg-rgb), 0.32);
-      background: rgba(var(--button-bg-rgb), 0.04);
+      color: var(--center-channel-color);
+      background: rgba(var(--center-channel-color-rgb), 0.08);
+    }
+
+    &[aria-expanded='true'] {
+      color: var(--center-channel-color);
+      background: rgba(var(--center-channel-color-rgb), 0.16);
     }
 
     &:focus-visible {
@@ -198,8 +303,24 @@
     }
   }
 
+  &__people-menu {
+    width: 100%;
+    min-width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+  }
+
   &__search {
     padding: var(--spacing-xs) var(--spacing-s) var(--spacing-xxs);
+  }
+
+
+  &__people-empty {
+    margin: 0;
+    padding: var(--spacing-s);
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
   }
 
   &__attr-menu-header {
@@ -208,6 +329,21 @@
     justify-content: space-between;
     gap: var(--spacing-l);
     padding: var(--spacing-xxs) var(--spacing-l) var(--spacing-xs);
+  }
+
+  &__attr-menu-links {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-m);
+  }
+
+  /** Group title with a trailing text link (e.g. Manage) on the same line. */
+  &__group-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-m);
+    padding-right: var(--spacing-l);
   }
 
   &__attr-menu-title {
@@ -290,6 +426,72 @@
 
     &:hover {
       background: rgba(var(--button-bg-rgb), 0.08);
+    }
+  }
+
+  // Compose: wrapper adds no box, so the rail and input lay out as before.
+  &__contents {
+    display: contents;
+  }
+
+  // Compact chips: 18px, Chip Small with Compass's compact spacing (2px
+  // top/bottom, 6px sides, 1px border) and 10px text, to match compact chips
+  // on posts.
+  &--compact-chips {
+    .thread-reply-input__chip-trigger > *,
+    .thread-reply-input__value-chip,
+    .thread-reply-input__add-chip {
+      height: 18px;
+      padding: var(--spacing-xxxxs) var(--spacing-xxs);
+    }
+
+    .thread-reply-input__value-chip--avatar {
+      padding-left: var(--spacing-xxxxs);
+    }
+
+    .thread-reply-input__value-chip [class*='chip__label'],
+    .thread-reply-input__chip-value,
+    .thread-reply-input__add-chip {
+      font-size: var(--font-size-25);
+      line-height: 12px;
+      letter-spacing: 0.2px;
+    }
+
+    .thread-reply-input__avatar-stack-item > * {
+      width: var(--icon-size-12);
+      height: var(--icon-size-12);
+    }
+  }
+
+  // Inline edit of a posted message (same controls as compose; the chips sit
+  // inside the box).
+  &__edit {
+    display: flex;
+    flex-direction: column;
+    margin-top: var(--spacing-xxs);
+
+    // Save under the box replaces send, so the view keeps one primary action.
+    [class*='message-input__send'] {
+      display: none;
+    }
+  }
+
+  &__edit-footer {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    margin-top: var(--spacing-m);
+  }
+
+  &__edit-hint {
+    margin-left: var(--spacing-xs);
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+
+    strong {
+      font-weight: var(--font-weight-semibold);
     }
   }
 }

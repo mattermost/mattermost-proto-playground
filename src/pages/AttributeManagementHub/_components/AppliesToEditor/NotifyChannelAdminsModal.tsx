@@ -3,6 +3,7 @@ import Button from '@/components/ui/Button/Button';
 import {
   unmarkedChannelAdminCount,
   unmarkedChannelsWithoutAdmin,
+  unmarkedSharedChannels,
   type UnmarkedChannelRow,
 } from '../../hubData';
 import styles from './NotifyChannelAdminsModal.module.scss';
@@ -26,13 +27,13 @@ export default function NotifyChannelAdminsModal({
   const channelCount = channels.length;
   const adminCount = unmarkedChannelAdminCount(channels);
   const withoutAdmin = unmarkedChannelsWithoutAdmin(channels);
-  const archivedCount = channels.filter((channel) => channel.archived).length;
-  const notifiableChannels = channelCount - withoutAdmin.length;
+  const shared = unmarkedSharedChannels(channels);
+  const notifiableCount = channelCount - withoutAdmin.length;
 
   const channelLabel =
-    notifiableChannels === 1
+    notifiableCount === 1
       ? '1 channel'
-      : `${notifiableChannels.toLocaleString()} channels`;
+      : `${notifiableCount.toLocaleString()} channels`;
   const adminLabel =
     adminCount === 1 ? '1 admin' : `${adminCount.toLocaleString()} admins`;
 
@@ -49,7 +50,7 @@ export default function NotifyChannelAdminsModal({
       <div className={styles['notify__dialog']}>
         <Modal
           size="Medium"
-          title="Notify all channel admins?"
+          title="Notify channel admins?"
           onClose={onClose}
           headerDivider={false}
           footerDivider={false}
@@ -76,22 +77,24 @@ export default function NotifyChannelAdminsModal({
             </p>
             <ul className={styles['notify__summary']}>
               <li>
-                Notifications go to each unique channel admin — not one message
-                per channel — so {adminLabel} will be contacted for{' '}
-                {channelLabel}.
+                Messages go to channel admins. {adminLabel}{' '}
+                {adminCount === 1 ? 'is' : 'are'} contacted for{' '}
+                {channelLabel}. Each admin gets one message, not one per
+                channel.
               </li>
-              {archivedCount > 0 && (
+              {shared.length > 0 && (
                 <li>
-                  Includes {archivedCount.toLocaleString()} archived{' '}
-                  {archivedCount === 1 ? 'channel' : 'channels'}. Required also
-                  applies to archived channels.
+                  Includes {shared.length.toLocaleString()}{' '}
+                  {shared.length === 1 ? 'channel' : 'channels'} shared from a
+                  connected workspace.
                 </li>
               )}
               {withoutAdmin.length > 0 && (
                 <li>
                   {withoutAdmin.length.toLocaleString()}{' '}
                   {withoutAdmin.length === 1 ? 'channel has' : 'channels have'}{' '}
-                  no channel admin and won’t be notified.
+                  no channel admin and {withoutAdmin.length === 1 ? 'isn’t' : 'aren’t'}{' '}
+                  notified.
                 </li>
               )}
             </ul>

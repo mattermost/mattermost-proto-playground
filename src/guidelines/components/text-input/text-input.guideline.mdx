@@ -68,6 +68,13 @@ same form.
 <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', maxWidth: '420px' }}>
   <TextInput label="Default" placeholder="Type here…" />
   <TextInput label="With value" defaultValue="hello@mattermost.com" />
+  <TextInput label="Read-only (playground style)" defaultValue="Synced from directory" readOnly />
+  <TextInput label="Read-only (CodeRabbit: stays in Tab order)" defaultValue="Synced from directory" readOnly tabIndex={0} />
+  <TextInput
+    label="Read-only (Compass default)"
+    defaultValue="Synced from directory"
+    ref={(el) => { if (el) el.readOnly = true; }}
+  />
   <TextInput label="Disabled" placeholder="Type here…" disabled />
   <TextInput label="Invalid" defaultValue="not-an-email" invalid />
 </div>

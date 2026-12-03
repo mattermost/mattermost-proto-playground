@@ -1,6 +1,9 @@
 import { useRef, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { useFixedMenuPosition } from '@/hooks/useFixedMenuPosition';
+import {
+  useFixedMenuPosition,
+  type FixedMenuSide,
+} from '@/hooks/useFixedMenuPosition';
 import { usePopoverDismiss } from '@/hooks/usePopoverDismiss';
 import styles from './FixedPopoverMenu.module.scss';
 
@@ -12,6 +15,8 @@ export interface FixedPopoverMenuProps {
   anchorRef: RefObject<HTMLElement | null>;
   children: ReactNode;
   align?: FixedPopoverAlign;
+  /** `above` opens upward from the anchor. Default opens downward and flips if clipped. */
+  side?: FixedMenuSide;
   gap?: number;
   className?: string;
   menuRef?: RefObject<HTMLDivElement | null>;
@@ -29,6 +34,7 @@ export default function FixedPopoverMenu({
   anchorRef,
   children,
   align = 'start',
+  side = 'below',
   gap = 4,
   className = '',
   menuRef: menuRefProp,
@@ -39,6 +45,7 @@ export default function FixedPopoverMenu({
   const position = useFixedMenuPosition(open, anchorRef, {
     gap,
     align,
+    side,
     minWidthFloor,
     menuRef,
   });
@@ -51,9 +58,9 @@ export default function FixedPopoverMenu({
 
   const style: CSSProperties = {
     position: 'fixed',
-    top: position.top,
     width: position.minWidth,
     minWidth: position.minWidth,
+    ...(position.top != null ? { top: position.top } : { bottom: position.bottom }),
     ...(position.left != null
       ? { left: position.left }
       : { right: position.right }),

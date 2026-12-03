@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import StarOutlineIcon from '@mattermost/compass-icons/components/star-outline';
 import BellOutlineIcon from '@mattermost/compass-icons/components/bell-outline';
 import AccountPlusOutlineIcon from '@mattermost/compass-icons/components/account-plus-outline';
@@ -29,6 +29,7 @@ import styles from './ChannelInfoSidebar.module.scss';
 
 export interface ChannelInfoSidebarProps {
   channel: ChannelDemoState;
+  channelName?: string;
   readOnly?: boolean;
   onAddCustomAttribute?: (type: AttrType) => void;
   onUpdateCustomAttribute?: (
@@ -44,10 +45,21 @@ export interface ChannelInfoSidebarProps {
     patch: Partial<ChannelBindingOverride>,
   ) => void;
   onEditAttribute?: (attributeId: string) => void;
+  /**
+   * Viewer can manage attributes. Replaces inline "Add attribute" (which
+   * created a channel-only attribute) with a link to Channel settings ›
+   * Attributes, where attributes are created.
+   */
+  onManageAttributes?: () => void;
+  rowNotices?: Record<string, ReactNode>;
+  valueSlots?: Record<string, ReactNode>;
+  /** Notice shown above the Channel attributes block. */
+  attributesNotice?: ReactNode;
 }
 
 export default function ChannelInfoSidebar({
   channel,
+  channelName = CHANNEL_NAME,
   readOnly = false,
   onAddCustomAttribute,
   onUpdateCustomAttribute,
@@ -57,6 +69,10 @@ export default function ChannelInfoSidebar({
   onUpdateAttributeValue,
   onPatchBindingOverride,
   onEditAttribute,
+  onManageAttributes,
+  rowNotices,
+  valueSlots,
+  attributesNotice,
 }: ChannelInfoSidebarProps) {
   const [typeMenuOpen, setTypeMenuOpen] = useState(false);
   const addTriggerRef = useRef<HTMLButtonElement>(null);
@@ -94,7 +110,9 @@ export default function ChannelInfoSidebar({
       </div>
 
       <div className={styles['channel-info__about']}>
-        <h3 className={styles['channel-info__name']}>#{CHANNEL_NAME}</h3>
+        <h3 className={styles['channel-info__name']}>#{channelName}</h3>
+
+        {attributesNotice}
 
         <div className={styles['channel-info__group']}>
           <span className={styles['channel-info__group-title']}>Channel attributes</span>
@@ -109,8 +127,22 @@ export default function ChannelInfoSidebar({
               onUpdateAttributeValue={onUpdateAttributeValue}
               onPatchBindingOverride={onPatchBindingOverride}
               onEditAttribute={onEditAttribute}
+              rowNotices={rowNotices}
+              valueSlots={valueSlots}
             />
-            {!readOnly && (
+            {!readOnly && onManageAttributes && (
+              <button
+                type="button"
+                className={styles['channel-info__add']}
+                onClick={onManageAttributes}
+              >
+                <span className={styles['channel-info__add-icon']} aria-hidden>
+                  <Icon size="16" glyph={<CogOutlineIcon />} />
+                </span>
+                Manage attributes
+              </button>
+            )}
+            {!readOnly && !onManageAttributes && (
               <button
                 ref={addTriggerRef}
                 type="button"
@@ -137,7 +169,7 @@ export default function ChannelInfoSidebar({
         </div>
       </div>
 
-      {!readOnly && (
+      {!readOnly && !onManageAttributes && (
         <FixedPopoverMenu
           open={typeMenuOpen}
           onClose={closeTypeMenu}

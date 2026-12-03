@@ -17,6 +17,7 @@ import {
   type HubAttribute,
   type ResourceConfig,
 } from '@/pages/AttributeManagementHub/hubData';
+import { refuseRequiredUnfillableSetter } from '@/pages/AttributeManagementHub/_components/AppliesToEditor/ResourceConfigPanel';
 import {
   applySettersList,
   selectedSetters,
@@ -32,6 +33,11 @@ export interface SimplifiedWhoCanSetEditorProps {
   attribute: HubAttribute;
   config: ResourceConfig;
   onChange: (next: Partial<ResourceConfig>) => void;
+  /** Panel sets this so setter edits participate in the creator-fillable rule. */
+  bindCreatorRule?: boolean;
+  ignoreAttributeLocks?: boolean;
+  forceLocked?: boolean;
+  onUnfillableRefuse?: () => void;
 }
 
 const SYNC_SYSTEMS = SYNC_WHO_SETS;
@@ -44,6 +50,9 @@ export default function SimplifiedWhoCanSetEditor({
   attribute,
   config,
   onChange,
+  ignoreAttributeLocks = false,
+  forceLocked = false,
+  onUnfillableRefuse,
 }: SimplifiedWhoCanSetEditorProps) {
   const { resource } = config;
   const wcs = config.whoCanSet;
@@ -91,22 +100,31 @@ export default function SimplifiedWhoCanSetEditor({
   const hasResults = filteredResourceRoles.length > 0 || filteredSystemRoles.length > 0;
   const hasSelections = selected.length > 0;
 
+  const commitSetters = (nextSelected: string[]) => {
+    const nextWhoCanSet = applySettersList(resource, nextSelected);
+    if (
+      refuseRequiredUnfillableSetter(
+        attribute,
+        config,
+        { whoCanSet: nextWhoCanSet },
+        { ignoreAttributeLocks, forceLocked },
+      )
+    ) {
+      onUnfillableRefuse?.();
+      return;
+    }
+    onChange({ whoCanSet: nextWhoCanSet });
+  };
+
   const addRole = (role: SetterRoleOption) => {
-    onChange({
-      whoCanSet: applySettersList(resource, [...selected, role.name]),
-    });
+    commitSetters([...selected, role.name]);
     setQuery('');
     inputRef.current?.focus();
     setOpen(true);
   };
 
   const removeRole = (subject: string) => {
-    onChange({
-      whoCanSet: applySettersList(
-        resource,
-        selected.filter((entry) => entry !== subject),
-      ),
-    });
+    commitSetters(selected.filter((entry) => entry !== subject));
   };
 
   const openMenu = () => setOpen(true);

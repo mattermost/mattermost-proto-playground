@@ -88,8 +88,9 @@ const CATEGORIES: DecisionCategory[] = [
       {
         action: 'Delete',
         decision: 'Conditional',
-        rule: 'Cannot be deleted if the value is being used.',
-        notes: 'Same logic as attribute deletion. Unused values can be deleted.',
+        rule: 'Cannot be deleted if the value is applied to channels.',
+        notes:
+          'The error says the value is applied to channels. It does not name channels or a count. Unused values can be deleted.',
       },
     ],
   },

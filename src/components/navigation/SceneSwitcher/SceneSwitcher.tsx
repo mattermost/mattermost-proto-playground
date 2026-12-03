@@ -3,6 +3,10 @@ import styles from './SceneSwitcher.module.scss';
 export interface SceneSwitcherScene {
   id: string;
   label: string;
+  /** Marks the option reviewers should treat as the proposal. */
+  recommended?: boolean;
+  /** Kept available for comparison, drawn quieter than the recommendation. */
+  secondary?: boolean;
 }
 
 export interface SceneSwitcherProps {
@@ -40,12 +44,20 @@ export default function SceneSwitcher({
               type="button"
               role="tab"
               aria-selected={isActive}
-              className={`${styles['scene-switcher__tab']} ${
-                isActive ? styles['scene-switcher__tab--active'] : ''
-              }`}
+              className={[
+                styles['scene-switcher__tab'],
+                isActive ? styles['scene-switcher__tab--active'] : '',
+                s.recommended ? styles['scene-switcher__tab--recommended'] : '',
+                s.secondary ? styles['scene-switcher__tab--secondary'] : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
               onClick={() => onChange(s.id)}
             >
               {s.label}
+              {s.recommended ? (
+                <span className={styles['scene-switcher__badge']}>Recommended</span>
+              ) : null}
             </button>
           );
         })}

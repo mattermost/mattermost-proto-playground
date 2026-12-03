@@ -69,6 +69,23 @@ export default function MessageInput({
   };
   const [formattingOpen, setFormattingOpen] = useState(false);
   const internalRef = useRef<HTMLTextAreaElement>(null);
+  // Leading actions make the trailing action bar variable-width; measure it so
+  // the text area reserves exactly that space instead of a fixed guess.
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const [actionsWidth, setActionsWidth] = useState<number | null>(null);
+
+  useEffect(() => {
+    const el = actionsRef.current;
+    if (!leadingActions || !el) {
+      setActionsWidth(null);
+      return;
+    }
+    const measure = () => setActionsWidth(el.getBoundingClientRect().width);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [leadingActions, width, formattingOpen]);
 
   const setTextareaRef = (node: HTMLTextAreaElement | null) => {
     internalRef.current = node;
@@ -87,6 +104,20 @@ export default function MessageInput({
   useEffect(() => {
     handleInput();
   }, [text, handleInput]);
+
+  // Re-fit height when the text area's width changes (layout settling, action bar resize).
+  useEffect(() => {
+    const el = internalRef.current;
+    if (!el) return;
+    let lastWidth = el.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (el.clientWidth === lastWidth) return;
+      lastWidth = el.clientWidth;
+      handleInput();
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [handleInput]);
 
   const hasSendValue = text.trim().length > 0;
 
@@ -219,6 +250,11 @@ export default function MessageInput({
             formattingOpen ? 'message-input__body--formatting-open' : '',
             leadingActions ? 'message-input__body--leading-actions' : '',
           )}
+          style={
+            actionsWidth != null
+              ? ({ '--message-input-actions-width': `${actionsWidth}px` } as React.CSSProperties)
+              : undefined
+          }
         >
           {showPriorityIndicator && (
             <div className={styles['message-input__priority-row']}>
@@ -406,12 +442,15 @@ export default function MessageInput({
                 styles['message-input__actions'],
                 styles['message-input__actions--narrow-chrome'],
               ].join(' ')}
+              ref={actionsRef}
             >
               {composerActions}
             </div>
           </div>
         ) : (
-          <div className={styles['message-input__actions']}>{composerActions}</div>
+          <div ref={actionsRef} className={styles['message-input__actions']}>
+            {composerActions}
+          </div>
         )}
       </div>
     </div>

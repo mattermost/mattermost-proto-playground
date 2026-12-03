@@ -527,6 +527,7 @@ export default function CatalogListing({
           className={[
             styles['table'],
             !showUsageColumn ? styles['table--no-usage'] : '',
+            !showUsageColumn && !showSourceColumn ? styles['table--compact'] : '',
           ]
             .filter(Boolean)
             .join(' ')}

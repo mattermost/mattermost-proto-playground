@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import ChevronDownIcon from '@mattermost/compass-icons/components/chevron-down';
 import ChevronRightIcon from '@mattermost/compass-icons/components/chevron-right';
 import Icon from '@/components/ui/Icon/Icon';
@@ -8,6 +9,7 @@ import EmptyState from '@/components/ui/EmptyState/EmptyState';
 import { resourceIcon } from '@/pages/AttributeManagementHub/resourceIcons';
 import type { HubAttribute, ResourceConfig, ResourceKind } from '@/pages/AttributeManagementHub/hubData';
 import AddResourceMenu from '@/pages/AttributeManagementHub/_components/AppliesToEditor/AddResourceMenu';
+import { channelConfigForCraDemo } from '@/pages/AttributeManagementHub/_components/AppliesToEditor/ResourceConfigPanel';
 import ResourceEditorBody from './ResourceEditorBody';
 import { summaryChips, summaryLine, resourceDisplayName, channelScopedResourceLabels } from './appliesToModel';
 import styles from './AppliesToSection.module.scss';
@@ -32,6 +34,7 @@ export interface AppliesToSectionProps {
   channelScope?: boolean;
   /** Show the "Changing the value" rule on each binding instead of on the attribute. */
   perResourceEditability?: boolean;
+  onOpenMarkings?: (attributeId: string) => void;
 }
 
 /**
@@ -49,7 +52,9 @@ export default function AppliesToSection({
   channelAlignment = false,
   channelScope = false,
   perResourceEditability = false,
+  onOpenMarkings,
 }: AppliesToSectionProps) {
+  const [searchParams] = useSearchParams();
   const applied = attribute.appliesTo.filter(
     (binding) => binding.resource !== 'Teams',
   );
@@ -142,8 +147,9 @@ export default function AppliesToSection({
       ) : (
         <>
           <div className={styles['rows']}>
-            {applied.map((cfg) => {
-              const isOpen = !!expanded[cfg.resource];
+            {applied.map((raw) => {
+              const cfg = channelScope ? raw : channelConfigForCraDemo(raw, searchParams);
+              const isOpen = !!expanded[raw.resource];
               const isHighlighted = highlighted === cfg.resource;
               return (
                 <div
@@ -242,8 +248,8 @@ export default function AppliesToSection({
                     {isOpen && (
                       <ResourceEditorBody
                         attribute={attribute}
-                        config={cfg}
-                        onChange={(next) => onBindingChange(cfg.resource, next)}
+                        config={raw}
+                        onChange={(next) => onBindingChange(raw.resource, next)}
                         onAddResourceValue={(label) =>
                           onAddResourceValue(cfg.resource, label)
                         }
@@ -251,6 +257,7 @@ export default function AppliesToSection({
                         channelAlignment={channelAlignment}
                         channelScope={channelScope}
                         perResourceEditability={perResourceEditability}
+                        onOpenMarkings={onOpenMarkings}
                       />
                     )}
                   </div>

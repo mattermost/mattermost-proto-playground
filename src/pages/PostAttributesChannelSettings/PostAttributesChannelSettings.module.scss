@@ -8,6 +8,23 @@
   overflow: hidden;
   background: var(--center-channel-bg);
 
+  &__switchers {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--spacing-s) var(--spacing-m);
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+
+    // Keep each control intact. The row wraps instead of sliding under
+    // the theme button, which was eating clicks on the last tab.
+    > * {
+      flex-shrink: 0;
+    }
+  }
+
   &__overlay {
     position: absolute;
     inset: 0;

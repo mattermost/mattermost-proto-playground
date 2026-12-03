@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useExitAnimation } from '@/hooks/useExitAnimation';
 import ArrowLeftIcon from '@mattermost/compass-icons/components/arrow-left';
 import Icon from '@/components/ui/Icon/Icon';
 import Button from '@/components/ui/Button/Button';
@@ -24,7 +25,6 @@ import { resolveValueLink } from '@/pages/AttributeHubSimplified/_components/sim
 import CatalogListing from '@/pages/AttributeHubSimplified/_components/CatalogListing';
 import DuplicateAttributeModal from '@/pages/AttributeHubSimplified/_components/DuplicateAttributeModal';
 import {
-  CHANNEL_ATTRIBUTES_INTRO,
   CHANNEL_CATALOG_EMPTY,
   CHANNEL_CATALOG_TITLE,
   CHANNEL_SCOPE_RESOURCES,
@@ -40,6 +40,13 @@ import {
   syncChannelAttributeDetailParams,
 } from './channelData';
 import styles from './TeamAttributesWorkspace.module.scss';
+
+/** Matches --duration-quick so the footer unmounts after its slide-out. */
+const FOOTER_EXIT_MS = 150;
+
+/** Draft snapshot for change detection; a cleared field ('') counts as untouched. */
+const snapshotDraft = (a: HubAttribute) =>
+  JSON.stringify(a, (_key, value) => (value === '' ? undefined : value));
 
 type GuardrailState = { kind: GuardrailKind; context: GuardrailContext } | null;
 type Editors = { roles: AccessGrant[]; users: AccessGrant[] };
@@ -101,6 +108,10 @@ export default function ChannelAttributesWorkspace({
   const [draft, setDraft] = useState<HubAttribute | null>(
     creatingFromUrl ? blankChannelAttribute(appliesPreset) : null,
   );
+  // Snapshot of the draft as first opened; the create footer appears only once it diverges.
+  const [draftBaseline, setDraftBaseline] = useState<string | null>(() =>
+    draft ? snapshotDraft(draft) : null,
+  );
   const [editorsById, setEditorsById] = useState<Record<string, Editors>>({});
   const [dirty, setDirty] = useState(false);
 
@@ -112,6 +123,10 @@ export default function ChannelAttributesWorkspace({
 
   const nameRef = useRef<HTMLInputElement | null>(null);
   const creating = draft !== null;
+  const draftChanged =
+    !!draft &&
+    (snapshotDraft(draft) !== draftBaseline || draft.id in editorsById);
+  const createFooter = useExitAnimation(draftChanged, FOOTER_EXIT_MS);
 
   useEffect(() => {
     if (creating) nameRef.current?.focus();
@@ -363,7 +378,9 @@ export default function ChannelAttributesWorkspace({
 
   const startCreate = () => {
     setSelectedId(null);
-    setDraft(blankChannelAttribute());
+    const blank = blankChannelAttribute();
+    setDraft(blank);
+    setDraftBaseline(snapshotDraft(blank));
     markDirty();
   };
 
@@ -470,21 +487,7 @@ export default function ChannelAttributesWorkspace({
               </div>
             </div>
             <div className={styles['workspace__detail-trailing']}>
-              {creating ? (
-                <div className={styles['workspace__create-actions']}>
-                  <Button emphasis="Tertiary" size="Small" onClick={backToList}>
-                    Cancel
-                  </Button>
-                  <Button
-                    emphasis="Primary"
-                    size="Small"
-                    disabled={!createEnabled}
-                    onClick={commitCreate}
-                  >
-                    Create attribute
-                  </Button>
-                </div>
-              ) : (
+              {!creating &&
                 isSourceOwned(active) &&
                 active.source.state && (
                   <SyncPill
@@ -492,8 +495,7 @@ export default function ChannelAttributesWorkspace({
                     system={active.source.system}
                     size="Small"
                   />
-                )
-              )}
+                )}
             </div>
           </div>
 
@@ -544,12 +546,33 @@ export default function ChannelAttributesWorkspace({
               nameRef.current = el;
             }}
           />
+
+          {createFooter.rendered && (
+            <div
+              className={[
+                styles['workspace__floating-footer'],
+                createFooter.exiting ? styles['workspace__floating-footer--exiting'] : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+            >
+              <Button emphasis="Tertiary" onClick={backToList}>
+                Cancel
+              </Button>
+              <Button
+                emphasis="Primary"
+                disabled={!createEnabled}
+                onClick={commitCreate}
+              >
+                Create attribute
+              </Button>
+            </div>
+          )}
         </>
       ) : (
         <>
           <div className={styles['workspace__list-header']}>
             <h3 className={styles['workspace__list-title']}>{CHANNEL_CATALOG_TITLE}</h3>
-            <p className={styles['workspace__list-sub']}>{CHANNEL_ATTRIBUTES_INTRO}</p>
           </div>
           <CatalogListing
             attributes={attributes}

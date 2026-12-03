@@ -16,23 +16,42 @@ import AdminNotifyDmView from '@/pages/AttributeHubTeamSettings/AdminNotifyDmVie
 import ChannelAttributesView from '@/pages/AttributeHubTeamSettings/ChannelAttributesView';
 import ChannelClassificationBanner from '@/pages/AttributeHubTeamSettings/ChannelClassificationBanner';
 import ChannelSettingsModal from '@/pages/AttributeHubTeamSettings/ChannelSettingsModal';
-import UnarchiveChannelView from '@/pages/AttributeHubTeamSettings/UnarchiveChannelView';
+import UnarchiveChannelView, {
+  type UnarchiveChannelVariant,
+} from '@/pages/AttributeHubTeamSettings/UnarchiveChannelView';
 import { CHANNEL_VIEW_FIGMA_SEED } from '@/pages/AttributeHubTeamSettings/channelViewData';
 import {
   clearChannelAttributeDetailParams,
   clearChannelNewAttributeParams,
   syncChannelAttributeDetailParams,
+  syncChannelAttributesTabParams,
   syncChannelNewAttributeParams,
 } from '@/pages/AttributeHubTeamSettings/channelData';
 import { THREAD_ROOT, type ThreadDemoPost } from '@/pages/AttributeHubTeamSettings/postViewData';
 import styles from './ChannelAttributesChannelView.module.scss';
 
-type ChannelViewScene = 'channel-view' | 'bot-message' | 'unarchive-modal';
+type ChannelViewScene =
+  | 'channel-view'
+  | 'bot-message'
+  | 'bot-created'
+  | 'unarchive-plain'
+  | 'unarchive-modal'
+  | 'unarchive-error'
+  | 'unarchive-flagged';
+
+const ROLE_SCENES = [
+  { id: 'admin', label: 'Channel admin' },
+  { id: 'member', label: 'Member' },
+] as const;
 
 const VIEW_SCENES = [
   { id: 'channel-view', label: 'Channel view' },
   { id: 'bot-message', label: 'Bot message' },
-  { id: 'unarchive-modal', label: 'Unarchive modal' },
+  { id: 'bot-created', label: 'New channel' },
+  { id: 'unarchive-plain', label: 'Unarchive plain' },
+  { id: 'unarchive-modal', label: 'Unarchive fields' },
+  { id: 'unarchive-error', label: 'Unarchive error' },
+  { id: 'unarchive-flagged', label: 'Unarchive flagged' },
 ] as const;
 
 const HEADER_LAYOUT_SCENES = [
@@ -66,9 +85,38 @@ const FIGMA_LEONARD_POST: ThreadDemoPost = {
 };
 
 function parseSceneId(id: string | null): ChannelViewScene {
-  if (id === 'bot-message') return 'bot-message';
-  if (id === 'unarchive-modal') return 'unarchive-modal';
-  return 'channel-view';
+  switch (id) {
+    case 'bot-message':
+    case 'bot-created':
+    case 'unarchive-plain':
+    case 'unarchive-modal':
+    case 'unarchive-error':
+    case 'unarchive-flagged':
+      return id;
+    default:
+      return 'channel-view';
+  }
+}
+
+function unarchiveVariant(scene: ChannelViewScene): UnarchiveChannelVariant | null {
+  switch (scene) {
+    case 'unarchive-plain':
+      return 'plain';
+    case 'unarchive-modal':
+      return 'fields';
+    case 'unarchive-error':
+      return 'error';
+    case 'unarchive-flagged':
+      return 'flagged';
+    case 'channel-view':
+    case 'bot-message':
+    case 'bot-created':
+      return null;
+    default: {
+      const exhaustive: never = scene;
+      return exhaustive;
+    }
+  }
 }
 
 /**
@@ -91,7 +139,18 @@ export default function ChannelAttributesChannelView() {
   const [showBookmarksBar, setShowBookmarksBar] = useState(true);
   const [headerAttributeLayout, setHeaderAttributeLayout] =
     useState<HeaderLayout>('inline');
-  const [rhsPanel, setRhsPanel] = useState<RhsPanel>('thread');
+  const [rhsPanel, setRhsPanel] = useState<RhsPanel>(() =>
+    searchParams.get('rhs') === 'info' ? 'info' : 'thread',
+  );
+  const [focusChannelName, setFocusChannelName] = useState<string | null>(() =>
+    searchParams.get('channel'),
+  );
+  const [labeledChannels, setLabeledChannels] = useState<string[]>([]);
+  const markClassificationSet = useCallback((channelName: string) => {
+    setLabeledChannels((current) =>
+      current.includes(channelName) ? current : [...current, channelName],
+    );
+  }, []);
   const [channelSettingsOpen, setChannelSettingsOpen] = useState(false);
   const [channelSettingsSession, setChannelSettingsSession] = useState(0);
 
@@ -116,20 +175,53 @@ export default function ChannelAttributesChannelView() {
     [setSearchParams],
   );
 
+  const role = searchParams.get('role') === 'member' ? 'member' : 'admin';
+  const handleRoleChange = useCallback(
+    (id: string) => {
+      setSearchParams(
+        (prev) => {
+          const nextParams = new URLSearchParams(prev);
+          if (id === 'member') nextParams.set('role', 'member');
+          else nextParams.delete('role');
+          return nextParams;
+        },
+        { replace: true },
+      );
+    },
+    [setSearchParams],
+  );
+
   useLayoutEffect(() => {
     setCenterSlot(
-      <SceneSwitcher
-        scenes={[...VIEW_SCENES]}
-        activeId={scene}
-        onChange={handleSceneChange}
-        ariaLabel="Channel attributes views"
-      />,
+      <div className={styles['scene__switchers']}>
+        <SceneSwitcher
+          scenes={[...VIEW_SCENES]}
+          activeId={scene}
+          onChange={handleSceneChange}
+          ariaLabel="Channel attributes views"
+        />
+        {scene === 'channel-view' && (
+          <SceneSwitcher
+            label="Viewing as"
+            scenes={[...ROLE_SCENES]}
+            activeId={role}
+            onChange={handleRoleChange}
+            ariaLabel="Viewer role"
+          />
+        )}
+      </div>,
     );
     return () => setCenterSlot(null);
-  }, [scene, handleSceneChange, setCenterSlot]);
+  }, [scene, handleSceneChange, role, handleRoleChange, setCenterSlot]);
 
   const openChannelNewAttribute = useCallback(() => {
     syncChannelNewAttributeParams();
+    setChannelSettingsSession((current) => current + 1);
+    setChannelSettingsOpen(true);
+  }, []);
+
+  const openChannelManageAttributes = useCallback(() => {
+    syncChannelAttributesTabParams();
     setChannelSettingsSession((current) => current + 1);
     setChannelSettingsOpen(true);
   }, []);
@@ -146,20 +238,52 @@ export default function ChannelAttributesChannelView() {
     setChannelSettingsOpen(false);
   }, []);
 
-  if (scene === 'bot-message') {
-    return (
-      <div className={styles['scene']}>
-        <AdminNotifyDmView />
-      </div>
+  const openChannelFromBot = (channelName: string) => {
+    setFocusChannelName(channelName);
+    setRhsPanel('info');
+    setScene('channel-view');
+    setSearchParams(
+      (prev) => {
+        const nextParams = new URLSearchParams(prev);
+        nextParams.delete('view');
+        nextParams.set('channel', channelName);
+        nextParams.set('rhs', 'info');
+        return nextParams;
+      },
+      { replace: true },
     );
-  }
+  };
 
-  if (scene === 'unarchive-modal') {
-    return <UnarchiveChannelView />;
+  const unarchive = unarchiveVariant(scene);
+  if (unarchive) {
+    return <UnarchiveChannelView key={scene} variant={unarchive} />;
   }
 
   return (
-    <div className={styles['scene']}>
+    <>
+    <div
+      className={styles['scene']}
+      hidden={scene !== 'bot-message'}
+    >
+      <AdminNotifyDmView
+        labeledChannels={labeledChannels}
+        onOpenChannel={openChannelFromBot}
+      />
+    </div>
+    <div
+      className={styles['scene']}
+      hidden={scene !== 'bot-created'}
+    >
+      <AdminNotifyDmView
+        variant="created-channel"
+        labeledChannels={labeledChannels}
+        onOpenChannel={openChannelFromBot}
+      />
+    </div>
+    <div
+      className={styles['scene']}
+      hidden={scene !== 'channel-view'}
+    >
       <div className={styles['scene__settings']} ref={settingsTriggerRef}>
         <IconButton
           aria-label="Display settings"
@@ -247,11 +371,12 @@ export default function ChannelAttributesChannelView() {
 
       <div className={styles['scene__viewport']}>
         <ChannelAttributesView
-          key={`${rhsPanel}-${headerAttributeLayout}`}
+          key={`${rhsPanel}-${headerAttributeLayout}-${focusChannelName ?? 'default'}-${searchParams.get('create') ?? ''}`}
           initialChannelSeed={CHANNEL_VIEW_FIGMA_SEED}
           initialLeonardPost={FIGMA_LEONARD_POST}
+          focusChannelName={focusChannelName ?? undefined}
           initialInfoSidebarOpen={rhsPanel === 'info'}
-          initialThreadOpen={rhsPanel === 'thread'}
+          initialThreadOpen={rhsPanel === 'thread' && !focusChannelName}
           bannerVisibility={{
             channel: showChannelBanner,
             reply: showReplyBanner,
@@ -270,6 +395,10 @@ export default function ChannelAttributesChannelView() {
           }
           onCreateAttribute={openChannelNewAttribute}
           onEditAttribute={openChannelEditAttribute}
+          onManageAttributes={openChannelManageAttributes}
+          canManageAttributes={role === 'admin'}
+          onClassificationSet={markClassificationSet}
+          initialCreateOpen={searchParams.get('create') === '1'}
         />
       </div>
 
@@ -291,5 +420,6 @@ export default function ChannelAttributesChannelView() {
         </div>
       )}
     </div>
+    </>
   );
 }

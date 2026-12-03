@@ -1,32 +1,43 @@
-import { useMemo, useRef, useState, type RefObject } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type RefObject,
+} from 'react';
+import { createPortal } from 'react-dom';
 import PlusIcon from '@mattermost/compass-icons/components/plus';
-import Chip from '@/components/ui/Chip/Chip';
-import FixedPopoverMenu from '@/components/ui/FixedPopoverMenu/FixedPopoverMenu';
+import Button from '@/components/ui/Button/Button';
 import Icon from '@/components/ui/Icon/Icon';
-import MenuItem from '@/components/ui/MenuItem/MenuItem';
 import MessageInput from '@/components/ui/MessageInput';
-import Tooltip from '@/components/ui/Tooltip/Tooltip';
-import PopoverMenu from '@/components/ui/PopoverMenu/PopoverMenu';
 import {
   postDisplayIncludes,
-  takesValueListForType,
   type DisplayWhere,
   type HubAttribute,
 } from '@/pages/AttributeManagementHub/hubData';
-import ClassificationPill from '@/pages/attribute-system/ClassificationPill';
+import ComposerAttributeChip from './ComposerAttributeChip';
+import {
+  buildInitialComposer,
+  emptyComposerValue,
+  isEmptyComposerValue,
+  isRequiredPostAttribute,
+  serializeComposerValue,
+  type ComposerAttributeSeed,
+  type ComposerAttributeValue,
+} from './composerAttributeValue';
 import {
   PostAttributeAddMenu,
   defaultValueForPostAttribute,
 } from './postAttributeAddMenu';
 import {
-  CLASSIFICATION_PICKER_OPTIONS,
   channelDefaultValueId,
   isClassificationAtOrBelow,
   isPostAttributeLocked,
   postBinding,
   postScopedAttributes,
   resolvePostShowWhere,
-  valueLabel,
 } from './postViewData';
 import styles from './ThreadReplyMessageInput.module.scss';
 
@@ -38,183 +49,40 @@ export interface ThreadReplyMessageInputProps {
   /** Channel classification ceiling — authors may only pick this or lower. */
   channelClassificationValueId?: string;
   onCreateAttribute?: () => void;
+  /** Shown as "Manage attributes" in the + menu when the viewer may manage them. */
+  onManageAttributes?: () => void;
+  /** Open the + attributes menu on first render (demo deep-link). */
+  defaultMenuOpen?: boolean;
+  /**
+   * Optional example chips on first render. Required composer attributes
+   * are attached with or without this list, unless `attachRequired` is false.
+   */
+  initialAttributes?: ComposerAttributeSeed[];
+  /**
+   * When false, the channel has no required attributes, so the composer
+   * starts with none attached and added chips do not block send.
+   */
+  attachRequired?: boolean;
   onPost?: (payload: {
     body: string;
     attachedIds: string[];
     valuesById: Record<string, string>;
   }) => void;
+  /** Message text on first render (editing an existing post). */
+  initialDraft?: string;
+  /**
+   * Inline edit of a posted message: same chips and + Add as compose, with
+   * Cancel / Save under the box. Enter saves, Escape cancels.
+   */
+  editMode?: { onCancel: () => void };
+  /**
+   * `default` chips are 20px (Compass Tag Small: 2px / 6px, 12px text).
+   * `compact` keeps them at 18px with 10px text to match compact chips on posts.
+   */
+  chipDensity?: 'default' | 'compact';
 }
 
 type MenuAnchor = 'toolbar' | 'chip';
-
-function ComposerChipHint({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <span className={styles['thread-reply-input__chip-hint']}>
-      {children}
-      <span className={styles['thread-reply-input__chip-hint-bubble']} aria-hidden>
-        <Tooltip label={label} arrow="Bottom" />
-      </span>
-    </span>
-  );
-}
-
-function ComposerAttributeChip({
-  attribute,
-  valueId,
-  locked,
-  pickerOpen,
-  classificationMaxValueId,
-  onOpenPicker,
-  onClosePicker,
-  onPickValue,
-}: {
-  attribute: HubAttribute;
-  valueId: string;
-  locked: boolean;
-  pickerOpen: boolean;
-  classificationMaxValueId: string;
-  onOpenPicker: () => void;
-  onClosePicker: () => void;
-  onPickValue: (nextValueId: string) => void;
-}) {
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const pending = !valueId;
-  const label = pending ? attribute.name : valueLabel(attribute, valueId);
-
-  const pickValue = (nextValueId: string) => {
-    onPickValue(nextValueId);
-  };
-
-  const valueOptions =
-    attribute.id === 'classification'
-      ? CLASSIFICATION_PICKER_OPTIONS
-      : attribute.values;
-
-  if (attribute.id === 'classification' && !pending) {
-    const pill = <ClassificationPill valueId={valueId} label={label} />;
-
-    if (locked) {
-      return (
-        <ComposerChipHint label={attribute.name}>
-          <span className={styles['thread-reply-input__chip-static']}>{pill}</span>
-        </ComposerChipHint>
-      );
-    }
-
-    return (
-      <ComposerChipHint label={attribute.name}>
-        <>
-          <button
-            ref={triggerRef}
-            type="button"
-            className={styles['thread-reply-input__chip-trigger']}
-            aria-haspopup="menu"
-            aria-expanded={pickerOpen}
-            aria-label={`${attribute.name}: ${label}`}
-            onClick={() => (pickerOpen ? onClosePicker() : onOpenPicker())}
-          >
-            {pill}
-          </button>
-          <FixedPopoverMenu
-            open={pickerOpen}
-            onClose={onClosePicker}
-            anchorRef={triggerRef}
-            align="start"
-            minWidthFloor={200}
-          >
-            <PopoverMenu>
-              {CLASSIFICATION_PICKER_OPTIONS.map((option) => {
-                const aboveCeiling = !isClassificationAtOrBelow(
-                  option.id,
-                  classificationMaxValueId,
-                );
-                return (
-                  <MenuItem
-                    key={option.id}
-                    label={option.label}
-                    leadingElement={false}
-                    trailingElement={option.id === valueId}
-                    disabled={aboveCeiling}
-                    onClick={() => pickValue(option.id)}
-                  />
-                );
-              })}
-            </PopoverMenu>
-          </FixedPopoverMenu>
-        </>
-      </ComposerChipHint>
-    );
-  }
-
-  const chipContent = (
-    <span className={styles['thread-reply-input__chip-value']}>{label}</span>
-  );
-
-  if (locked) {
-    return (
-      <ComposerChipHint label={attribute.name}>
-        <Chip size="Small" className={styles['thread-reply-input__value-chip']}>
-          {chipContent}
-        </Chip>
-      </ComposerChipHint>
-    );
-  }
-
-  return (
-    <ComposerChipHint label={attribute.name}>
-      <>
-        <button
-          ref={triggerRef}
-          type="button"
-          className={styles['thread-reply-input__chip-trigger']}
-          aria-haspopup="menu"
-          aria-expanded={pickerOpen}
-          aria-label={
-            pending
-              ? `Select value for ${attribute.name}`
-              : `${attribute.name}: ${label}`
-          }
-          onClick={() => (pickerOpen ? onClosePicker() : onOpenPicker())}
-        >
-          <Chip as="div" size="Small" className={styles['thread-reply-input__value-chip']}>
-            {chipContent}
-          </Chip>
-        </button>
-        <FixedPopoverMenu
-          open={pickerOpen}
-          onClose={onClosePicker}
-          anchorRef={triggerRef}
-          align="start"
-          minWidthFloor={180}
-        >
-          <PopoverMenu>
-            {valueOptions.map((value) => (
-              <MenuItem
-                key={value.id}
-                label={value.label}
-                leadingElement={false}
-                trailingElement={value.id === valueId}
-                onClick={() => pickValue(value.id)}
-              />
-            ))}
-          </PopoverMenu>
-        </FixedPopoverMenu>
-      </>
-    </ComposerChipHint>
-  );
-}
-
-function attributeNeedsValuePicker(attribute: HubAttribute): boolean {
-  if (attribute.id === 'classification') return true;
-  if (takesValueListForType(attribute.type)) return true;
-  return attribute.values.length > 0;
-}
 
 export default function ThreadReplyMessageInput({
   placeholder = 'Write to channel…',
@@ -222,23 +90,62 @@ export default function ThreadReplyMessageInput({
   postAttributes,
   showWhereById = {},
   channelClassificationValueId,
-  onCreateAttribute,
+  onManageAttributes,
+  defaultMenuOpen = false,
+  initialAttributes,
+  attachRequired = true,
   onPost,
+  initialDraft = '',
+  editMode,
+  chipDensity = 'default',
 }: ThreadReplyMessageInputProps) {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [menuAnchor, setMenuAnchor] = useState<MenuAnchor>('toolbar');
-  const [attachedIds, setAttachedIds] = useState<string[]>([]);
-  const [valuesById, setValuesById] = useState<Record<string, string>>({});
-  const [openPickerId, setOpenPickerId] = useState<string | null>(null);
-  /** Attribute waiting on a value choice — dismiss without a value removes it. */
-  const [, setPendingPickId] = useState<string | null>(null);
-  const toolbarTriggerRef = useRef<HTMLButtonElement>(null);
-  const chipAddTriggerRef = useRef<HTMLButtonElement>(null);
-
   const classificationCeiling =
     channelClassificationValueId ??
     channelDefaultValueId('classification') ??
     's';
+  const attributeSource = postAttributes ?? postScopedAttributes();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuAnchor, setMenuAnchor] = useState<MenuAnchor>('toolbar');
+  const [attachedIds, setAttachedIds] = useState<string[]>(
+    () =>
+      buildInitialComposer(
+        initialAttributes,
+        attributeSource,
+        classificationCeiling,
+        showWhereById,
+        attachRequired,
+      ).ids,
+  );
+  const [valuesById, setValuesById] = useState<
+    Record<string, ComposerAttributeValue>
+  >(
+    () =>
+      buildInitialComposer(
+        initialAttributes,
+        attributeSource,
+        classificationCeiling,
+        showWhereById,
+        attachRequired,
+      ).values,
+  );
+  const [openPickerId, setOpenPickerId] = useState<string | null>(null);
+  const [draft, setDraft] = useState(initialDraft);
+  const [sendBlocked, setSendBlocked] = useState(false);
+  const ignoreDraftClear = useRef(false);
+  const toolbarTriggerRef = useRef<HTMLButtonElement>(null);
+  const chipAddTriggerRef = useRef<HTMLButtonElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  // The chip row lives inside the message box, above the text, the way the
+  // message priority label does. MessageInput has no slot for it, so the row
+  // is portaled into the box body and ordered first there.
+  const [boxBody, setBoxBody] = useState<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    setBoxBody(
+      rootRef.current?.querySelector<HTMLElement>(
+        '[class*="message-input__body"]',
+      ) ?? null,
+    );
+  }, []);
 
   const menuAnchorRef: RefObject<HTMLElement | null> =
     menuAnchor === 'chip' ? chipAddTriggerRef : toolbarTriggerRef;
@@ -269,10 +176,18 @@ export default function ThreadReplyMessageInput({
     return list;
   }, [attributeById, showWhereById]);
 
-  const visibleAttachedIds = useMemo(
-    () => attachedIds.filter((attributeId) => attributeById.has(attributeId)),
-    [attachedIds, attributeById],
-  );
+  const visibleAttachedIds = useMemo(() => {
+    const order = new Map(
+      composableAttributes.map((attribute, index) => [attribute.id, index]),
+    );
+    return attachedIds
+      .filter((attributeId) => attributeById.has(attributeId))
+      .sort(
+        (a, b) =>
+          (order.get(a) ?? Number.MAX_SAFE_INTEGER) -
+          (order.get(b) ?? Number.MAX_SAFE_INTEGER),
+      );
+  }, [attachedIds, attributeById, composableAttributes]);
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -282,11 +197,60 @@ export default function ThreadReplyMessageInput({
     setMenuOpen(true);
   };
 
+  useEffect(() => {
+    if (defaultMenuOpen) openAddMenu('toolbar');
+    // Mount-only: deep-link opens the menu once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const attributeIsRequired = useCallback(
+    (attribute: HubAttribute) =>
+      attachRequired && isRequiredPostAttribute(attribute),
+    [attachRequired],
+  );
+
+  const missingRequired = useMemo(() => {
+    const names: string[] = [];
+    for (const attributeId of visibleAttachedIds) {
+      const attribute = attributeById.get(attributeId);
+      const value = valuesById[attributeId];
+      if (!attribute || !attributeIsRequired(attribute)) continue;
+      if (!value || isEmptyComposerValue(value)) names.push(attribute.name);
+    }
+    return names;
+  }, [attributeById, attributeIsRequired, valuesById, visibleAttachedIds]);
+
+  useEffect(() => {
+    if (missingRequired.length === 0) setSendBlocked(false);
+  }, [missingRequired.length]);
+
+  /**
+   * After a send, start the next message the way the composer first loads:
+   * optional attributes are cleared, required ones are attached again.
+   */
   const clearComposerAttributes = () => {
-    setAttachedIds([]);
-    setValuesById({});
+    const fresh = buildInitialComposer(
+      undefined,
+      attributeSource,
+      classificationCeiling,
+      showWhereById,
+      attachRequired,
+    );
+    setAttachedIds(fresh.ids);
+    setValuesById(fresh.values);
     setOpenPickerId(null);
-    setPendingPickId(null);
+    setSendBlocked(false);
+  };
+
+  const detachAttribute = (attributeId: string) => {
+    setAttachedIds((ids) => ids.filter((id) => id !== attributeId));
+    setValuesById((current) => {
+      if (!(attributeId in current)) return current;
+      const next = { ...current };
+      delete next[attributeId];
+      return next;
+    });
+    setOpenPickerId((current) => (current === attributeId ? null : current));
   };
 
   const pickAttribute = (attributeId: string) => {
@@ -304,75 +268,98 @@ export default function ThreadReplyMessageInput({
     setAttachedIds((current) => [...current, attributeId]);
 
     if (systemProperty) {
-      // Channel default is pre-selected; menu opens so they can pick a lower level.
       setValuesById((current) => ({
         ...current,
-        [attributeId]: classificationCeiling,
+        [attributeId]: { kind: 'single', valueId: classificationCeiling },
       }));
-      setPendingPickId(null);
       setOpenPickerId(attributeId);
       return;
     }
 
     if (valueLocked) {
+      const valueId = defaultValueForPostAttribute(attribute);
       setValuesById((current) => ({
         ...current,
-        [attributeId]: defaultValueForPostAttribute(attribute),
+        [attributeId]: { kind: 'single', valueId },
       }));
       return;
     }
 
-    if (!attributeNeedsValuePicker(attribute)) {
-      // Free-text types: attach without a value picker.
-      setValuesById((current) => ({ ...current, [attributeId]: '' }));
-      return;
-    }
-
-    // Attribute → value: attach pending, open value menu immediately.
-    setValuesById((current) => ({ ...current, [attributeId]: '' }));
-    setPendingPickId(attributeId);
+    setValuesById((current) => ({
+      ...current,
+      [attributeId]: emptyComposerValue(attribute),
+    }));
     setOpenPickerId(attributeId);
   };
 
-  const confirmValue = (attributeId: string, valueId: string) => {
+  const commitValue = (attributeId: string, value: ComposerAttributeValue) => {
+    const attribute = attributeById.get(attributeId);
+    if (!attribute) return;
     if (
-      attributeId === 'classification' &&
-      !isClassificationAtOrBelow(valueId, classificationCeiling)
+      attribute.id === 'classification' &&
+      value.kind === 'single' &&
+      !isClassificationAtOrBelow(value.valueId, classificationCeiling)
     ) {
       return;
     }
-    setPendingPickId((current) => (current === attributeId ? null : current));
-    setValuesById((current) => ({ ...current, [attributeId]: valueId }));
+    if (isEmptyComposerValue(value) && !attributeIsRequired(attribute)) {
+      detachAttribute(attributeId);
+      return;
+    }
+    setValuesById((current) => ({ ...current, [attributeId]: value }));
     setOpenPickerId((current) => (current === attributeId ? null : current));
   };
 
-  const closeValuePicker = (attributeId: string) => {
+  const dismissEditor = (
+    attributeId: string,
+    next?: ComposerAttributeValue,
+  ) => {
     setOpenPickerId((current) => (current === attributeId ? null : current));
-    setPendingPickId((pending) => {
-      if (pending !== attributeId) return pending;
-      setAttachedIds((ids) => ids.filter((id) => id !== attributeId));
-      setValuesById((vals) => {
-        if (vals[attributeId]) return vals;
-        const next = { ...vals };
-        delete next[attributeId];
-        return next;
-      });
-      return null;
-    });
+    const attribute = attributeById.get(attributeId);
+    if (!attribute) return;
+    const value =
+      next ?? valuesById[attributeId] ?? emptyComposerValue(attribute);
+    if (isEmptyComposerValue(value) && !attributeIsRequired(attribute)) {
+      detachAttribute(attributeId);
+      return;
+    }
+    setValuesById((current) => ({ ...current, [attributeId]: value }));
   };
 
   const handleSend = (body: string) => {
-    const confirmedIds = attachedIds.filter((id) => Boolean(valuesById[id]));
+    if (missingRequired.length > 0) {
+      ignoreDraftClear.current = true;
+      setSendBlocked(true);
+      const firstMissing = visibleAttachedIds.find((attributeId) => {
+        const attribute = attributeById.get(attributeId);
+        const value = valuesById[attributeId];
+        return (
+          attribute != null &&
+          attributeIsRequired(attribute) &&
+          (!value || isEmptyComposerValue(value))
+        );
+      });
+      if (firstMissing) setOpenPickerId(firstMissing);
+      return;
+    }
+
+    const confirmedIds = visibleAttachedIds.filter((id) => {
+      const value = valuesById[id];
+      return value != null && !isEmptyComposerValue(value);
+    });
     const confirmedValues: Record<string, string> = {};
     for (const id of confirmedIds) {
-      confirmedValues[id] = valuesById[id];
+      const value = valuesById[id];
+      if (value) confirmedValues[id] = serializeComposerValue(value);
     }
     onPost?.({
       body,
       attachedIds: confirmedIds,
       valuesById: confirmedValues,
     });
+    if (editMode) return;
     clearComposerAttributes();
+    setDraft('');
   };
 
   const addChipButton = (
@@ -402,27 +389,48 @@ export default function ThreadReplyMessageInput({
           const binding = attribute ? postBinding(attribute) : undefined;
           if (!attribute || !binding) return null;
 
-          const valueId = valuesById[attributeId] ?? '';
+          const value =
+            valuesById[attributeId] ?? emptyComposerValue(attribute);
           const systemProperty = attribute.id === 'classification';
           const locked =
             !systemProperty && isPostAttributeLocked(attribute, binding);
-          const pickerOpen = openPickerId === attributeId;
 
           return (
             <ComposerAttributeChip
               key={attributeId}
               attribute={attribute}
-              valueId={valueId}
+              value={value}
               locked={locked}
-              pickerOpen={pickerOpen}
+              required={attributeIsRequired(attribute)}
+              invalid={
+                sendBlocked &&
+                attributeIsRequired(attribute) &&
+                isEmptyComposerValue(value)
+              }
+              pickerOpen={openPickerId === attributeId}
               classificationMaxValueId={classificationCeiling}
               onOpenPicker={() => setOpenPickerId(attributeId)}
-              onClosePicker={() => closeValuePicker(attributeId)}
-              onPickValue={(next) => confirmValue(attributeId, next)}
+              onDismiss={(next) => dismissEditor(attributeId, next)}
+              onChange={(next) =>
+                setValuesById((current) => ({
+                  ...current,
+                  [attributeId]: next,
+                }))
+              }
+              onCommit={(next) => commitValue(attributeId, next)}
+              onRemove={() => detachAttribute(attributeId)}
             />
           );
         })}
         {addChipButton}
+        {sendBlocked && missingRequired.length > 0 && (
+          <p
+            className={styles['thread-reply-input__required-note']}
+            role="alert"
+          >
+            Select a value for {missingRequired.join(' and ')} before sending.
+          </p>
+        )}
       </div>
     ) : undefined;
 
@@ -440,16 +448,83 @@ export default function ThreadReplyMessageInput({
     </button>
   );
 
+  // Inline edit: Enter saves, Escape cancels (Shift+Enter adds a line).
+  const editInputRef = useRef<HTMLTextAreaElement>(null);
+  const editKeyHandlerRef = useRef<(event: KeyboardEvent) => void>(() => {});
+  editKeyHandlerRef.current = (event: KeyboardEvent) => {
+    if (!editMode) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      editMode.onCancel();
+      return;
+    }
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      handleSend(draft);
+    }
+  };
+  useEffect(() => {
+    const input = editInputRef.current;
+    if (!editMode || !input) return undefined;
+    const onKeyDown = (event: KeyboardEvent) =>
+      editKeyHandlerRef.current(event);
+    input.addEventListener('keydown', onKeyDown);
+    return () => input.removeEventListener('keydown', onKeyDown);
+  }, [editMode]);
+
+  // Matches the shipped inline edit footer: Save, Cancel, then the key hint.
+  const editFooter = editMode ? (
+    <div className={styles['thread-reply-input__edit-footer']}>
+      <Button emphasis="Primary" onClick={() => handleSend(draft)}>
+        Save
+      </Button>
+      <Button emphasis="Secondary" onClick={editMode.onCancel}>
+        Cancel
+      </Button>
+      <span className={styles['thread-reply-input__edit-hint']}>
+        <strong>ENTER</strong> to Save, <strong>ESC</strong> to Cancel
+      </span>
+    </div>
+  ) : null;
+
   return (
-    <>
-      {composerHeader}
+    <div
+      className={[
+        editMode
+          ? styles['thread-reply-input__edit']
+          : styles['thread-reply-input__contents'],
+        chipDensity === 'compact'
+          ? styles['thread-reply-input--compact-chips']
+          : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      ref={rootRef}
+      data-tour-focus={editMode ? 'post-inline-edit' : undefined}
+    >
       <MessageInput
         placeholder={placeholder}
         width={width}
-        stackedBelowRail={Boolean(composerHeader)}
         leadingActions={addAttributeTrigger}
+        inputRef={editMode ? editInputRef : undefined}
+        value={onPost ? draft : undefined}
+        onChange={
+          onPost
+            ? (next: string) => {
+                if (ignoreDraftClear.current && next === '') {
+                  ignoreDraftClear.current = false;
+                  return;
+                }
+                setDraft(next);
+                if (sendBlocked && missingRequired.length === 0) {
+                  setSendBlocked(false);
+                }
+              }
+            : undefined
+        }
         onSend={onPost ? handleSend : undefined}
       />
+      {composerHeader && boxBody ? createPortal(composerHeader, boxBody) : null}
 
       <PostAttributeAddMenu
         open={menuOpen}
@@ -458,8 +533,11 @@ export default function ThreadReplyMessageInput({
         attachedIds={attachedIds}
         attributes={composableAttributes}
         onPickAttribute={pickAttribute}
-        onCreateNew={onCreateAttribute}
+        onManageAttributes={onManageAttributes}
+        align={editMode ? 'start' : 'end'}
+        side="above"
       />
-    </>
+      {editFooter}
+    </div>
   );
 }

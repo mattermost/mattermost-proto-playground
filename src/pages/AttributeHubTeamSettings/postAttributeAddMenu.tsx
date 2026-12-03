@@ -11,6 +11,7 @@ import MenuItem from '@/components/ui/MenuItem/MenuItem';
 import PopoverMenu, {
   PopoverMenuDivider,
   PopoverMenuGroup,
+  PopoverMenuGroupTitle,
   PopoverMenuScroll,
 } from '@/components/ui/PopoverMenu/PopoverMenu';
 import SearchInput from '@/components/ui/SearchInput/SearchInput';
@@ -102,10 +103,10 @@ export function buildAvailablePostAttributeItems(
   return items;
 }
 
-export function filterPostAttributeMenuItems(
-  items: PostAttributeMenuItem[],
+export function filterPostAttributeMenuItems<T extends PostAttributeMenuItem>(
+  items: T[],
   query: string,
-): PostAttributeMenuItem[] {
+): T[] {
   const normalized = query.trim().toLowerCase();
   if (!normalized) return items;
   return items.filter((item) => item.label.toLowerCase().includes(normalized));
@@ -164,6 +165,8 @@ export interface PostAttributeAddMenuProps {
   attachedIds: string[];
   onPickAttribute: (attributeId: string) => void;
   onCreateNew?: () => void;
+  /** Viewer can manage attributes — adds a "Manage attributes" footer link. */
+  onManageAttributes?: () => void;
   attributes?: HubAttribute[];
   /** When set, shows current attribute values and an Attributes header. */
   post?: ThreadDemoPost;
@@ -176,6 +179,8 @@ export interface PostAttributeAddMenuProps {
   readOnly?: boolean;
   /** Horizontal anchor — use `end` in narrow RHS so the menu extends leftward. */
   align?: FixedPopoverAlign;
+  /** Composer menus open upward so the window edge does not clip them. */
+  side?: 'above' | 'below';
 }
 
 export function PostAttributeAddMenu({
@@ -185,11 +190,13 @@ export function PostAttributeAddMenu({
   attachedIds,
   onPickAttribute,
   onCreateNew,
+  onManageAttributes,
   attributes,
   post,
   onEditAttributes,
   readOnly = false,
   align = 'start',
+  side = 'below',
 }: PostAttributeAddMenuProps) {
   const [query, setQuery] = useState('');
 
@@ -240,6 +247,24 @@ export function PostAttributeAddMenu({
     onCreateNew?.();
   };
 
+  const handleManage = () => {
+    closeMenu();
+    onManageAttributes?.();
+  };
+
+  const showCreate = !!onCreateNew && !isReadOnly;
+  const showManage = !!onManageAttributes;
+
+  const manageLink = (
+    <button
+      type="button"
+      className={menuStyles['thread-reply-input__attr-menu-edit']}
+      onClick={handleManage}
+    >
+      Manage
+    </button>
+  );
+
   const handleEdit = () => {
     closeMenu();
     onEditAttributes?.();
@@ -251,6 +276,7 @@ export function PostAttributeAddMenu({
       onClose={closeMenu}
       anchorRef={anchorRef}
       align={align}
+      side={side}
       minWidthFloor={300}
       className={menuStyles['thread-reply-input__menu']}
     >
@@ -266,15 +292,18 @@ export function PostAttributeAddMenu({
               >
                 Attributes
               </span>
-              {onEditAttributes && (
-                <button
-                  type="button"
-                  className={menuStyles['thread-reply-input__attr-menu-edit']}
-                  onClick={handleEdit}
-                >
-                  Edit
-                </button>
-              )}
+              <span className={menuStyles['thread-reply-input__attr-menu-links']}>
+                {showManage && manageLink}
+                {onEditAttributes && (
+                  <button
+                    type="button"
+                    className={menuStyles['thread-reply-input__attr-menu-edit']}
+                    onClick={handleEdit}
+                  >
+                    Edit
+                  </button>
+                )}
+              </span>
             </div>
             <div
               className={menuStyles['thread-reply-input__attr-menu-divider']}
@@ -355,7 +384,11 @@ export function PostAttributeAddMenu({
               </p>
             )
           ) : filteredAvailable.length > 0 ? (
-            <PopoverMenuGroup aria-label="Available attributes">
+            <PopoverMenuGroup>
+              <div className={menuStyles['thread-reply-input__group-title-row']}>
+                <PopoverMenuGroupTitle>Attributes</PopoverMenuGroupTitle>
+                {showManage && manageLink}
+              </div>
               {filteredAvailable.map((item) => (
                 <MenuItem
                   key={item.id}
@@ -373,7 +406,7 @@ export function PostAttributeAddMenu({
           )}
         </PopoverMenuScroll>
 
-        {onCreateNew && !isReadOnly && (
+        {showCreate && (
           <>
             <PopoverMenuDivider />
             <button

@@ -124,4 +124,11 @@
     font-size: var(--font-size-75);
     line-height: var(--line-height-75);
   }
+
+  // Multiselect "Set …" menu: Done applies the checked values.
+  &__set-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: var(--spacing-xs) var(--spacing-l);
+  }
 }

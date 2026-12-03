@@ -253,12 +253,34 @@ export default function ValuesEditor({
   const linked = !!attribute.valuesLink;
   const editable = !sourceOwned && !locked && !linked;
 
-  if (attribute.type === 'Text') {
+  if (
+    attribute.type === 'Text' ||
+    attribute.type === 'Date' ||
+    attribute.type === 'User'
+  ) {
+    const notice =
+      attribute.type === 'Date'
+        ? {
+            title: 'Date values',
+            description:
+              'This attribute stores a calendar date — there is no value list to manage.',
+          }
+        : attribute.type === 'User'
+          ? {
+              title: 'Person values',
+              description:
+                'This attribute stores a person — there is no value list to manage.',
+            }
+          : {
+              title: 'Free-text values',
+              description:
+                'This attribute stores free text — there is no value list to manage. Policies match the exact string.',
+            };
     return (
       <SectionNotice
         type="Info"
-        title="Free-text values"
-        description="This attribute stores free text — there is no value list to manage. Policies match the exact string."
+        title={notice.title}
+        description={notice.description}
       />
     );
   }

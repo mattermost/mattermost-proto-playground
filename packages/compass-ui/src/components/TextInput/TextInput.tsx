@@ -145,6 +145,7 @@ const TextInput = forwardRef<HTMLInputElement, TextInputProps>(
               maxLength={maxLength}
               disabled={disabled}
               readOnly={readOnly}
+              tabIndex={readOnly ? -1 : undefined}
               aria-invalid={invalid ? true : undefined}
               aria-describedby={counterId}
               onFocus={handleFocus}

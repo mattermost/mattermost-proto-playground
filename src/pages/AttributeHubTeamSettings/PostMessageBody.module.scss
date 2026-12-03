@@ -1,0 +1,65 @@
+.post-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xxs);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-100);
+  line-height: var(--line-height-100);
+  color: var(--center-channel-color);
+  overflow-wrap: anywhere;
+
+  &__paragraph {
+    margin: 0;
+  }
+
+  /* Inline lead (e.g. name, chips, portion mark) at the start of line one. */
+  &__lead {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xxs);
+    margin-right: var(--spacing-xxs);
+    vertical-align: top;
+  }
+
+  &__list {
+    margin: 0;
+    padding-left: var(--spacing-l);
+    list-style: disc;
+  }
+
+  &__code {
+    padding: 1px var(--spacing-xxxxs);
+    border-radius: var(--radius-xs);
+    background: rgba(var(--center-channel-color-rgb), 0.08);
+    font-family: var(--font-family-mono, monospace);
+    font-size: 0.9em;
+  }
+
+  &__code-block {
+    margin: 0;
+    padding: var(--spacing-xs) var(--spacing-s);
+    border: 1px solid rgba(var(--center-channel-color-rgb), 0.16);
+    border-radius: var(--radius-s);
+    background: rgba(var(--center-channel-color-rgb), 0.04);
+    font-family: var(--font-family-mono, monospace);
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+    white-space: pre-wrap;
+  }
+
+  &__quote {
+    margin: 0;
+    padding-left: var(--spacing-s);
+    border-left: 3px solid rgba(var(--center-channel-color-rgb), 0.16);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+
+  &__link {
+    color: var(--link-color, var(--button-bg));
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}

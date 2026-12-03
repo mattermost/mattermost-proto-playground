@@ -9,6 +9,9 @@
   gap: var(--spacing-xxxs);
   max-width: 100%;
   padding: var(--spacing-xxxs) var(--spacing-xs);
+  // Transparent 1px border, as on Compass Chip Small, so a Small pill is the
+  // same 22px height as the value chips it sits next to.
+  border: 1px solid transparent;
   border-radius: var(--radius-s);
   font-family: var(--font-family-body);
   font-size: var(--font-size-25);
@@ -19,7 +22,32 @@
   color: #ffffff;
   white-space: nowrap;
 
+  // Compass Tag X-Small metrics: 16px tall, 10px text, 4px side padding.
+  &--x-small {
+    border: 0;
+    padding: 0 var(--spacing-xxxs);
+    line-height: var(--line-height-25);
+    letter-spacing: 0.1px;
+  }
+
+  // Chip Small with Compass's compact spacing (as Medium → Medium Compact):
+  // 2px top/bottom, 6px sides, 1px border → 18px tall, 10px text.
+  &--small-compact {
+    padding: var(--spacing-xxxxs) var(--spacing-xxs);
+  }
+
+  // Compass Tag Small metrics: 2px / 6px padding, 12px text on a 16px
+  // line, no border → 20px tall. Used for value chips on posts.
+  &--small-tag {
+    border: 0;
+    padding: var(--spacing-xxxxs) var(--spacing-xxs);
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-25);
+    letter-spacing: normal;
+  }
+
   &--medium {
+    border: 0;
     padding: 3px 10px;
     font-size: var(--font-size-100, 14px);
     line-height: 18px;
@@ -35,6 +63,17 @@
   &__label {
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  // Color-only marker for menus; always sits next to the level's text label.
+  &--dot {
+    display: inline-block;
+    flex-shrink: 0;
+    width: var(--spacing-s);
+    height: var(--spacing-s);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-full);
   }
 
   // ── Banner color scheme (TS orange · S red · C blue · CUI purple · U green) ──

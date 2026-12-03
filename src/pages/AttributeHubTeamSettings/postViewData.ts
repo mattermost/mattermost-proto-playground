@@ -9,7 +9,11 @@ import {
   type HubAttribute,
   type ResourceConfig,
 } from '@/pages/AttributeManagementHub/hubData';
+import avatarAikoTan from '@/assets/avatars/Aiko Tan.png';
+import avatarMarco from '@/assets/avatars/Marco Rinaldi.png';
+import avatarSofia from '@/assets/avatars/Sofia Bauer.png';
 import { CHANNEL_ATTRIBUTES } from './channelData';
+import { composerAssigneeById } from './composerAssignees';
 import { TEAM_ATTRIBUTES } from './teamData';
 
 export interface PostAttributeValue {
@@ -65,6 +69,12 @@ export interface ThreadDemoPost {
   body: string;
   attributes: PostAttributeValue[];
   customAttributes?: PostCustomAttribute[];
+  /** Sent by a bot account: a BOT tag follows the name. */
+  isBot?: boolean;
+  /** Message priority, shown as a tag after the timestamp. */
+  priority?: 'urgent' | 'important';
+  /** Minutes since midnight, for the consecutive-post grouping window. */
+  minutes?: number;
 }
 
 /** Channel defaults for #alpha-coordination — inherited when a post does not override. */
@@ -89,6 +99,102 @@ export const THREAD_ROOT: ThreadDemoPost = {
     { attributeId: 'engagement-tempo', valueId: 'et-surge', overridden: true },
   ],
 };
+
+const feedValue = (
+  attributeId: string,
+  valueId: string,
+): PostAttributeValue => ({ attributeId, valueId, overridden: true });
+
+const SOFIA_SITREP: PostAttributeValue[] = [
+  feedValue('classification', 's'),
+  feedValue('report-type', 'rt-sitrep'),
+  feedValue('mission-phase', 'mp-plan'),
+];
+
+/**
+ * Channel · thread feed before Leonard's post. Sofia's first two posts share
+ * author, window and values, so the second groups under the first; her third
+ * adds a caveat, so its header and values show again. Then a bot post and a
+ * post marked Urgent, whose tags sit before the values.
+ */
+export const CHANNEL_THREAD_FEED_BEFORE: ThreadDemoPost[] = [
+  {
+    id: 'feed-sofia-1',
+    author: 'Sofia Bauer',
+    avatarSrc: avatarSofia,
+    avatarAlt: 'Sofia Bauer',
+    timestamp: '09:12',
+    minutes: 552,
+    body: 'Morning SITREP is up. Convoy window holds for **0600Z**.',
+    attributes: SOFIA_SITREP,
+  },
+  {
+    id: 'feed-sofia-2',
+    author: 'Sofia Bauer',
+    avatarSrc: avatarSofia,
+    avatarAlt: 'Sofia Bauer',
+    timestamp: '09:13',
+    minutes: 553,
+    body: 'Route IRISH stays amber until the sweep at `0430Z` clears.',
+    attributes: SOFIA_SITREP,
+  },
+  {
+    id: 'feed-sofia-3',
+    author: 'Sofia Bauer',
+    avatarSrc: avatarSofia,
+    avatarAlt: 'Sofia Bauer',
+    timestamp: '09:15',
+    minutes: 555,
+    body: 'Releasable summary for coalition partners is in the ops log.',
+    attributes: [...SOFIA_SITREP, feedValue('caveat', 'cav-rel-gbr')],
+  },
+  {
+    id: 'feed-bot-1',
+    author: 'Convoy Tracker',
+    avatarSrc: '',
+    avatarAlt: 'Convoy Tracker',
+    isBot: true,
+    timestamp: '09:30',
+    minutes: 570,
+    body: 'Convoy ALPHA-3 checked in at waypoint 4. Next check-in at **1000Z**.',
+    attributes: [
+      feedValue('classification', 'cui'),
+      feedValue('report-type', 'rt-spot'),
+    ],
+  },
+  {
+    id: 'feed-marco-1',
+    author: 'Marco Rinaldi',
+    avatarSrc: avatarMarco,
+    avatarAlt: 'Marco Rinaldi',
+    priority: 'urgent',
+    timestamp: '09:41',
+    minutes: 581,
+    body: 'Route IRISH is closed until the sweep clears. Hold all convoys on TAMPA.',
+    attributes: [
+      feedValue('classification', 's'),
+      feedValue('report-type', 'rt-spot'),
+      feedValue('engagement-tempo', 'et-surge'),
+    ],
+  },
+];
+
+/** Channel · thread feed after Leonard's post. */
+export const CHANNEL_THREAD_FEED_AFTER: ThreadDemoPost[] = [
+  {
+    id: 'feed-aiko-1',
+    author: 'Aiko Tan',
+    avatarSrc: avatarAikoTan,
+    avatarAlt: 'Aiko Tan',
+    timestamp: '10:22',
+    minutes: 622,
+    body: 'Who owns the `ALPHA` sync notes this week?',
+    attributes: [
+      feedValue('classification', 'c'),
+      feedValue('report-type', 'rt-intrep'),
+    ],
+  },
+];
 
 /** Attributes configured for Posts in this channel, in display order. */
 export function postScopedAttributes(extra: HubAttribute[] = []): HubAttribute[] {
@@ -201,9 +307,70 @@ export function classificationLabel(valueId: string): string {
   return CLASSIFICATION_LABELS[valueId] ?? '—';
 }
 
+const ISO_DATE_MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+] as const;
+
+/** `yyyy-mm-dd` → `4 Dec 2026`. Other strings pass through. */
+export function formatIsoDate(iso: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!match) return iso;
+  const month = ISO_DATE_MONTHS[Number(match[2]) - 1];
+  if (!month) return iso;
+  return `${Number(match[3])} ${month} ${match[1]}`;
+}
+
+/**
+ * Stands in for a value the viewer isn't read into. The server sends this
+ * instead of the real value; the UI shows "Restricted" and never the old value.
+ */
+export const RESTRICTED_VALUE_ID = '__restricted__';
+
+export function isRestrictedValue(valueId: string): boolean {
+  return valueId === RESTRICTED_VALUE_ID;
+}
+
 export function valueLabel(attribute: HubAttribute, valueId: string): string {
+  if (isRestrictedValue(valueId)) return 'Restricted';
   if (attribute.id === 'classification') {
     return classificationLabel(valueId);
+  }
+  if (attribute.type === 'Date') {
+    return valueId ? formatIsoDate(valueId) : '—';
+  }
+  if (attribute.type === 'User') {
+    const ids = valueId
+      .split(',')
+      .map((id) => id.trim())
+      .filter(Boolean);
+    if (ids.length === 0) return '—';
+    return ids
+      .map((id) => composerAssigneeById(id)?.name ?? id)
+      .join(', ');
+  }
+  if (attribute.type === 'Text') {
+    return valueId.trim() || '—';
+  }
+  if (attribute.type === 'Multiselect') {
+    const labels = valueId
+      .split(',')
+      .map((id) => id.trim())
+      .filter(Boolean)
+      .map(
+        (id) => attribute.values.find((value) => value.id === id)?.label ?? id,
+      );
+    return labels.join(', ') || '—';
   }
   return attribute.values.find((value) => value.id === valueId)?.label ?? '—';
 }
@@ -434,6 +601,7 @@ export function buildPostAttributeInstance(
 export function addAttributeToPost(
   post: ThreadDemoPost,
   attributeId: string,
+  options: { startEmpty?: boolean } = {},
 ): ThreadDemoPost {
   if (post.attributes.some((row) => row.attributeId === attributeId)) {
     return post;
@@ -441,7 +609,10 @@ export function addAttributeToPost(
 
   const attribute = postScopedAttributes().find((item) => item.id === attributeId);
   const defaultVal = channelDefaultValueId(attributeId);
-  const valueId = defaultVal ?? attribute?.values[0]?.id ?? '';
+  // startEmpty: the author picks the value (no silent first-option default).
+  const valueId = options.startEmpty
+    ? (defaultVal ?? '')
+    : (defaultVal ?? attribute?.values[0]?.id ?? '');
 
   return {
     ...post,

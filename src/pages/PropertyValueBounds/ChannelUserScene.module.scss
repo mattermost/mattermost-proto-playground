@@ -1,0 +1,22 @@
+.scene {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+
+  &__reopen {
+    position: absolute;
+    right: var(--spacing-xl);
+    bottom: calc(var(--spacing-xxxl) * 2);
+    padding: var(--spacing-xs) var(--spacing-l);
+    border: 0;
+    border-radius: var(--radius-full);
+    background: var(--button-bg);
+    color: var(--button-color);
+    font-weight: var(--font-weight-semibold);
+    box-shadow: var(--elevation-3);
+    cursor: pointer;
+  }
+}
+

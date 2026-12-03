@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import CircleMultipleOutlineIcon from '@mattermost/compass-icons/components/circle-multiple-outline';
 import OpenInNewIcon from '@mattermost/compass-icons/components/open-in-new';
 import Modal from '@/components/ui/Modal/Modal';
 import Button from '@/components/ui/Button/Button';
@@ -156,6 +157,15 @@ export default function UnmarkedChannelsModal({
                   <tr key={channel.id}>
                     <td>
                       <span className={styles['unmarked__channel']}>
+                        {channel.sharedFrom && (
+                          <span
+                            className={styles['unmarked__shared-icon']}
+                            role="img"
+                            aria-label={`Shared from ${channel.sharedFrom}`}
+                          >
+                            <Icon size="16" glyph={<CircleMultipleOutlineIcon />} />
+                          </span>
+                        )}
                         <ChannelSettingsLink
                           href={channel.settingsHref}
                           name={channel.name}

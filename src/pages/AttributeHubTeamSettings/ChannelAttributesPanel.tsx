@@ -53,6 +53,10 @@ export interface ChannelAttributesPanelProps {
     patch: Partial<ChannelBindingOverride>,
   ) => void;
   onEditAttribute?: (attributeId: string) => void;
+  /** Error content under a row's value, keyed by attribute id; marks the row as an error. */
+  rowNotices?: Record<string, ReactNode>;
+  /** Replaces a row's value control, keyed by attribute id. */
+  valueSlots?: Record<string, ReactNode>;
 }
 
 const CLASSIFICATION_LOCK_TOOLTIP = 'Cannot be changed after set';
@@ -304,6 +308,7 @@ function ChannelAttributeValue({
   valueId,
   locked,
   readOnly = false,
+  missing = false,
   onChange,
   onRemove,
 }: {
@@ -311,12 +316,16 @@ function ChannelAttributeValue({
   valueId: string;
   locked: boolean;
   readOnly?: boolean;
+  /** Empty value the channel admin still has to set. */
+  missing?: boolean;
   onChange: (valueId: string) => void;
   onRemove?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const label = channelValueLabel(attribute, valueId);
+  const empty = valueId.length === 0;
+  const displayLabel = empty ? 'Select a value' : label;
 
   const close = () => setOpen(false);
   const pick = (next: string) => {
@@ -325,8 +334,9 @@ function ChannelAttributeValue({
   };
 
   const staticDisplay = locked || readOnly;
+  const forcePicker = attribute.id === 'classification' && empty && !readOnly;
 
-  if (attribute.id === 'classification') {
+  if (attribute.id === 'classification' && !forcePicker) {
     const pill = (
       <ClassificationPill valueId={valueId} label={label} locked={false} />
     );
@@ -342,9 +352,10 @@ function ChannelAttributeValue({
     );
   }
 
-  const showChip = catalogValueUsesChip(attribute);
+  const showChip = catalogValueUsesChip(attribute) && !empty;
+  const errorClass = missing ? styles['panel__value-trigger--error'] : '';
 
-  if (staticDisplay) {
+  if (staticDisplay && !forcePicker) {
     if (showChip) {
       return (
         <span className={styles['panel__value-display']}>
@@ -399,10 +410,10 @@ function ChannelAttributeValue({
                   className={styles['panel__value-chip-label']}
                   aria-haspopup="menu"
                   aria-expanded={open}
-                  aria-label={`${attribute.name}: ${label}`}
+                  aria-label={`${attribute.name}: ${displayLabel}`}
                   onClick={() => setOpen(true)}
                 >
-                  {label}
+                  {displayLabel}
                 </button>
               </Chip>
             );
@@ -413,13 +424,19 @@ function ChannelAttributeValue({
               <button
                 ref={triggerRef}
                 type="button"
-                className={styles['panel__value-trigger']}
+                className={[
+                  styles['panel__value-trigger'],
+                  empty ? styles['panel__value-trigger--placeholder'] : '',
+                  errorClass,
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
                 aria-haspopup="menu"
                 aria-expanded={open}
-                aria-label={`${attribute.name}: ${label}`}
+                aria-label={`${attribute.name}: ${displayLabel}`}
                 onClick={() => setOpen(true)}
               >
-                <span className={styles['panel__value-text']}>{label}</span>
+                <span className={styles['panel__value-text']}>{displayLabel}</span>
               </button>
               {handleRemove && (
                 <button
@@ -672,6 +689,8 @@ export default function ChannelAttributesPanel({
   onUpdateAttributeValue,
   onPatchBindingOverride,
   onEditAttribute,
+  rowNotices,
+  valueSlots,
 }: ChannelAttributesPanelProps) {
   const attributes = useMemo(() => channelScopedAttributes(), []);
   const [draft, setDraft] = useState<Record<string, string>>(() =>
@@ -708,6 +727,8 @@ export default function ChannelAttributesPanel({
 
             const seed = instanceById.get(attribute.id);
             const valueId = draft[attribute.id] ?? seed?.valueId ?? '';
+            const notice = rowNotices?.[attribute.id];
+            const missing = valueId.length === 0 || Boolean(notice);
             const labelLocked = isChannelInfoLabelLocked(attribute, binding);
             const valueLocked = isChannelInfoValueLocked(attribute, binding);
             const overrides = channel.bindingOverrides[attribute.id] ?? {};
@@ -718,7 +739,16 @@ export default function ChannelAttributesPanel({
             );
 
             return (
-              <div key={attribute.id} className={styles['panel__row']}>
+              <div
+                key={attribute.id}
+                className={[
+                  styles['panel__row'],
+                  missing ? styles['panel__row--missing'] : '',
+                  notice ? styles['panel__row--notice'] : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+              >
                 <ChannelAttributeLabel
                   name={overrides.name ?? attribute.name}
                   locked={labelLocked}
@@ -743,19 +773,30 @@ export default function ChannelAttributesPanel({
                       : () => onEditAttribute(attribute.id)
                   }
                 />
-                <div className={styles['panel__value']}>
-                  <ChannelAttributeValue
-                    attribute={attribute}
-                    valueId={valueId}
-                    locked={valueLocked}
-                    readOnly={readOnly}
-                    onChange={(next) => updateValue(attribute.id, next)}
-                    onRemove={
-                      readOnly || labelLocked
-                        ? undefined
-                        : () => onRemoveAttribute?.(attribute.id)
-                    }
-                  />
+                <div
+                  className={[
+                    styles['panel__value'],
+                    missing ? styles['panel__value--missing'] : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                >
+                  {valueSlots?.[attribute.id] ?? (
+                    <ChannelAttributeValue
+                      attribute={attribute}
+                      valueId={valueId}
+                      locked={valueLocked}
+                      readOnly={readOnly}
+                      missing={missing && !readOnly}
+                      onChange={(next) => updateValue(attribute.id, next)}
+                      onRemove={
+                        readOnly || labelLocked
+                          ? undefined
+                          : () => onRemoveAttribute?.(attribute.id)
+                      }
+                    />
+                  )}
+                  {notice}
                 </div>
               </div>
             );

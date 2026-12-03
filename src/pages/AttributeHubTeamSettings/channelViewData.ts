@@ -14,7 +14,7 @@ import {
 import { CHANNEL_ATTRIBUTES, isChannelAttributeReadOnly } from './channelData';
 import { TEAM_ATTRIBUTES } from './teamData';
 import type { PostCustomAttribute } from './postViewData';
-import { CHANNEL_ATTRIBUTE_DEFAULTS } from './postViewData';
+import { CHANNEL_ATTRIBUTE_DEFAULTS, CLASSIFICATION_PICKER_OPTIONS } from './postViewData';
 
 export type ChannelCustomAttribute = PostCustomAttribute;
 
@@ -203,6 +203,30 @@ export interface HeaderChannelAttribute {
   isClassification: boolean;
   useChip: boolean;
   locked: boolean;
+  /**
+   * Empty chip only. Select and multiselect attributes open their value menu from the
+   * header instead of the RHS. Absent for types without a list (text, date, user).
+   */
+  editor?: HeaderChipEditor;
+}
+
+export interface HeaderChipEditor {
+  multiple: boolean;
+  options: Array<{ id: string; label: string }>;
+}
+
+function headerChipEditor(attribute: HubAttribute): HeaderChipEditor | undefined {
+  if (attribute.id === 'classification') {
+    return {
+      multiple: false,
+      options: CLASSIFICATION_PICKER_OPTIONS.map(({ id, label }) => ({ id, label })),
+    };
+  }
+  if (attribute.type !== 'Select' && attribute.type !== 'Multiselect') return undefined;
+  return {
+    multiple: attribute.type === 'Multiselect',
+    options: attribute.values.map(({ id, label }) => ({ id, label })),
+  };
 }
 
 export interface ChannelClassificationBannerState {
@@ -231,7 +255,7 @@ export function channelClassificationBanner(
   const instance = channel.attributes.find(
     (row) => row.attributeId === 'classification',
   );
-  if (!instance) return null;
+  if (!instance?.valueId) return null;
 
   const binding = channelBinding(attribute);
   if (!binding) return null;
@@ -259,7 +283,7 @@ export function channelClassificationBannerForced(
   const instance = channel.attributes.find(
     (row) => row.attributeId === 'classification',
   );
-  if (!instance) return null;
+  if (!instance?.valueId) return null;
 
   const binding = channelBinding(attribute);
   if (!binding) return null;
@@ -316,6 +340,20 @@ export function headerChannelAttributes(
     }
 
     const row = instanceById.get(attribute.id)!;
+    if (!row.valueId) {
+      const name = overrides.name ?? attribute.name;
+      results.push({
+        id: attribute.id,
+        name,
+        valueId: '',
+        label: `Set ${name}`,
+        isClassification: false,
+        useChip: true,
+        locked: false,
+        editor: headerChipEditor(attribute),
+      });
+      continue;
+    }
     results.push({
       id: attribute.id,
       name: overrides.name ?? attribute.name,
@@ -355,6 +393,13 @@ export function channelValueLabel(
   attribute: HubAttribute,
   valueId: string,
 ): string {
+  // Multiselect values set from the header menu are stored comma-joined.
+  if (valueId.includes(',')) {
+    return valueId
+      .split(',')
+      .map((id) => channelValueLabel(attribute, id))
+      .join(', ');
+  }
   if (attribute.id === 'classification') {
     const labels: Record<string, string> = {
       ts: 'TOP SECRET',

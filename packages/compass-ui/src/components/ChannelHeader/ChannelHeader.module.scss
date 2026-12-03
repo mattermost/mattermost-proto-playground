@@ -139,6 +139,12 @@
     flex-shrink: 0;
   }
 
+  &__info {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
   &__title {
     font-family: var(--font-family-heading);
     font-size: var(--font-size-200);

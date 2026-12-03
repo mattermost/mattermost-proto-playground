@@ -1,3 +1,17 @@
+@keyframes workspace-footer-in {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+@keyframes workspace-footer-out {
+  to {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
 .workspace {
   display: flex;
   flex-direction: column;
@@ -78,5 +92,27 @@
     display: inline-flex;
     align-items: center;
     gap: var(--spacing-xs);
+  }
+
+  /** Standard modal floating footer: pinned to the bottom of the scrolling pane. */
+  &__floating-footer {
+    position: sticky;
+    // Pane has 20px bottom padding; +4px makes the bottom gap match the 24px side gap.
+    bottom: var(--spacing-xxxs);
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-m);
+    background: var(--center-channel-bg);
+    border: 1px solid rgba(var(--center-channel-color-rgb), 0.16);
+    border-radius: var(--radius-m);
+    box-shadow: var(--elevation-3);
+    animation: workspace-footer-in var(--duration-quick) var(--ease-entrance);
+
+    &--exiting {
+      animation: workspace-footer-out var(--duration-quick) var(--ease-exit) forwards;
+    }
   }
 }

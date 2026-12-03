@@ -13,7 +13,9 @@ export type AttrType =
   | 'Ranked-hierarchical'
   | 'Select'
   | 'Multiselect'
-  | 'Text';
+  | 'Text'
+  | 'Date'
+  | 'User';
 
 /** All types offered when creating or editing an attribute. */
 export const ATTR_TYPE_OPTIONS: AttrType[] = [
@@ -30,6 +32,10 @@ export function attrTypeLabel(type: AttrType): string {
       return 'Multi-select';
     case 'Ranked-hierarchical':
       return 'Ranked hierarchical';
+    case 'Date':
+      return 'Date';
+    case 'User':
+      return 'User';
     default:
       return type;
   }
@@ -750,6 +756,8 @@ export interface UnmarkedChannelRow {
   archived?: boolean;
   /** Deep-link into the channel configuration page for this channel. */
   settingsHref: string;
+  /** Connected workspace this channel was shared from. */
+  sharedFrom?: string;
 }
 
 /** Demo rows for channels that still lack a value for this attribute. */
@@ -770,11 +778,15 @@ export function unmarkedChannels(attributeId: string): UnmarkedChannelRow[] {
       ];
     }
 
+    const sharedFrom =
+      index === 1 ? 'AcmeUSA' : index === 6 ? 'Horizon Federal' : undefined;
+
     return {
       id: `unmarked-${attributeId}-${index}`,
       name,
       adminNames,
       archived: index === 4 || index === 9,
+      sharedFrom,
       settingsHref:
         `${import.meta.env.BASE_URL}prototypes/attribute-hub-channel-aligned-per-resource` +
         `?screen=channel-settings&attr=${encodeURIComponent(attributeId)}` +
@@ -795,6 +807,13 @@ export function unmarkedChannelsWithoutAdmin(
   channels: UnmarkedChannelRow[],
 ): UnmarkedChannelRow[] {
   return channels.filter((channel) => channel.adminNames.length === 0);
+}
+
+/** Channels shared from a connected workspace. */
+export function unmarkedSharedChannels(
+  channels: UnmarkedChannelRow[],
+): UnmarkedChannelRow[] {
+  return channels.filter((channel) => Boolean(channel.sharedFrom));
 }
 
 export function applyDefaultToExistingLabel(resource: ResourceKind): string {
@@ -909,7 +928,7 @@ export function syncTone(state: SyncState): 'success' | 'warning' | 'danger' {
 const CLASSIFICATION_SCALE: AttrValue[] = [
   { id: 'unclassified', label: 'UNCLASSIFIED', tier: 1 },
   { id: 'cui', label: 'CUI', tier: 2 },
-  { id: 'confidential', label: 'CONFIDENTIAL', tier: 3 },
+  { id: 'confidential', label: 'CONFIDENTIAL', tier: 3, inUseCount: 40 },
   { id: 'secret', label: 'SECRET', tier: 4 },
   { id: 'top-secret', label: 'TOP SECRET', tier: 5 },
   { id: 'top-secret-sci', label: 'TOP SECRET//SCI', tier: 6 },
@@ -1026,7 +1045,7 @@ export const HUB_ATTRIBUTES: HubAttribute[] = [
         whoCanSet: whoCanSet(
           'Channel admin',
           accessCap(
-            [{ subject: 'Security Administrators' }, { subject: 'Channel Admins' }],
+            [{ subject: 'Security Administrators' }],
             [{ subject: 'Idris Fanning' }],
             [
               {

@@ -195,6 +195,13 @@
     --catalog-col-values: 10%;
   }
 
+  /** Source + usage hidden — widen the remaining data columns so the auto name column doesn't absorb ~half the table. */
+  &--compact {
+    --catalog-col-type: 18%;
+    --catalog-col-applies: 26%;
+    --catalog-col-values: 18%;
+  }
+
   &__section {
     width: 100%;
     min-width: 0;
@@ -285,7 +292,9 @@
   }
 
   &__col-name {
-    width: var(--catalog-col-name, 18%);
+    // Auto: absorbs leftover width so fixed handle/actions columns stay at their set size
+    // when optional columns (source, usage) are hidden.
+    width: auto;
     min-width: 140px;
   }
 

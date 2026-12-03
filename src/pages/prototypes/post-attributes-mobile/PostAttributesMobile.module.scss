@@ -1,0 +1,347 @@
+.switchers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 100%;
+}
+
+.hitsToggle {
+  flex: none;
+  width: auto;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.above {
+  padding: var(--spacing-s);
+  background-color: var(--center-channel-bg);
+  box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.screen {
+  // The keyboard already covers the home indicator, so the sheet should not
+  // keep a second safe-area gap under the footer buttons.
+  :global([class*='mobile-channel-layout__shell--keyboard-open'])
+    :global([class*='mobile-bottom-sheet__card']) {
+    padding-bottom: 0;
+  }
+
+  :global([class*='mobile-bottom-sheet__footer']) {
+    border-top: none;
+    padding-bottom: var(--spacing-m);
+  }
+}
+
+.valueField {
+  :global([class*='mobile-bottom-sheet__body']) {
+    padding: var(--spacing-m) var(--spacing-xl) 8px;
+  }
+
+  :global([class*='mobile-bottom-sheet__footer']) {
+    padding-top: var(--spacing-m);
+  }
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+  // Clip with a small margin so the top of a chip's extended hit area is not
+  // cut off at the composer edge.
+  overflow: clip;
+  overflow-clip-margin: var(--spacing-xxxs);
+  // overflow: clip does not zero the min-content width the way hidden does;
+  // keep wide children (the people search row) from widening the composer.
+  contain: inline-size;
+}
+
+.stackExpanded {
+  height: 100%;
+}
+
+.stack :global([class*='mobile-message-input__header']) {
+  padding-top: var(--spacing-m);
+  padding-bottom: calc(var(--spacing-m) - 4px);
+}
+
+.stack > :global([class*='mobile-message-input']) {
+  height: auto;
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.stackExpanded > :global([class*='mobile-message-input']) {
+  flex: 1 1 auto;
+  height: 100%;
+}
+
+.headerBlock {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-xs);
+  min-width: 0;
+  max-width: 100%;
+}
+
+// Chip row tap target. The chip keeps its look; ::before extends the hit area
+// to the 44px minimum touch height and halfway into the row gap on each side,
+// so neighbours meet without overlapping.
+.hit {
+  position: relative;
+  // Above the text field's positioned top area, so the lower half of the hit
+  // area is not covered.
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  &::before {
+    content: '';
+    position: absolute;
+    // 44px = minimum touch target height (one-off, no token).
+    inset: calc((100% - 44px) / 2) calc(var(--spacing-xs) / -2);
+  }
+
+  // Wrapped rows: split the row gap with the line above or below.
+  &[data-line-above]::before {
+    top: calc(var(--spacing-xs) / -2);
+  }
+
+  &[data-line-below]::before {
+    bottom: calc(var(--spacing-xs) / -2);
+  }
+}
+
+// Prototype-only reviewer aid (?hits=show): outlines every extended hit area.
+.showHits .hit::before {
+  outline: 1px dashed var(--color-info);
+  outline-offset: -1px;
+  background-color: rgba(var(--color-info-rgb), 0.12);
+}
+
+// Attribute chips match the X-Small priority and burn-on-read tags: 16px tall.
+.row .chip {
+  box-sizing: border-box;
+  height: var(--spacing-l);
+  padding: 0 var(--spacing-xxs);
+}
+
+.peopleValue {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xxxs);
+}
+
+.avatarStack {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.avatarStackItem {
+  display: inline-flex;
+  border-radius: var(--radius-full);
+  box-shadow: 0 0 0 1px var(--center-channel-bg);
+
+  & + & {
+    margin-left: calc(-1 * var(--spacing-xxxs));
+  }
+}
+
+.dashed {
+  background-color: transparent;
+  border-style: dashed;
+  border-color: rgba(var(--center-channel-color-rgb), 0.4);
+
+  &:hover {
+    background-color: transparent;
+  }
+}
+
+.dashedError {
+  border-color: var(--error-text);
+  color: var(--error-text);
+}
+
+.divider {
+  flex: none;
+  align-self: center;
+  width: 1px;
+  height: 16px;
+  background-color: rgba(var(--center-channel-color-rgb), 0.24);
+}
+
+.clip {
+  display: inline-block;
+  max-width: 18ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+.actionSheet :global([class*='mobile-bottom-sheet__body']) {
+  padding-top: var(--spacing-m);
+}
+
+.addSheet :global([class*='mobile-bottom-sheet__header']) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.alert {
+  margin: 0;
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-75);
+  line-height: var(--line-height-75);
+  color: var(--error-text);
+}
+
+.posted {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 2px;
+}
+
+.footer {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+
+  > * {
+    flex: 1 1 0;
+  }
+}
+
+.menuItem {
+  min-height: 48px;
+  justify-content: center;
+}
+
+.search {
+  box-sizing: border-box;
+  margin: 8px 16px 4px;
+}
+
+.sheetEmpty,
+.peopleEmpty {
+  margin: 4px 16px 16px;
+  font-family: var(--font-family-body);
+  font-size: 15px;
+  line-height: 22px;
+  color: rgba(var(--center-channel-color-rgb), 0.64);
+}
+
+.calendar {
+  padding: 4px 12px 12px;
+}
+
+.calendarTitle {
+  margin: 0 0 8px;
+  text-align: center;
+  font-family: var(--font-family-body);
+  font-size: 15px;
+  font-weight: var(--font-weight-semibold);
+  line-height: 22px;
+  color: var(--center-channel-color);
+}
+
+.calendarGrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.calendarWeekday {
+  text-align: center;
+  font-family: var(--font-family-body);
+  font-size: 12px;
+  line-height: 24px;
+  color: rgba(var(--center-channel-color-rgb), 0.56);
+}
+
+.calendarDay {
+  height: 40px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--center-channel-color);
+  font-family: var(--font-family-body);
+  font-size: 16px;
+  cursor: pointer;
+
+  &:active {
+    background: rgba(var(--button-bg-rgb), 0.12);
+  }
+}
+
+.people {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  max-height: 280px;
+  margin: 0 8px 8px;
+  overflow: hidden;
+  background-color: var(--center-channel-bg);
+  border: 1px solid rgba(var(--center-channel-color-rgb), 0.16);
+  border-radius: 12px;
+  box-shadow: var(--elevation-4);
+}
+
+.peopleSearchRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 8px 8px 4px 12px;
+}
+
+.peopleSearch {
+  flex: 1 1 auto;
+  min-width: 0;
+
+  > * {
+    min-width: 0;
+  }
+}
+
+.peopleResults {
+  min-height: 0;
+  overflow: auto;
+}
+

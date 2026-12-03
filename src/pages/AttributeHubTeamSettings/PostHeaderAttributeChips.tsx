@@ -61,7 +61,11 @@ function HeaderAttributeValue({
   );
 }
 
-function HeaderAttributeChipHint({
+/**
+ * Hover tooltip naming the attribute behind a value chip (e.g. "Report type").
+ * Shared by the post value row in Channel · thread.
+ */
+export function HeaderAttributeChipHint({
   name,
   children,
 }: {

@@ -87,6 +87,14 @@
     white-space: nowrap;
   }
 
+  &__header-trailing {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xxs);
+    flex: none;
+    min-width: 0;
+  }
+
   &__body {
     display: flex;
     flex-direction: column;

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import ResourceConfigPanel from '@/pages/AttributeManagementHub/_components/AppliesToEditor/ResourceConfigPanel';
 import Select from '@/components/ui/Select/Select';
 import SimplifiedResourceAdvanced from './SimplifiedResourceAdvanced';
+import SimplifiedWhoCanSetEditor from './SimplifiedWhoCanSetEditor';
 import {
   hasInheritanceParent,
   INHERIT_FROM_CHANNEL_VALUE_ID,
@@ -28,6 +29,8 @@ import {
   type CeilingMode,
 } from './simplifiedModel';
 import { inheritanceParentLabel } from '@/pages/AttributeHubMVP/_components/mvpTerms';
+import { useValueBounds } from '@/pages/PropertyValueBounds/ValueBoundsContext';
+import ValueRulesFields from '@/pages/PropertyValueBounds/ValueRulesFields';
 import styles from './ResourceEditorBody.module.scss';
 
 export interface ResourceEditorBodyProps {
@@ -45,6 +48,7 @@ export interface ResourceEditorBodyProps {
   channelScope?: boolean;
   /** Show the "Changing the value" rule on this binding instead of on the attribute. */
   perResourceEditability?: boolean;
+  onOpenMarkings?: (attributeId: string) => void;
 }
 
 /**
@@ -64,8 +68,15 @@ export default function ResourceEditorBody({
   channelAlignment = false,
   channelScope = false,
   perResourceEditability = false,
+  onOpenMarkings,
 }: ResourceEditorBodyProps) {
   const type = displayType(attribute);
+  // Value Bounds prototype: Limit + After it's set replace inheritance and
+  // "Changing the value" on Channels / Posts. Off outside its provider.
+  const valueBounds = useValueBounds();
+  const boundsRules =
+    valueBounds.enabled &&
+    (config.resource === 'Channels' || config.resource === 'Posts');
   const parentLabel = inheritanceParentLabel(config.resource);
   const hasParent =
     parentLabel != null && hasInheritanceParent(attribute, config.resource);
@@ -172,6 +183,8 @@ export default function ResourceEditorBody({
     </div>
   ) : undefined;
 
+  const showWhoCanSet = channelAlignment && !channelScope;
+
   return (
     <div className={styles['body']}>
       <ResourceConfigPanel
@@ -183,11 +196,29 @@ export default function ResourceEditorBody({
         channelAlignment={channelAlignment}
         channelScope={channelScope}
         adjacentRequiredAndDefault
-        requireDefaultWhenRequired
-        inheritanceSlot={inheritanceSlot}
-        valueEditabilitySlot={editabilitySlot}
+        inheritanceSlot={boundsRules ? undefined : inheritanceSlot}
+        valueEditabilitySlot={boundsRules ? undefined : editabilitySlot}
+        rulesSlot={
+          boundsRules ? (
+            <ValueRulesFields
+              attribute={attribute}
+              resource={config.resource}
+              onOpenMarkings={onOpenMarkings}
+            />
+          ) : undefined
+        }
         suppressInheritance
-        suppressWhoCanSet
+        suppressWhoCanSet={!showWhoCanSet}
+        whoCanSetSlot={
+          showWhoCanSet ? (
+            <SimplifiedWhoCanSetEditor
+              attribute={attribute}
+              config={config}
+              onChange={onChange}
+              bindCreatorRule
+            />
+          ) : undefined
+        }
       />
 
       {!channelAlignment && (

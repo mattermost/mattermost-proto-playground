@@ -41,7 +41,6 @@ export default function MvpResourceConfigPanel({
         onReadIntoFilteringChange={onReadIntoFilteringChange}
         layout="simplified"
         adjacentRequiredAndDefault
-        requireDefaultWhenRequired
         managedByPluginName={
           attribute.source.kind === 'synced'
             ? managedSourceConfigLabel(attribute)

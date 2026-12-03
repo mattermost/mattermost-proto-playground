@@ -32,10 +32,7 @@ import MvpMarkingsPage from './_components/MvpMarkingsPage';
 import MvpCatalogListing, {
   READONLY_ATTR_ID,
 } from './_components/MvpCatalogListing';
-import {
-  MVP_RESOURCES,
-  attributeMissingRequiredDefault,
-} from './_components/mvpModel';
+import { MVP_RESOURCES } from './_components/mvpModel';
 import { pluginStatus } from './_components/mvpTerms';
 import WalkthroughFocusProvider from '@/components/walkthrough/WalkthroughFocusProvider';
 import styles from './AttributeHubMVPNext.module.scss';
@@ -220,8 +217,7 @@ export default function AttributeHubMVPNext() {
     draft != null && snapshotAttribute(draft) !== savedSnapshot;
   const saveEnabled =
     draft != null &&
-    (draft.displayName?.trim().length ?? 0) + draft.name.trim().length > 0 &&
-    !attributeMissingRequiredDefault(draft);
+    (draft.displayName?.trim().length ?? 0) + draft.name.trim().length > 0;
 
   const filtered = useMemo(() => {
     return attributes.filter((a) => {

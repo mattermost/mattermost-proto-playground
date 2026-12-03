@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import ChannelHeader from '@/components/ui/ChannelHeader/ChannelHeader';
 import ChannelShell from '@/components/ui/ChannelShell/ChannelShell';
 import MessageInput from '@/components/ui/MessageInput';
@@ -19,6 +19,8 @@ import PostHeaderAttributeChips from './PostHeaderAttributeChips';
 import ChannelClassificationBanner from './ChannelClassificationBanner';
 import ChannelAttributeHeaderStack from './ChannelAttributeHeaderStack';
 import headerStackStyles from './ChannelAttributeHeaderStack.module.scss';
+import MissingValuesBanner from './MissingValuesBanner';
+import bannerStyles from './MissingValuesBanner.module.scss';
 import BookmarksBar from './BookmarksBar';
 import PostAttributesThreadSidebar from './PostAttributesThreadSidebar';
 import CreateChannelSidebar, {
@@ -34,6 +36,7 @@ import {
   addCustomAttributeValueOnChannel,
   channelClassificationBanner,
   channelClassificationBannerForced,
+  channelScopedAttributes,
   channelValueLabel,
   removeAttributeFromChannel,
   removeCustomAttributeFromChannel,
@@ -73,6 +76,11 @@ export interface ChannelAttributesViewProps {
   readOnly?: boolean;
   /** Open the channel Info RHS on first render (channel attributes panel). */
   initialInfoSidebarOpen?: boolean;
+  /**
+   * Channel a system-bot Open action landed on. Starts selected, with
+   * Classification empty so the admin can set it from channel info.
+   */
+  focusChannelName?: string;
   /** Open the thread RHS on first render (reply attributes). */
   initialThreadOpen?: boolean;
   initialSelectedPostId?: string;
@@ -90,7 +98,18 @@ export interface ChannelAttributesViewProps {
   /** Max classification for thread reply banner when post level is lower. */
   replyClassificationCeiling?: PostClassificationBannerState | null;
   onCreateAttribute?: () => void;
+  /** Open the new-channel dialog on first render. */
+  initialCreateOpen?: boolean;
   onEditAttribute?: (attributeId: string) => void;
+  /** Opens Channel settings › Attributes (Info panel link; creation lives there). */
+  onManageAttributes?: () => void;
+  /**
+   * Viewer may manage this channel's attributes (channel admin). False makes
+   * the Info panel's attributes read-only and hides Manage attributes.
+   */
+  canManageAttributes?: boolean;
+  /** Fired when Classification on the focused channel gets a value. */
+  onClassificationSet?: (channelName: string) => void;
 }
 
 const ALPHA_CHANNEL_ID = 'alpha-coordination';
@@ -241,6 +260,7 @@ function ClickableThreadPost({
 export default function ChannelAttributesView({
   readOnly = false,
   initialInfoSidebarOpen = false,
+  focusChannelName,
   initialThreadOpen = false,
   initialSelectedPostId = LEONARD_POST_ID,
   initialChannelSeed,
@@ -253,6 +273,10 @@ export default function ChannelAttributesView({
   replyClassificationCeiling = null,
   onCreateAttribute: _onCreateAttribute,
   onEditAttribute,
+  onManageAttributes,
+  canManageAttributes = true,
+  onClassificationSet,
+  initialCreateOpen = false,
 }: ChannelAttributesViewProps) {
   const [infoSidebarOpen, setInfoSidebarOpen] = useState(
     initialInfoSidebarOpen && !initialThreadOpen,
@@ -262,15 +286,45 @@ export default function ChannelAttributesView({
     initialThreadOpen ? initialSelectedPostId : null,
   );
   const [addMenuOpen, setAddMenuOpen] = useState(false);
-  const [createChannelOpen, setCreateChannelOpen] = useState(false);
+  const [createChannelOpen, setCreateChannelOpen] = useState(initialCreateOpen);
+  const focusChannelId = focusChannelName ? `missing-${focusChannelName}` : null;
   const [sidebarChannels, setSidebarChannels] = useState<SidebarChannelItem[]>(
-    DEFAULT_SIDEBAR_CHANNELS,
+    () =>
+      focusChannelId && focusChannelName
+        ? [
+            {
+              id: focusChannelId,
+              name: focusChannelName,
+              privacy: 'public',
+              status: 'Unread',
+            },
+            ...DEFAULT_SIDEBAR_CHANNELS,
+          ]
+        : DEFAULT_SIDEBAR_CHANNELS,
   );
-  const [activeChannelId, setActiveChannelId] = useState(ALPHA_CHANNEL_ID);
+  const [activeChannelId, setActiveChannelId] = useState(
+    focusChannelId ?? ALPHA_CHANNEL_ID,
+  );
   const [channelStates, setChannelStates] = useState<Record<string, ChannelDemoState>>(
-    () => ({
-      [ALPHA_CHANNEL_ID]: initialChannelSeed ?? CHANNEL_INFO_SEED,
-    }),
+    () => {
+      const seed = initialChannelSeed ?? CHANNEL_INFO_SEED;
+      const states: Record<string, ChannelDemoState> = {
+        [ALPHA_CHANNEL_ID]: seed,
+      };
+      if (focusChannelId) {
+        states[focusChannelId] = {
+          ...seed,
+          attributes: seed.attributes.map((row) =>
+            row.attributeId === 'classification' ||
+            row.attributeId === 'program' ||
+            row.attributeId === 'caveat'
+              ? { ...row, valueId: '' }
+              : row,
+          ),
+        };
+      }
+      return states;
+    },
   );
   const [createdSummaries, setCreatedSummaries] = useState<Record<string, string>>({});
   const [leonardPost, setLeonardPost] = useState<ThreadDemoPost>(() =>
@@ -287,6 +341,36 @@ export default function ChannelAttributesView({
   const channel = channelStates[activeChannelId] ?? EMPTY_CHANNEL_STATE;
   const isAlphaChannel = activeChannelId === ALPHA_CHANNEL_ID;
   const isCreatedChannel = Boolean(createdSummaries[activeChannelId]);
+  const missingAttributeNames = useMemo(
+    () =>
+      channel.attributes.flatMap((row) => {
+        if (row.valueId) return [];
+        const attribute = channelScopedAttributes().find(
+          (item) => item.id === row.attributeId,
+        );
+        return [attribute?.name ?? row.attributeId];
+      }),
+    [channel.attributes],
+  );
+  const classificationValueId = channel.attributes.find(
+    (row) => row.attributeId === 'classification',
+  )?.valueId;
+  useEffect(() => {
+    if (
+      focusChannelName &&
+      activeChannelId === focusChannelId &&
+      classificationValueId
+    ) {
+      onClassificationSet?.(focusChannelName);
+    }
+  }, [
+    activeChannelId,
+    classificationValueId,
+    focusChannelId,
+    focusChannelName,
+    onClassificationSet,
+  ]);
+
   const classificationBanner = useMemo(() => {
     if (!bannerVisibility.channel) return null;
     return (
@@ -318,6 +402,7 @@ export default function ChannelAttributesView({
     : null;
 
   const inlineHeaderAttributes = headerAttributeLayout === 'inline';
+  const infoReadOnly = readOnly || !canManageAttributes;
 
   const threadClassificationLevel = useMemo(() => {
     if (!selectedPost) return null;
@@ -568,12 +653,13 @@ export default function ChannelAttributesView({
   );
 
   const channelHeaderChips =
-    isAlphaChannel || isCreatedChannel ? (
+    isAlphaChannel || isCreatedChannel || channel.attributes.length > 0 ? (
       <ChannelHeaderAttributeChips
         channel={channel}
         responsiveOverflow={inlineHeaderAttributes}
         onChipClick={openInfoSidebar}
         onViewAllAttributes={openInfoSidebar}
+        onSetValue={handleUpdateAttributeValue}
       />
     ) : undefined;
 
@@ -646,6 +732,18 @@ export default function ChannelAttributesView({
               metaSlot={inlineChannelMeta}
               onInfoClick={toggleInfoSidebar}
               infoToggled={infoSidebarOpen}
+              infoBadge={
+                missingAttributeNames.length > 0 ? (
+                  <span
+                    className={headerStackStyles['missing-info__badge']}
+                    aria-label={`${missingAttributeNames.length} ${
+                      missingAttributeNames.length === 1
+                        ? 'attribute needs'
+                        : 'attributes need'
+                    } a value`}
+                  />
+                ) : undefined
+              }
             />
           }
           chips={inlineHeaderAttributes ? undefined : channelHeaderChips}
@@ -676,15 +774,17 @@ export default function ChannelAttributesView({
           >
             <ChannelInfoSidebar
               channel={channel}
-              readOnly={readOnly}
-              onAddCustomAttribute={readOnly ? undefined : handleAddCustomAttribute}
-              onUpdateCustomAttribute={readOnly ? undefined : handleUpdateCustomAttribute}
-              onAddCustomAttributeValue={readOnly ? undefined : handleAddCustomAttributeValue}
-              onRemoveAttribute={readOnly ? undefined : handleRemoveAttribute}
-              onRemoveCustomAttribute={readOnly ? undefined : handleRemoveCustomAttribute}
-              onUpdateAttributeValue={readOnly ? undefined : handleUpdateAttributeValue}
-              onPatchBindingOverride={readOnly ? undefined : handlePatchBindingOverride}
-              onEditAttribute={readOnly ? undefined : onEditAttribute}
+              channelName={channelName}
+              readOnly={infoReadOnly}
+              onAddCustomAttribute={infoReadOnly ? undefined : handleAddCustomAttribute}
+              onUpdateCustomAttribute={infoReadOnly ? undefined : handleUpdateCustomAttribute}
+              onAddCustomAttributeValue={infoReadOnly ? undefined : handleAddCustomAttributeValue}
+              onRemoveAttribute={infoReadOnly ? undefined : handleRemoveAttribute}
+              onRemoveCustomAttribute={infoReadOnly ? undefined : handleRemoveCustomAttribute}
+              onUpdateAttributeValue={infoReadOnly ? undefined : handleUpdateAttributeValue}
+              onPatchBindingOverride={infoReadOnly ? undefined : handlePatchBindingOverride}
+              onEditAttribute={infoReadOnly ? undefined : onEditAttribute}
+              onManageAttributes={infoReadOnly ? undefined : onManageAttributes}
             />
           </RightSidebar>
         ) : threadSidebarOpen && selectedPost && isAlphaChannel ? (
@@ -737,6 +837,19 @@ export default function ChannelAttributesView({
       }
     >
       <>
+        <div
+          className={[
+            bannerStyles['center-messages'],
+            infoSidebarOpen || threadSidebarOpen
+              ? bannerStyles['center-messages--rhs']
+              : '',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        >
+        {!readOnly && missingAttributeNames.length > 0 && (
+          <MissingValuesBanner onAdd={openInfoSidebar} />
+        )}
         <div className={shellStyles['channel-shell__messages']}>
           <Scrollbars>
             <div className={shellStyles['channel-shell__messages-list']}>
@@ -764,6 +877,17 @@ export default function ChannelAttributesView({
                       channel info
                     </button>
                     .
+                  </p>
+                </Message>
+              ) : focusChannelName && channelName === focusChannelName ? (
+                <Message
+                  avatarSrc={avatarLeonard}
+                  avatarAlt="Leonard Riley"
+                  username="Leonard Riley"
+                  timestamp="09:41"
+                >
+                  <p className={shellStyles['channel-shell__post-text']}>
+                    Standing up this channel.
                   </p>
                 </Message>
               ) : isAlphaChannel ? (
@@ -825,6 +949,7 @@ export default function ChannelAttributesView({
               ) : null}
             </div>
           </Scrollbars>
+        </div>
         </div>
 
         <div className={shellStyles['channel-shell__message-input']}>

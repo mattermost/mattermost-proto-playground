@@ -114,6 +114,12 @@
     font-style: italic;
   }
 
+  &__shared-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+
 }
 
 @keyframes unmarked-fade {

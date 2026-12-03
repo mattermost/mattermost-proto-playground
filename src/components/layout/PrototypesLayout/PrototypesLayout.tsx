@@ -18,7 +18,10 @@ function useIsMac() {
 }
 
 function PrototypesLayoutInner() {
-  const { open } = usePrototypesNav();
+  const { open: navOpen } = usePrototypesNav();
+  // Embedded (walkthrough iframes): no rail, same as AppShell drops the top nav.
+  const isEmbedded = window.self !== window.top;
+  const open = navOpen && !isEmbedded;
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const isMac = useIsMac();
   const destinations = useMemo(() => buildPrototypeSwitcherDestinations(), []);

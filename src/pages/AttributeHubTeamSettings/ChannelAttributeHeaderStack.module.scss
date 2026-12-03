@@ -1,3 +1,22 @@
+.missing-info__badge {
+  position: absolute;
+  z-index: 2;
+  top: 6px;
+  right: 7px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--error-text);
+  box-shadow: 0 0 0 2px var(--center-channel-bg);
+  pointer-events: none;
+}
+
+:global([class*='channel-header__info']:has(button[aria-pressed='true'])) {
+  .missing-info__badge {
+    box-shadow: 0 0 0 2px var(--button-bg);
+  }
+}
+
 .header-stack {
   --header-stack-main-height: 72px;
   --header-stack-title-row-height: 32px;

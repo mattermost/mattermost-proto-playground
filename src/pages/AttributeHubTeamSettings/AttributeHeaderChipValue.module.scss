@@ -1,0 +1,15 @@
+// Empty value ("Set Classification"): a dashed outline with no fill, so it
+// reads as a slot to fill rather than a value. The doubled class outranks
+// Compass Chip's own fill and hover.
+.header-chip {
+  &#{&}--empty {
+    border: 1px dashed rgba(var(--center-channel-color-rgb), 0.32);
+    background-color: transparent;
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+
+    &:hover {
+      border-color: rgba(var(--center-channel-color-rgb), 0.48);
+      background-color: rgba(var(--center-channel-color-rgb), 0.04);
+    }
+  }
+}

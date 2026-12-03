@@ -2,10 +2,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import ConsoleSidebar from '@/components/ui/ConsoleSidebar/ConsoleSidebar';
 import sidebarStyles from '@/components/ui/ConsoleSidebar/ConsoleSidebar.module.scss';
 import ConsolePageHeader from '@/components/ui/ConsolePageHeader/ConsolePageHeader';
+import { useValueBounds } from '@/pages/PropertyValueBounds/ValueBoundsContext';
+import SectionNotice from '@/components/ui/SectionNotice/SectionNotice';
 import AdminPanelFooter from '@/components/ui/AdminPanelFooter/AdminPanelFooter';
 import Scrollbars from '@/components/ui/Scrollbars/Scrollbars';
 import avatarLeonard from '@/assets/avatars/Leonard Riley.png';
 import SyncPill from '@/pages/AttributeManagementHub/_components/SyncPill/SyncPill';
+import BlockedValueDeleteDialog from './_components/ReplaceValueModal';
 import GuardrailDialog, {
   type GuardrailContext,
   type GuardrailKind,
@@ -125,6 +128,21 @@ function readParams(): URLSearchParams {
     : new URLSearchParams();
 }
 
+// Demo usage for ?flow=option-list-save only. Never written onto hub data.
+const OPTION_LIST_SAVE_USAGE_OVERLAY: Record<string, number> = {
+  'cav-rel-gbr': 3,
+};
+
+function isOptionListSaveFlow(): boolean {
+  return readParams().get('flow') === 'option-list-save';
+}
+
+function usageForOptionListSave(value: AttrValue): number {
+  const overlay = OPTION_LIST_SAVE_USAGE_OVERLAY[value.id];
+  if (overlay != null) return overlay;
+  return value.inUseCount ?? 0;
+}
+
 function initialEditorState(
   params: URLSearchParams,
   catalog: HubAttribute[],
@@ -198,12 +216,17 @@ export default function AttributeHubSimplified({
   >(null);
   const [guardrail, setGuardrail] = useState<GuardrailState>(null);
   const [linkValuesOpen, setLinkValuesOpen] = useState(false);
+  const [blockedDeleteOpen, setBlockedDeleteOpen] = useState(
+    () => params.get('demo') === 'delete',
+  );
   /** Classification Markings editor (?markings=classification). */
   const [markingsId, setMarkingsId] = useState<string | null>(() =>
     params.get('markings'),
   );
   const [markingsDirty, setMarkingsDirty] = useState(false);
 
+  /** Value Bounds prototype state; inert outside its provider. */
+  const valueBounds = useValueBounds();
   const displayNameRef = useRef<HTMLInputElement | null>(null);
   const creating = draft !== null && selectedId === null;
 
@@ -213,9 +236,13 @@ export default function AttributeHubSimplified({
   }, [creating]);
 
   // Keep shareable deep links in sync: ?attr=<id>, ?markings=<id>, ?flow=new.
+  // ?flow=option-list-save stays so older links still open the editor. Deleting
+  // an in-use value is blocked; there is no replacement step.
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const next = new URLSearchParams(window.location.search);
+    const flow = next.get('flow');
+    const replace = next.get('replace');
     if (markingsId) {
       next.set('markings', markingsId);
     } else {
@@ -224,8 +251,16 @@ export default function AttributeHubSimplified({
     if (creating) {
       next.set('flow', 'new');
       next.delete('attr');
+      next.delete('replace');
+    } else if (flow === 'option-list-save') {
+      next.set('flow', 'option-list-save');
+      if (replace === 'fail') next.set('replace', 'fail');
+      else next.delete('replace');
+      if (selectedId) next.set('attr', selectedId);
+      else next.delete('attr');
     } else {
       next.delete('flow');
+      next.delete('replace');
       if (selectedId) next.set('attr', selectedId);
       else next.delete('attr');
     }
@@ -364,7 +399,15 @@ export default function AttributeHubSimplified({
       return undefined;
     };
     const target = find(active.values);
-    if (target && (target.inUseCount ?? 0) > 0) return;
+    const usage = target
+      ? isOptionListSaveFlow()
+        ? usageForOptionListSave(target)
+        : (target.inUseCount ?? 0)
+      : 0;
+    if (target && usage > 0) {
+      setBlockedDeleteOpen(true);
+      return;
+    }
     const prune = (vs: AttrValue[]): AttrValue[] =>
       vs
         .filter((v) => v.id !== valueId)
@@ -710,9 +753,8 @@ export default function AttributeHubSimplified({
     setSavedSnapshot(snapshotAttribute(blank));
   };
 
-  const handleSave = () => {
-    if (!draft || !saveEnabled) return;
-    const saved = normalizeAttribute(draft);
+  const commitSave = (source: HubAttribute) => {
+    const saved = normalizeAttribute(source);
     if (creating) {
       setAttributes((prev) => [...prev, saved]);
       setSelectedId(saved.id);
@@ -724,6 +766,11 @@ export default function AttributeHubSimplified({
     const nextDraft = structuredClone(saved);
     setDraft(nextDraft);
     setSavedSnapshot(snapshotAttribute(nextDraft));
+  };
+
+  const handleSave = () => {
+    if (!draft || !saveEnabled) return;
+    commitSave(draft);
   };
 
   const handleCancel = () => {
@@ -833,6 +880,13 @@ export default function AttributeHubSimplified({
         <div className={styles['console__scroll']}>
           <Scrollbars>
             <div className={styles['console__content']}>
+              {valueBounds.licenseLapsed && (draft || markingsAttr) && (
+                <SectionNotice
+                  type="Warning"
+                  title="Value limits and locks aren't being enforced"
+                  description="They need an Enterprise Advanced license. Saved rules stay as they are and apply again to new changes once the license is renewed. Changes made in the meantime will be listed for review."
+                />
+              )}
               {markingsAttr ? (
                 <ClassificationMarkingsPage
                   attribute={markingsAttr}
@@ -908,9 +962,24 @@ export default function AttributeHubSimplified({
         {(draft || markingsAttr) && (
           <AdminPanelFooter
             saveLabel={creating && !markingsAttr ? 'Create attribute' : 'Save'}
-            saveDisabled={markingsAttr ? !markingsDirty : !dirty || !saveEnabled}
-            onSave={markingsAttr ? handleMarkingsSave : handleSave}
-            onCancel={markingsAttr ? closeMarkings : handleCancel}
+            saveDisabled={
+              valueBounds.saveBlockedMessage != null ||
+              (markingsAttr
+                ? !markingsDirty && !valueBounds.dirty
+                : (!dirty && !valueBounds.dirty) || !saveEnabled)
+            }
+            status={valueBounds.saveBlockedMessage ? 'error' : undefined}
+            statusMessage={valueBounds.saveBlockedMessage ?? undefined}
+            onSave={() => {
+              valueBounds.commit();
+              if (markingsAttr) handleMarkingsSave();
+              else if (dirty) handleSave();
+            }}
+            onCancel={() => {
+              valueBounds.reset();
+              if (markingsAttr) closeMarkings();
+              else handleCancel();
+            }}
           />
         )}
       </div>
@@ -939,6 +1008,10 @@ export default function AttributeHubSimplified({
         onClose={() => setGuardrail(null)}
         onConfirm={confirmGuardrail}
       />
+
+      {blockedDeleteOpen && (
+        <BlockedValueDeleteDialog onClose={() => setBlockedDeleteOpen(false)} />
+      )}
     </div>
   );
 }
