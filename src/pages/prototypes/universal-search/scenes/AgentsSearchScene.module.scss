@@ -6,6 +6,13 @@
   height: 100%;
   padding: var(--spacing-m) var(--spacing-l) var(--spacing-l);
 
+  &__status {
+    margin: 0 0 var(--spacing-s);
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+
   &__text {
     margin: 0;
 

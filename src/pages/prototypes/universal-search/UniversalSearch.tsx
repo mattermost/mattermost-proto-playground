@@ -95,6 +95,7 @@ export default function UniversalSearch() {
     useState(RECENT_FILE_SEARCHES);
   const [selectedAgentId, setSelectedAgentId] = useState(SEARCH_AGENTS[0].id);
   const [agentsMenuOpen, setAgentsMenuOpen] = useState(false);
+  const [chatOrigin, setChatOrigin] = useState<SceneId>('copilot');
 
   const activeTab = tabForScene(scene);
   const modalOpen = isModalOpen(scene);
@@ -314,12 +315,19 @@ export default function UniversalSearch() {
               <MessagesResultsScene
                 query={query}
                 onClose={() => setScene('messages')}
+                onGoDeeper={() => {
+                  setChatOrigin('messages-results');
+                  setScene('copilot-results');
+                }}
               />
             ) : scene === 'copilot-results' ? (
               <AgentsSearchScene
                 query={query}
                 agentId={selectedAgentId}
-                onClose={() => setScene('copilot')}
+                onClose={() => {
+                  setScene(chatOrigin);
+                  setChatOrigin('copilot');
+                }}
               />
             ) : undefined
           }

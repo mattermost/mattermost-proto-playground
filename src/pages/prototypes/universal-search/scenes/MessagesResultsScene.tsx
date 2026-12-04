@@ -1,5 +1,6 @@
 import { RightSidebarHeader } from '@mattermost/compass-ui/components/right-sidebar-header';
 import { Message, RightSidebar } from '@mattermost/compass-proto';
+import AiOverview from '../components/AiOverview';
 import SearchEmptyState from '../components/SearchEmptyState';
 import { matchesQuery, MESSAGE_HITS } from '../universalSearchData';
 import styles from './MessagesResultsScene.module.scss';
@@ -7,11 +8,13 @@ import styles from './MessagesResultsScene.module.scss';
 type MessagesResultsSceneProps = {
   query: string;
   onClose: () => void;
+  onGoDeeper: () => void;
 };
 
 export default function MessagesResultsScene({
   query,
   onClose,
+  onGoDeeper,
 }: MessagesResultsSceneProps) {
   const hits = query.trim()
     ? MESSAGE_HITS.filter((hit) =>
@@ -33,6 +36,7 @@ export default function MessagesResultsScene({
           <SearchEmptyState />
         ) : (
           <>
+            <AiOverview query={query} hits={hits} onGoDeeper={onGoDeeper} />
             <h2 className={styles['messages-results__query']}>
               Results for “{query}”
             </h2>

@@ -43,6 +43,9 @@ export default function AgentsSearchScene({
           botLabel="Agent"
         >
           <div className={styles['agents-search__text']}>
+            <p className={styles['agents-search__status']}>
+              Searched messages, files, and channels you can access.
+            </p>
             {hits.length === 0 ? (
               <p>
                 I searched the channels and messages you can access and didn’t

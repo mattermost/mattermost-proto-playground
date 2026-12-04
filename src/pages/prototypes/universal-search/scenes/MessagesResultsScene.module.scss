@@ -6,7 +6,7 @@
 
   &__query {
     margin: 0;
-    padding: var(--spacing-m) var(--spacing-l) var(--spacing-s);
+    padding: var(--spacing-s) var(--spacing-l) var(--spacing-xxs);
     font-size: var(--font-size-100);
     line-height: var(--line-height-100);
     font-weight: var(--font-weight-semibold);
@@ -16,12 +16,13 @@
   &__list {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-l);
-    padding: var(--spacing-s) var(--spacing-l) var(--spacing-l);
+    gap: var(--spacing-xs);
+    padding: 0 0 var(--spacing-s);
   }
 
   &__meta {
-    margin: 0 0 var(--spacing-xxs);
+    margin: 0;
+    padding: var(--spacing-xs) var(--spacing-l) 0;
     font-size: var(--font-size-75);
     line-height: var(--line-height-75);
     color: rgba(var(--center-channel-color-rgb), 0.72);
@@ -30,7 +31,7 @@
   &__hit {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-xxs);
+    gap: 0;
     min-width: 0;
   }
 }
