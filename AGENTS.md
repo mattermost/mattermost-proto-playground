@@ -38,6 +38,15 @@ Always import from **subpaths** — never the root barrel `@mattermost/compass-u
 
 Compass UI variant props (`size`, `emphasis`, `appearance`, `type`, `padding`, etc.) use **lowercase kebab-case** literals — e.g. `'primary'`, `'x-small'`, `'new-messages'`, `'center-channel'`. Do not pass Title Case values.
 
+## Updating dependencies
+
+The Mattermost webapp consumes the same published packages (`@mattermost/compass-ui`, `compass-icons`, `react` peers) through its own installation, so a bump here does not change the webapp but signals what it will receive on its next update. Before merging a bump, confirm the components this playground uses from `@mattermost/compass-ui` stay compatible with the webapp:
+
+- Read the release notes / diff of the installed `.d.ts` for renamed, removed, or re-typed props and changed layout contracts (e.g. anchoring, sizing); fix playground call sites to match.
+- Check the bump against the webapp's consumption rules in [compass-design INTEGRATION.md](https://github.com/mattermost/compass-design/blob/main/packages/compass-ui/INTEGRATION.md): peer ranges still satisfied, styles still load via `@mattermost/compass-ui/styles`, and `webapp-compat.scss` token maps still defer to host values.
+- Keep the **ui-only** boundary: nothing from `@mattermost/compass-proto` may become a requirement of a ui component. If a ui change breaks webapp compatibility, fix it in **compass-design** and re-bump; do not patch around it here.
+- State the result in the PR (what was checked, anything unverified, e.g. no webapp checkout available).
+
 ## Shared React hooks
 
 Check `src/hooks/` before duplicating logic. Key hooks: `useExitAnimation`, `useOutsideClose`.
