@@ -28,6 +28,7 @@ import {
   type VideoTileMenu,
   type VideoTileSize,
 } from '../VideoTile';
+import { takeSelfPreviewBox } from '../../selfPreviewHandoff';
 import { SelfViewPip, type SelfViewPipCorner } from '../SelfViewPip';
 import {
   measureBoxes,
@@ -647,6 +648,30 @@ export function VideoStage({
     },
     [nodes, refCache],
   );
+
+  // Coming from pre-join / calling: the self preview was a large tile in the
+  // other scene, so FLIP our self tile from there to where it rests now (a
+  // floating corner, or its grid cell). Runs once, on mount, before paint.
+  useLayoutEffect(() => {
+    const selfId = participants.find((p) => p.self)?.id;
+    const el = selfId ? nodes.get(selfId) : undefined;
+    const root = rootRef.current;
+    const from = takeSelfPreviewBox();
+    if (!selfId || !el || !root || !from || prefersReducedMotion()) return;
+    // The PiP's own scale-in would stack on the flight; the flight replaces it.
+    el.style.animation = 'none';
+    const scale = root.offsetWidth
+      ? root.getBoundingClientRect().width / root.offsetWidth
+      : 1;
+    playFlip(
+      new Map([[selfId, el]]),
+      new Map([[selfId, from]]),
+      readTiming(root),
+      scale || 1,
+    );
+    // Mount-only: later layout changes are handled by FlipBoundary.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // A paged strip's membership is left out of the key: page flips have their
   // own slide, and FLIP would otherwise move tiles (self included) on its own.

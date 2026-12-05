@@ -13,6 +13,7 @@ import { CallingPulse } from '../components/CallingPulse';
 import { CallNotice } from '../components/CallNotice';
 import { MicLevelMeter } from '../components/MicLevelMeter';
 import { PreJoinPanel } from '../components/PreJoinPanel';
+import { registerSelfPreview } from '../selfPreviewHandoff';
 import { VideoCallWindowFrame } from '../components/VideoCallWindow';
 import { VideoTile } from '../components/VideoTile';
 import {
@@ -218,6 +219,7 @@ export default function PreJoinScene() {
                   : 'Check your microphone first.'
             }
             ariaLabel={title}
+            previewRef={registerSelfPreview}
             preview={
               <>
                 <VideoTile
