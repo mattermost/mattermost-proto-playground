@@ -663,12 +663,40 @@ export function VideoStage({
     const scale = root.offsetWidth
       ? root.getBoundingClientRect().width / root.offsetWidth
       : 1;
-    playFlip(
-      new Map([[selfId, el]]),
-      new Map([[selfId, from]]),
-      readTiming(root),
-      scale || 1,
+    const timing = readTiming(root);
+    const r = el.getBoundingClientRect();
+    const sameShape =
+      r.width > 0 &&
+      r.height > 0 &&
+      Math.abs(from.w / from.h - r.width / r.height) < 0.02;
+    if (!sameShape) {
+      // Different aspect (e.g. a grid cell): crop while it moves, so the video
+      // is not stretched. Clip-path and the chrome counter-scale are main-thread
+      // work, so only pay for them when the shape really differs.
+      playFlip(
+        new Map([[selfId, el]]),
+        new Map([[selfId, from]]),
+        timing,
+        scale || 1,
+      );
+      return;
+    }
+    // Same shape (the usual 16:9 preview -> PiP): translate + scale only. Both
+    // run on the compositor, so the flight stays smooth even while the stage
+    // is mounting and decoding video on the main thread.
+    const dx = (from.cx - (r.left + r.width / 2)) / (scale || 1);
+    const dy = (from.cy - (r.top + r.height / 2)) / (scale || 1);
+    el.style.willChange = 'translate, scale';
+    const anim = el.animate(
+      [
+        { translate: `${dx}px ${dy}px`, scale: String(from.w / r.width) },
+        { translate: '0px 0px', scale: '1' },
+      ],
+      { duration: timing.duration, easing: timing.easing },
     );
+    const done = () => el.style.removeProperty('will-change');
+    anim.addEventListener('finish', done);
+    anim.addEventListener('cancel', done);
     // Mount-only: later layout changes are handled by FlipBoundary.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
