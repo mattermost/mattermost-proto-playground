@@ -89,6 +89,12 @@ function compassPackageDistReload(): Plugin {
 }
 
 export default defineConfig({
+  // Vite 8 resolves a default import of CJS `module.exports` to the whole
+  // exports object. compass-icons ships CJS components, so without this the
+  // `import XIcon from '@mattermost/compass-icons/components/x'` imports render
+  // an object (React error #130). Deprecated bridge: drop once icons ship ESM
+  // or imports move to named exports.
+  legacy: { inconsistentCjsInterop: true },
   // Project Pages live at /mattermost-proto-playground/, not the org root.
   // Keep `/` for local `npm run dev` / `vite preview`.
   base: process.env.GITHUB_ACTIONS ? '/mattermost-proto-playground/' : '/',
