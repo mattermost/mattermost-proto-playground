@@ -23,9 +23,14 @@ type RingRect = StageRect & {
   borderRadius: string;
 };
 
+/** Panel box in stage-local coordinates (not the TourPoint host anchor). */
 type NotePos = {
   top: number;
   left: number;
+  width: number;
+  height: number;
+  /** Stage-fit cap applied to the panel (TourPoint is `width: max-content`). */
+  maxWidth: number;
   pointer: TourPointPointerPosition | 'none';
 };
 
@@ -36,6 +41,17 @@ type WalkthroughFocusLayerProps = {
 };
 
 const TOUR_POINT_WIDTH = 320;
+const TOUR_POINT_FALLBACK_HEIGHT = 180;
+/** TourPoint panel's own `max-width`; the stage cap never exceeds it. */
+const TOUR_POINT_MAX_WIDTH = 352;
+const DOCK_MARGIN = 16;
+
+/** Panel width cap: TourPoint's max, narrowed to fit the stage. */
+function noteMaxWidth(stageW: number, margin: number): number {
+  return Math.max(0, Math.min(TOUR_POINT_MAX_WIDTH, stageW - margin * 2));
+}
+/** Match TourPoint pointer height: tip sits this far off the panel edge. */
+const POINTER_TIP_GAP = 8;
 /** Match TourPoint `--spacing-xl` tip inset for left/right pointer variants. */
 const POINTER_EDGE_INSET = 24;
 /** Match TourPoint panel-in / `--duration-quick`. */
@@ -87,6 +103,71 @@ function resolveEmphasis(focus: WalkthroughFocus): EmphasisFlags {
   const lightbox = list.includes('lightbox');
   const ring = list.includes('ring') || lightbox;
   return { ring, lightbox };
+}
+
+/**
+ * TourPoint's root is 0×0 and its panel is absolutely positioned off the root
+ * origin (the pointer tip), so measure the panel itself, not the wrapper.
+ */
+function measureNote(
+  host: HTMLElement | null,
+  stageW: number,
+  margin: number,
+): {
+  width: number;
+  height: number;
+} {
+  const panel = host?.querySelector<HTMLElement>(
+    '[class*="tour-point__panel"]',
+  );
+  // Apply the cap for the current stage width before reading, so a resized
+  // stage never measures the panel under a stale cap (or stale wrap height).
+  host?.style.setProperty(
+    '--wt-note-max-width',
+    `${noteMaxWidth(stageW, margin)}px`,
+  );
+  return {
+    width: panel?.offsetWidth || TOUR_POINT_WIDTH,
+    height: panel?.offsetHeight || TOUR_POINT_FALLBACK_HEIGHT,
+  };
+}
+
+/**
+ * Host coordinates for TourPoint: the pointer tip for anchored notes (mirrors
+ * the per-position panel offsets in TourPoint CSS), or the panel's top-left
+ * when there is no pointer.
+ */
+function hostPoint(pos: NotePos): { top: number; left: number } {
+  const { top, left, width, height, pointer } = pos;
+  switch (pointer) {
+    case 'top-center':
+      return { top: top - POINTER_TIP_GAP, left: left + width / 2 };
+    case 'top-left':
+      return { top: top - POINTER_TIP_GAP, left: left + POINTER_EDGE_INSET };
+    case 'top-right':
+      return {
+        top: top - POINTER_TIP_GAP,
+        left: left + width - POINTER_EDGE_INSET,
+      };
+    case 'bottom-center':
+      return { top: top + height + POINTER_TIP_GAP, left: left + width / 2 };
+    case 'bottom-left':
+      return {
+        top: top + height + POINTER_TIP_GAP,
+        left: left + POINTER_EDGE_INSET,
+      };
+    case 'bottom-right':
+      return {
+        top: top + height + POINTER_TIP_GAP,
+        left: left + width - POINTER_EDGE_INSET,
+      };
+    case 'left-center':
+      return { top: top + height / 2, left: left - POINTER_TIP_GAP };
+    case 'right-center':
+      return { top: top + height / 2, left: left + width + POINTER_TIP_GAP };
+    default:
+      return { top, left };
+  }
 }
 
 function clamp(n: number, min: number, max: number): number {
@@ -199,7 +280,8 @@ function placeNote(
   stageH: number,
   preferred?: WalkthroughNotePlacement,
 ): NotePos | 'dock' {
-  const width = Math.min(noteWidth, stageW - MARGIN * 2);
+  const maxWidth = noteMaxWidth(stageW, MARGIN);
+  const width = Math.min(noteWidth, maxWidth);
   const height = noteHeight;
   const targetCx = target.left + target.width / 2;
   const targetCy = target.top + target.height / 2;
@@ -212,6 +294,9 @@ function placeNote(
       top: target.top + target.height + GAP,
       left,
       pointer,
+      width,
+      height,
+      maxWidth,
       score: spaceBelow,
       side: 'below',
     });
@@ -229,6 +314,9 @@ function placeNote(
       top: target.top - GAP - height,
       left,
       pointer,
+      width,
+      height,
+      maxWidth,
       score: spaceAbove,
       side: 'above',
     });
@@ -244,6 +332,9 @@ function placeNote(
       ),
       left: target.left + target.width + GAP,
       pointer: 'left-center',
+      width,
+      height,
+      maxWidth,
       score: spaceRight,
       side: 'right',
     });
@@ -259,6 +350,9 @@ function placeNote(
       ),
       left: target.left - GAP - width,
       pointer: 'right-center',
+      width,
+      height,
+      maxWidth,
       score: spaceLeft,
       side: 'left',
     });
@@ -273,6 +367,9 @@ function placeNote(
         top: preferredHit.top,
         left: preferredHit.left,
         pointer: preferredHit.pointer,
+        width,
+        height,
+        maxWidth,
       };
     }
   }
@@ -292,7 +389,14 @@ function placeNote(
   });
 
   const best = candidates[0];
-  return { top: best.top, left: best.left, pointer: best.pointer };
+  return {
+    top: best.top,
+    left: best.left,
+    width,
+    height,
+    maxWidth,
+    pointer: best.pointer,
+  };
 }
 
 function dockedPos(
@@ -301,38 +405,16 @@ function dockedPos(
   stageW: number,
   stageH: number,
 ): NotePos {
-  const margin = 16;
-  const width = Math.min(noteWidth, stageW - margin * 2);
+  const margin = DOCK_MARGIN;
+  const width = Math.min(noteWidth, noteMaxWidth(stageW, margin));
   return {
     top: Math.max(margin, stageH - noteHeight - margin),
     left: Math.max(margin, stageW - width - margin),
+    width,
+    height: noteHeight,
+    maxWidth: noteMaxWidth(stageW, margin),
     pointer: 'none',
   };
-}
-
-function transformOriginFor(
-  pointer: TourPointPointerPosition | 'none',
-): string {
-  switch (pointer) {
-    case 'top-center':
-      return 'top center';
-    case 'top-left':
-      return 'top left';
-    case 'top-right':
-      return 'top right';
-    case 'bottom-center':
-      return 'bottom center';
-    case 'bottom-left':
-      return 'bottom left';
-    case 'bottom-right':
-      return 'bottom right';
-    case 'left-center':
-      return 'center left';
-    case 'right-center':
-      return 'center right';
-    default:
-      return 'center center';
-  }
 }
 
 function toStageLocal(target: DOMRect, stage: DOMRect): StageRect {
@@ -449,8 +531,11 @@ export default function WalkthroughFocusLayer({
         setRingLocals([]);
         // Menu/overlay focus targets often unmount on click — still dock the note.
         if (focus.note && noteMode === 'docked') {
-          const noteW = noteRef.current?.offsetWidth || TOUR_POINT_WIDTH;
-          const noteH = noteRef.current?.offsetHeight || 180;
+          const { width: noteW, height: noteH } = measureNote(
+            noteRef.current,
+            stageRect.width,
+            DOCK_MARGIN,
+          );
           setNotePos(
             dockedPos(noteW, noteH, stageRect.width, stageRect.height),
           );
@@ -484,8 +569,11 @@ export default function WalkthroughFocusLayer({
 
       if (!focus.note || noteMode === 'dismissed') return;
 
-      const noteW = noteRef.current?.offsetWidth || TOUR_POINT_WIDTH;
-      const noteH = noteRef.current?.offsetHeight || 180;
+      const { width: noteW, height: noteH } = measureNote(
+        noteRef.current,
+        stageRect.width,
+        noteMode === 'docked' ? DOCK_MARGIN : MARGIN,
+      );
       const alreadyPlaced = placedForFocusRef.current === focus.id;
 
       if (noteMode === 'docked') {
@@ -581,8 +669,11 @@ export default function WalkthroughFocusLayer({
         const stage = stageRef.current;
         if (!stage) return;
         const stageRect = stage.getBoundingClientRect();
-        const noteW = noteRef.current?.offsetWidth || TOUR_POINT_WIDTH;
-        const noteH = noteRef.current?.offsetHeight || 180;
+        const { width: noteW, height: noteH } = measureNote(
+          noteRef.current,
+          stageRect.width,
+          DOCK_MARGIN,
+        );
         setNotePos(dockedPos(noteW, noteH, stageRect.width, stageRect.height));
       };
 
@@ -668,6 +759,7 @@ export default function WalkthroughFocusLayer({
 
   const display = snapshot;
   const pointerPosition = display?.pos.pointer ?? 'none';
+  const host = display ? hostPoint(display.pos) : null;
 
   return (
     <div
@@ -689,8 +781,11 @@ export default function WalkthroughFocusLayer({
               const stage = stageRef.current;
               if (stage) {
                 const stageRect = stage.getBoundingClientRect();
-                const noteW = noteRef.current?.offsetWidth || TOUR_POINT_WIDTH;
-                const noteH = noteRef.current?.offsetHeight || 180;
+                const { width: noteW, height: noteH } = measureNote(
+                  noteRef.current,
+                  stageRect.width,
+                  DOCK_MARGIN,
+                );
                 setNotePos(
                   dockedPos(noteW, noteH, stageRect.width, stageRect.height),
                 );
@@ -732,7 +827,7 @@ export default function WalkthroughFocusLayer({
           />
         ))}
 
-      {noteRendered && display && (
+      {noteRendered && display && host && (
         <div
           ref={noteRef}
           className={[
@@ -743,9 +838,9 @@ export default function WalkthroughFocusLayer({
             .filter(Boolean)
             .join(' ')}
           style={{
-            top: display.pos.top,
-            left: display.pos.left,
-            transformOrigin: transformOriginFor(display.pos.pointer),
+            top: host.top,
+            left: host.left,
+            ['--wt-note-max-width' as string]: `${Math.max(0, display.pos.maxWidth)}px`,
           }}
         >
           <TourPoint
