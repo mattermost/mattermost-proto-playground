@@ -41,21 +41,36 @@ function resolveCompassUiFromNpm(): Plugin {
   };
 }
 
+const COMPASS_ICON_COMPONENT =
+  /^@mattermost\/compass-icons\/components\/[^/]+$/;
+const UNWRAPPED_ICON_PREFIX = '\0compass-icon-unwrapped:';
+
 /**
- * compass-ui ESM appends `.js` for webpack fullySpecified. Vite must resolve the bare
- * CJS specifier so it can synthesize a default export (native ESM cannot import CJS).
+ * compass-icons components are CommonJS (`exports.default = Icon`). Vite 8
+ * resolves a default import of CJS to the whole `module.exports` object, so
+ * `<MattermostIcon />` would render an object (React error #130). Re-export
+ * the real component from a virtual module so only these imports are affected
+ * (no global `legacy.inconsistentCjsInterop` flag, which Vite has deprecated).
+ *
+ * compass-ui ESM also appends `.js` for webpack fullySpecified; strip it so Vite
+ * resolves the bare CJS specifier.
  */
-function rewriteCompassIconsJsExtension(): Plugin {
+function unwrapCompassIconsDefault(): Plugin {
   return {
-    name: 'rewrite-compass-icons-js-extension',
+    name: 'unwrap-compass-icons-default',
     enforce: 'pre',
-    resolveId(source, importer) {
-      if (
-        source.startsWith('@mattermost/compass-icons/') &&
-        source.endsWith('.js')
-      ) {
-        return this.resolve(source.slice(0, -3), importer, { skipSelf: true });
-      }
+    async resolveId(source, importer) {
+      if (importer?.startsWith(UNWRAPPED_ICON_PREFIX)) return;
+      const bare = source.endsWith('.js') ? source.slice(0, -3) : source;
+      if (!COMPASS_ICON_COMPONENT.test(bare)) return;
+      const resolved = await this.resolve(bare, importer, { skipSelf: true });
+      if (!resolved) return;
+      return UNWRAPPED_ICON_PREFIX + resolved.id;
+    },
+    load(id) {
+      if (!id.startsWith(UNWRAPPED_ICON_PREFIX)) return;
+      const file = JSON.stringify(id.slice(UNWRAPPED_ICON_PREFIX.length));
+      return `import mod from ${file};\nexport default mod && mod.default ? mod.default : mod;\n`;
     },
   };
 }
@@ -89,12 +104,6 @@ function compassPackageDistReload(): Plugin {
 }
 
 export default defineConfig({
-  // Vite 8 resolves a default import of CJS `module.exports` to the whole
-  // exports object. compass-icons ships CJS components, so without this the
-  // `import XIcon from '@mattermost/compass-icons/components/x'` imports render
-  // an object (React error #130). Deprecated bridge: drop once icons ship ESM
-  // or imports move to named exports.
-  legacy: { inconsistentCjsInterop: true },
   // Project Pages live at /mattermost-proto-playground/, not the org root.
   // Keep `/` for local `npm run dev` / `vite preview`.
   base: process.env.GITHUB_ACTIONS ? '/mattermost-proto-playground/' : '/',
@@ -103,7 +112,7 @@ export default defineConfig({
     svgr(),
     ensureCompassUiStyles(),
     resolveCompassUiFromNpm(),
-    rewriteCompassIconsJsExtension(),
+    unwrapCompassIconsDefault(),
     compassPackageDistReload(),
   ],
   resolve: {
