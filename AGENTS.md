@@ -40,7 +40,7 @@ Compass UI variant props (`size`, `emphasis`, `appearance`, `type`, `padding`, e
 
 ## Updating dependencies
 
-Bumping `@mattermost/compass-ui` (or `compass-icons`, `react`, other peers) changes what the Mattermost webapp consumes too. Before merging, confirm the components this playground uses from `@mattermost/compass-ui` stay compatible with the webapp:
+The Mattermost webapp consumes the same published packages (`@mattermost/compass-ui`, `compass-icons`, `react` peers) through its own installation, so a bump here does not change the webapp but signals what it will receive on its next update. Before merging a bump, confirm the components this playground uses from `@mattermost/compass-ui` stay compatible with the webapp:
 
 - Read the release notes / diff of the installed `.d.ts` for renamed, removed, or re-typed props and changed layout contracts (e.g. anchoring, sizing); fix playground call sites to match.
 - Check the bump against the webapp's consumption rules in [compass-design INTEGRATION.md](https://github.com/mattermost/compass-design/blob/main/packages/compass-ui/INTEGRATION.md): peer ranges still satisfied, styles still load via `@mattermost/compass-ui/styles`, and `webapp-compat.scss` token maps still defer to host values.
