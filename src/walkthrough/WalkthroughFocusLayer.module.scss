@@ -39,7 +39,8 @@
     position: absolute;
     // Above lightbox dim/cutout within this layer.
     z-index: 3;
-    max-width: calc(100% - 24px);
+    // TourPoint root is 0×0 at the pointer tip (or panel top-left when docked);
+    // top/left are set inline from that anchor. Scale pivots on the tip.
     pointer-events: auto;
     opacity: 0;
     transform: scale(0.9);
