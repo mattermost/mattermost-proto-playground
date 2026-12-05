@@ -42,6 +42,14 @@ type WalkthroughFocusLayerProps = {
 
 const TOUR_POINT_WIDTH = 320;
 const TOUR_POINT_FALLBACK_HEIGHT = 180;
+/** TourPoint panel's own `max-width`; the stage cap never exceeds it. */
+const TOUR_POINT_MAX_WIDTH = 352;
+const DOCK_MARGIN = 16;
+
+/** Panel width cap: TourPoint's max, narrowed to fit the stage. */
+function noteMaxWidth(stageW: number, margin: number): number {
+  return Math.max(0, Math.min(TOUR_POINT_MAX_WIDTH, stageW - margin * 2));
+}
 /** Match TourPoint pointer height: tip sits this far off the panel edge. */
 const POINTER_TIP_GAP = 8;
 /** Match TourPoint `--spacing-xl` tip inset for left/right pointer variants. */
@@ -101,12 +109,22 @@ function resolveEmphasis(focus: WalkthroughFocus): EmphasisFlags {
  * TourPoint's root is 0×0 and its panel is absolutely positioned off the root
  * origin (the pointer tip), so measure the panel itself, not the wrapper.
  */
-function measureNote(host: HTMLElement | null): {
+function measureNote(
+  host: HTMLElement | null,
+  stageW: number,
+  margin: number,
+): {
   width: number;
   height: number;
 } {
   const panel = host?.querySelector<HTMLElement>(
     '[class*="tour-point__panel"]',
+  );
+  // Apply the cap for the current stage width before reading, so a resized
+  // stage never measures the panel under a stale cap (or stale wrap height).
+  host?.style.setProperty(
+    '--wt-note-max-width',
+    `${noteMaxWidth(stageW, margin)}px`,
   );
   return {
     width: panel?.offsetWidth || TOUR_POINT_WIDTH,
@@ -262,7 +280,7 @@ function placeNote(
   stageH: number,
   preferred?: WalkthroughNotePlacement,
 ): NotePos | 'dock' {
-  const maxWidth = stageW - MARGIN * 2;
+  const maxWidth = noteMaxWidth(stageW, MARGIN);
   const width = Math.min(noteWidth, maxWidth);
   const height = noteHeight;
   const targetCx = target.left + target.width / 2;
@@ -387,14 +405,14 @@ function dockedPos(
   stageW: number,
   stageH: number,
 ): NotePos {
-  const margin = 16;
-  const width = Math.min(noteWidth, stageW - margin * 2);
+  const margin = DOCK_MARGIN;
+  const width = Math.min(noteWidth, noteMaxWidth(stageW, margin));
   return {
     top: Math.max(margin, stageH - noteHeight - margin),
     left: Math.max(margin, stageW - width - margin),
     width,
     height: noteHeight,
-    maxWidth: stageW - margin * 2,
+    maxWidth: noteMaxWidth(stageW, margin),
     pointer: 'none',
   };
 }
@@ -513,7 +531,11 @@ export default function WalkthroughFocusLayer({
         setRingLocals([]);
         // Menu/overlay focus targets often unmount on click — still dock the note.
         if (focus.note && noteMode === 'docked') {
-          const { width: noteW, height: noteH } = measureNote(noteRef.current);
+          const { width: noteW, height: noteH } = measureNote(
+            noteRef.current,
+            stageRect.width,
+            DOCK_MARGIN,
+          );
           setNotePos(
             dockedPos(noteW, noteH, stageRect.width, stageRect.height),
           );
@@ -547,7 +569,11 @@ export default function WalkthroughFocusLayer({
 
       if (!focus.note || noteMode === 'dismissed') return;
 
-      const { width: noteW, height: noteH } = measureNote(noteRef.current);
+      const { width: noteW, height: noteH } = measureNote(
+        noteRef.current,
+        stageRect.width,
+        noteMode === 'docked' ? DOCK_MARGIN : MARGIN,
+      );
       const alreadyPlaced = placedForFocusRef.current === focus.id;
 
       if (noteMode === 'docked') {
@@ -636,7 +662,11 @@ export default function WalkthroughFocusLayer({
         const stage = stageRef.current;
         if (!stage) return;
         const stageRect = stage.getBoundingClientRect();
-        const { width: noteW, height: noteH } = measureNote(noteRef.current);
+        const { width: noteW, height: noteH } = measureNote(
+          noteRef.current,
+          stageRect.width,
+          DOCK_MARGIN,
+        );
         setNotePos(dockedPos(noteW, noteH, stageRect.width, stageRect.height));
       };
 
@@ -746,6 +776,8 @@ export default function WalkthroughFocusLayer({
                 const stageRect = stage.getBoundingClientRect();
                 const { width: noteW, height: noteH } = measureNote(
                   noteRef.current,
+                  stageRect.width,
+                  DOCK_MARGIN,
                 );
                 setNotePos(
                   dockedPos(noteW, noteH, stageRect.width, stageRect.height),
