@@ -51,7 +51,11 @@
       transform var(--duration-quick, 150ms) var(--ease-entrance, ease-out);
 
     // Suppress TourPoint's own panel-in — host owns enter/exit timing.
+    // Panel is width: max-content (280–352px); cap it to the stage so narrow
+    // stages wrap text instead of clipping.
     :global([class*='tour-point__panel']) {
+      min-width: 0;
+      max-width: var(--wt-note-max-width, 352px);
       animation: none;
     }
   }

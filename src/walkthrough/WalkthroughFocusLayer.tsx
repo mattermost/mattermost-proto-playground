@@ -29,6 +29,8 @@ type NotePos = {
   left: number;
   width: number;
   height: number;
+  /** Stage-fit cap applied to the panel (TourPoint is `width: max-content`). */
+  maxWidth: number;
   pointer: TourPointPointerPosition | 'none';
 };
 
@@ -260,7 +262,8 @@ function placeNote(
   stageH: number,
   preferred?: WalkthroughNotePlacement,
 ): NotePos | 'dock' {
-  const width = Math.min(noteWidth, stageW - MARGIN * 2);
+  const maxWidth = stageW - MARGIN * 2;
+  const width = Math.min(noteWidth, maxWidth);
   const height = noteHeight;
   const targetCx = target.left + target.width / 2;
   const targetCy = target.top + target.height / 2;
@@ -275,6 +278,7 @@ function placeNote(
       pointer,
       width,
       height,
+      maxWidth,
       score: spaceBelow,
       side: 'below',
     });
@@ -294,6 +298,7 @@ function placeNote(
       pointer,
       width,
       height,
+      maxWidth,
       score: spaceAbove,
       side: 'above',
     });
@@ -311,6 +316,7 @@ function placeNote(
       pointer: 'left-center',
       width,
       height,
+      maxWidth,
       score: spaceRight,
       side: 'right',
     });
@@ -328,6 +334,7 @@ function placeNote(
       pointer: 'right-center',
       width,
       height,
+      maxWidth,
       score: spaceLeft,
       side: 'left',
     });
@@ -344,6 +351,7 @@ function placeNote(
         pointer: preferredHit.pointer,
         width,
         height,
+        maxWidth,
       };
     }
   }
@@ -368,6 +376,7 @@ function placeNote(
     left: best.left,
     width,
     height,
+    maxWidth,
     pointer: best.pointer,
   };
 }
@@ -385,6 +394,7 @@ function dockedPos(
     left: Math.max(margin, stageW - width - margin),
     width,
     height: noteHeight,
+    maxWidth: stageW - margin * 2,
     pointer: 'none',
   };
 }
@@ -791,6 +801,7 @@ export default function WalkthroughFocusLayer({
           style={{
             top: host.top,
             left: host.left,
+            ['--wt-note-max-width' as string]: `${Math.max(0, display.pos.maxWidth)}px`,
           }}
         >
           <TourPoint
