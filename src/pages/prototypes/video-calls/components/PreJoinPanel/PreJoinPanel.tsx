@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import styles from './PreJoinPanel.module.scss';
 
 export interface PreJoinPanelProps {
@@ -8,9 +8,11 @@ export interface PreJoinPanelProps {
   subtitle?: ReactNode;
   /** Large self-preview (16:9). */
   preview: ReactNode;
+  /** Root of the preview box (e.g. to measure it for a layout hand-off). */
+  previewRef?: Ref<HTMLDivElement>;
   /** Device toggles and pickers shown under the preview. */
   previewControls?: ReactNode;
-  /** Who is in the call / who will be called. */
+  /** Who is already in the call (join mode). */
   participants?: ReactNode;
   /** Extra checks (mic meter, speaker test) shown in the side column. */
   checks?: ReactNode;
@@ -24,13 +26,15 @@ export interface PreJoinPanelProps {
 }
 
 /**
- * Two-column "ready to join" layout: preview on the left, details and actions
- * on the right (stacked on narrow containers). Presentational and slot-driven.
+ * Two-column "ready to join" layout: preview and device toggles on the left,
+ * details and actions on the right (stacked on narrow containers).
+ * Presentational and slot-driven.
  */
 export default function PreJoinPanel({
   title,
   subtitle,
   preview,
+  previewRef,
   previewControls,
   participants,
   checks,
@@ -52,7 +56,9 @@ export default function PreJoinPanel({
       aria-label={label}
     >
       <div className={styles['pre-join-panel__media']}>
-        <div className={styles['pre-join-panel__preview']}>{preview}</div>
+        <div ref={previewRef} className={styles['pre-join-panel__preview']}>
+          {preview}
+        </div>
         {previewControls && (
           <div className={styles['pre-join-panel__preview-controls']}>
             {previewControls}
