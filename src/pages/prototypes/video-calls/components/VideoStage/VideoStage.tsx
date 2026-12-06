@@ -394,6 +394,9 @@ class FlipBoundary extends Component<FlipBoundaryProps> {
  * with FLIP (see `flip.ts`); overflow participants are not rendered, so at
  * most the visible tiles decode video.
  */
+/** The self-preview handoff runs this many times the stage's FLIP duration. */
+const HANDOFF_DURATION_FACTOR = 1.6;
+
 export function VideoStage({
   layout: rawLayout,
   participants,
@@ -660,10 +663,19 @@ export function VideoStage({
     if (!selfId || !el || !root || !from || prefersReducedMotion()) return;
     // The PiP's own scale-in would stack on the flight; the flight replaces it.
     el.style.animation = 'none';
+    // A re-run of this effect (StrictMode in dev) must not measure the tile
+    // mid-flight and stack an identity animation over the real one.
+    el.getAnimations().forEach((a) => a.cancel());
     const scale = root.offsetWidth
       ? root.getBoundingClientRect().width / root.offsetWidth
       : 1;
-    const timing = readTiming(root);
+    // A long, deliberate move (a ~16:9 hero tile to a corner): a beat longer
+    // than the stage's small FLIPs so the scale reads.
+    const base = readTiming(root);
+    const timing = {
+      ...base,
+      duration: base.duration * HANDOFF_DURATION_FACTOR,
+    };
     const r = el.getBoundingClientRect();
     const sameShape =
       r.width > 0 &&
