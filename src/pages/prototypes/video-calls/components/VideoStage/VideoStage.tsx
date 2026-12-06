@@ -35,6 +35,7 @@ import {
   playFlip,
   prefersReducedMotion,
   readTiming,
+  track,
   type FlipBox,
 } from './flip';
 import styles from './VideoStage.module.scss';
@@ -698,6 +699,9 @@ export function VideoStage({
       ],
       { duration: timing.duration, easing: timing.easing },
     );
+    // Tracked like any FLIP, so a layout change mid-flight cancels it cleanly
+    // instead of the next FLIP jumping by the flight's remaining offset.
+    track(el, anim);
     const done = () => el.style.removeProperty('will-change');
     anim.addEventListener('finish', done);
     anim.addEventListener('cancel', done);

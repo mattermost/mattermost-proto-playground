@@ -90,7 +90,8 @@ export function prefersReducedMotion() {
   );
 }
 
-const track = (el: Element, anim: Animation) => {
+/** Register an animation so the next `playFlip` cancels it before reading boxes. */
+export const track = (el: Element, anim: Animation) => {
   running.set(el, anim);
   const done = () => {
     if (running.get(el) === anim) running.delete(el);

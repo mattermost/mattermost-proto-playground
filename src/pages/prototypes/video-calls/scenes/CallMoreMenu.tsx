@@ -71,7 +71,8 @@ interface SubmenuRowProps {
   glyph: ReactNode;
   openId: SubmenuId | null;
   onOpen: (id: SubmenuId, focusFirst?: boolean) => void;
-  onClose: (refocus?: boolean) => void;
+  /** Close submenu `id` (a no-op if another one is open by now). */
+  onClose: (id: SubmenuId, refocus?: boolean) => void;
   config: CallMoreMenuDevices;
   onPicked?: () => void;
 }
@@ -113,7 +114,7 @@ function SubmenuRow({
   const cancelClose = () => window.clearTimeout(closeTimer.current);
   const scheduleClose = () => {
     cancelClose();
-    closeTimer.current = window.setTimeout(() => onClose(), HOVER_CLOSE_MS);
+    closeTimer.current = window.setTimeout(() => onClose(id), HOVER_CLOSE_MS);
   };
 
   const focusFirst = () => {
@@ -139,14 +140,10 @@ function SubmenuRow({
         onOpen(id);
         focusFirst();
       }
-    } else if (
-      inSub &&
-      (e.key === (flip ? 'ArrowRight' : 'ArrowLeft') || e.key === 'Escape')
-    ) {
-      // Close just the submenu; the host's Escape would close the whole menu.
+    } else if (inSub && e.key === (flip ? 'ArrowRight' : 'ArrowLeft')) {
+      // Back to the row. (Escape is handled by the parent menu, wherever focus is.)
       e.preventDefault();
-      e.nativeEvent.stopPropagation();
-      onClose(true);
+      onClose(id, true);
     }
   };
 
@@ -213,7 +210,7 @@ function SubmenuRow({
                 selectedId: config.selectedId,
                 onSelect: sections[0].onSelect,
               })}
-          onClose={() => onClose()}
+          onClose={() => onClose(id)}
         />
       </div>
     </div>
@@ -249,20 +246,38 @@ export default function CallMoreMenu({
   }, [open]);
 
   const openSub = useCallback((id: SubmenuId) => setSub(id), []);
-  const closeSub = useCallback((refocus = false) => {
-    setSub((cur) => {
-      if (cur && refocus) {
-        requestAnimationFrame(() =>
-          parentRef.current
-            ?.querySelector<HTMLElement>(
-              '[aria-expanded="false"][aria-haspopup]',
-            )
-            ?.focus(),
-        );
-      }
-      return null;
-    });
+  const closeSub = useCallback((id: SubmenuId, refocus = false) => {
+    // A row's delayed hover-close must not close a different row's submenu.
+    setSub((cur) => (cur === id ? null : cur));
+    if (refocus) {
+      // The row whose submenu is open is the one marked expanded.
+      parentRef.current
+        ?.querySelector<HTMLElement>('[aria-haspopup][aria-expanded="true"]')
+        ?.focus();
+    }
   }, []);
+
+  // Escape closes just the open submenu, wherever focus is (on hover alone it
+  // stays on the More button, outside this menu). Captured on the document so
+  // it runs before the host's own Escape handler; with no submenu open the key
+  // falls through and the host closes the whole menu.
+  useEffect(() => {
+    if (!sub) return undefined;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      const menu = parentRef.current;
+      if (menu?.contains(document.activeElement)) {
+        menu
+          .querySelector<HTMLElement>('[aria-haspopup][aria-expanded="true"]')
+          ?.focus();
+      }
+      setSub(null);
+    };
+    document.addEventListener('keydown', onKey, true);
+    return () => document.removeEventListener('keydown', onKey, true);
+  }, [sub]);
 
   const rowProps = {
     openId: sub,

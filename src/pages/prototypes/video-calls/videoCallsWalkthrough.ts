@@ -94,7 +94,7 @@ export const videoCallsWalkthrough: WalkthroughDocument = {
       lead: 'Expanding moves setup into a window over the conversation, with a larger preview and the line “Check your camera and microphone first.”',
       lookFor: ['Window over the conversation', 'Collapse'],
       bullets: [
-        'The title names who you are calling; the column shows your active microphone, speaker and camera.',
+        'The title names who you are calling; the column shows your selected microphone, speaker and camera.',
         'Collapse returns to the small card without losing your choices.',
         'Start call and Cancel stay in the same order as in the widget.',
       ],
