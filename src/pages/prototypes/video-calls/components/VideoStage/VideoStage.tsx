@@ -394,9 +394,6 @@ class FlipBoundary extends Component<FlipBoundaryProps> {
  * with FLIP (see `flip.ts`); overflow participants are not rendered, so at
  * most the visible tiles decode video.
  */
-/** The self-preview handoff runs this many times the stage's FLIP duration. */
-const HANDOFF_DURATION_FACTOR = 1.6;
-
 export function VideoStage({
   layout: rawLayout,
   participants,
@@ -669,13 +666,8 @@ export function VideoStage({
     const scale = root.offsetWidth
       ? root.getBoundingClientRect().width / root.offsetWidth
       : 1;
-    // A long, deliberate move (a ~16:9 hero tile to a corner): a beat longer
-    // than the stage's small FLIPs so the scale reads.
-    const base = readTiming(root);
-    const timing = {
-      ...base,
-      duration: base.duration * HANDOFF_DURATION_FACTOR,
-    };
+    // `--duration-moderate` / `--ease-transition`, read from the stage.
+    const timing = readTiming(root);
     const r = el.getBoundingClientRect();
     const sameShape =
       r.width > 0 &&
