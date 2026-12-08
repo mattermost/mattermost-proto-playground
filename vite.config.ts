@@ -105,8 +105,11 @@ function compassPackageDistReload(): Plugin {
 
 export default defineConfig({
   // Project Pages live at /mattermost-proto-playground/, not the org root.
-  // Keep `/` for local `npm run dev` / `vite preview`.
-  base: process.env.GITHUB_ACTIONS ? '/mattermost-proto-playground/' : '/',
+  // Keep `/` for local `npm run dev` / `vite preview`. BASE_PATH overrides both,
+  // e.g. `/` for Cloudflare PR previews, which are also built in GitHub Actions.
+  base:
+    process.env.BASE_PATH ??
+    (process.env.GITHUB_ACTIONS ? '/mattermost-proto-playground/' : '/'),
   plugins: [
     react(),
     svgr(),
