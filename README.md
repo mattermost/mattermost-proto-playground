@@ -44,12 +44,12 @@ Open the URL shown in the terminal. The catalog index is at `/`.
 2. Create the flow under `src/pages/prototypes/<slug>/`
 3. Follow [src/pages/prototypes/AGENTS.md](src/pages/prototypes/AGENTS.md) for scene chrome, component lookup, and overlay wiring
 
-Use [.cursor/skills/scaffold-prototype/SKILL.md](.cursor/skills/scaffold-prototype/SKILL.md) to scaffold a multi-scene prototype.
+Use [.agents/skills/scaffold-prototype/SKILL.md](.agents/skills/scaffold-prototype/SKILL.md) to scaffold a multi-scene prototype. Scene UI follows [compass-build](https://github.com/mattermost/compass-design/blob/main/skills/compass-toolkit/skills/compass-build/SKILL.md); check it with [compass-review](https://github.com/mattermost/compass-design/blob/main/skills/compass-toolkit/skills/compass-review/SKILL.md).
 
 ## Dependencies
 
-- `@mattermost/compass-ui` — published core from npm (`@alpha` / `0.1.0-alpha.5+`; tokens, primitives, web chrome). Import via **subpaths** (`@mattermost/compass-ui/components/button`), not the root barrel.
-- `@mattermost/compass-proto` — unpublished composites and fixtures (`ChannelShell`, Mobile*, Call*, demo sidebar models). **Not on npm** — linked from `compass-design` via `file:`. See [docs/COMPASS-REPO-SPLIT.md](docs/COMPASS-REPO-SPLIT.md#layouts-and-shells-who-uses-what) for how layouts split across ui vs proto.
+- `@mattermost/compass-ui` — published core from npm (`@alpha` / `0.1.0-alpha.13+`; tokens, primitives, leaf chrome). Import via **subpaths** (`@mattermost/compass-ui/components/button`), not the root barrel.
+- `@mattermost/compass-proto` — unpublished composites and fixtures (`ChannelShell`, `TeamSidebar`, `ChannelsSidebar`, `GlobalHeader`, Mobile*, Call*, menu recipes, demo sidebar models). **Not on npm** — linked from `compass-design` via `file:`. See [docs/COMPASS-REPO-SPLIT.md](docs/COMPASS-REPO-SPLIT.md#layouts-and-shells-who-uses-what) for how layouts split across ui vs proto.
 
 `npm run predev` / `prebuild` runs `scripts/ensure-compass-packages.mjs`, which verifies the installed npm `compass-ui` package (including subpath layout) and builds `compass-proto` `dist/` in `compass-design` when stale.
 

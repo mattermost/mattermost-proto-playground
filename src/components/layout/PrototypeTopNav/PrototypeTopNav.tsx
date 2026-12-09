@@ -6,12 +6,18 @@ import styles from './PrototypeTopNav.module.scss';
 
 export interface PrototypeTopNavProps {
   title: string;
+  /** Controls next to the title, on the left. */
+  startSlot?: ReactNode;
   centerSlot?: ReactNode;
+  /** Extra controls before Theme (e.g. walkthrough mode). */
+  endSlot?: ReactNode;
 }
 
 export default function PrototypeTopNav({
   title,
+  startSlot,
   centerSlot,
+  endSlot,
 }: PrototypeTopNavProps) {
   return (
     <header className={styles['prototype-top-nav']}>
@@ -24,11 +30,13 @@ export default function PrototypeTopNav({
           <ArrowLeftIcon size={20} aria-hidden />
         </Link>
         <h1 className={styles['prototype-top-nav__title']}>{title}</h1>
+        {startSlot}
       </div>
 
       <div className={styles['prototype-top-nav__center']}>{centerSlot}</div>
 
       <div className={styles['prototype-top-nav__end']}>
+        {endSlot}
         <ThemeSwitcherControl />
       </div>
     </header>
