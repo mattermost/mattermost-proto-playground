@@ -10,11 +10,21 @@ export const DEVICE_SAFE_TOP = 62;
 export const DEVICE_SAFE_BOTTOM = 34;
 export const DEVICE_STATUS_BAR_HEIGHT = 54;
 
+/** iPad landscape logical display size (points). */
+export const TABLET_FRAME_WIDTH = 1024;
+export const TABLET_FRAME_HEIGHT = 768;
+
+/** iPad landscape safe-area insets. */
+export const TABLET_SAFE_TOP = 24;
+export const TABLET_SAFE_BOTTOM = 20;
+export const TABLET_STATUS_BAR_HEIGHT = 24;
+
+export type DeviceFormFactor = 'phone' | 'tablet';
 export type DeviceFrameStatusBarStyle = 'dark' | 'light';
 
 export interface DeviceFrameProps {
   children?: ReactNode;
-  /** Clock text in the status bar. Defaults to Apple’s demo time. */
+  /** Clock text in the status bar. Defaults to Apple's demo time. */
   time?: string;
   /**
    * Status bar glyph/text color.
@@ -26,6 +36,11 @@ export interface DeviceFrameProps {
    * safe areas. Set false for full-bleed scenes that manage insets themselves.
    */
   insetContent?: boolean;
+  /**
+   * Device form factor. `'phone'` renders an iPhone 17 portrait frame;
+   * `'tablet'` renders an iPad landscape frame. Defaults to `'phone'`.
+   */
+  formFactor?: DeviceFormFactor;
   className?: string;
 }
 
@@ -93,48 +108,66 @@ function BatteryIcon() {
 }
 
 /**
- * iPhone device chrome for mobile prototypes.
- * Display canvas is 393×852 logical points with Dynamic Island, status bar, and home indicator.
+ * Device chrome for mobile prototypes.
+ * Phone: iPhone 17 portrait (393×852) with Dynamic Island.
+ * Tablet: iPad landscape (1024×768) with thin uniform bezel.
  */
 export default function DeviceFrame({
   children,
   time = '9:41',
   statusBarStyle = 'dark',
   insetContent = true,
+  formFactor = 'phone',
   className,
 }: DeviceFrameProps) {
+  const isTablet = formFactor === 'tablet';
+  const frameW = isTablet ? TABLET_FRAME_WIDTH : DEVICE_FRAME_WIDTH;
+  const frameH = isTablet ? TABLET_FRAME_HEIGHT : DEVICE_FRAME_HEIGHT;
+  const safeTop = isTablet ? TABLET_SAFE_TOP : DEVICE_SAFE_TOP;
+  const safeBottom = isTablet ? TABLET_SAFE_BOTTOM : DEVICE_SAFE_BOTTOM;
+  const statusBarH = isTablet
+    ? TABLET_STATUS_BAR_HEIGHT
+    : DEVICE_STATUS_BAR_HEIGHT;
+
   const rootClass = [
     styles['device-frame'],
     styles[`device-frame--status-${statusBarStyle}`],
+    isTablet && styles['device-frame--tablet'],
     className,
   ]
     .filter(Boolean)
     .join(' ');
 
   const rootStyle = {
-    '--device-width': `${DEVICE_FRAME_WIDTH}px`,
-    '--device-height': `${DEVICE_FRAME_HEIGHT}px`,
-    '--device-safe-top': `${DEVICE_SAFE_TOP}px`,
-    '--device-safe-bottom': `${DEVICE_SAFE_BOTTOM}px`,
-    '--device-status-bar-height': `${DEVICE_STATUS_BAR_HEIGHT}px`,
+    '--device-width': `${frameW}px`,
+    '--device-height': `${frameH}px`,
+    '--device-safe-top': `${safeTop}px`,
+    '--device-safe-bottom': `${safeBottom}px`,
+    '--device-status-bar-height': `${statusBarH}px`,
   } as CSSProperties;
 
   return (
-    <div className={rootClass} data-device="iphone-17" style={rootStyle}>
+    <div
+      className={rootClass}
+      data-device={isTablet ? 'ipad' : 'iphone-17'}
+      style={rootStyle}
+    >
       <div className={styles['device-frame__chassis']}>
-        <div className={styles['device-frame__buttons']} aria-hidden>
-          <span className={styles['device-frame__button-action']} />
-          <span className={styles['device-frame__button-volume-up']} />
-          <span className={styles['device-frame__button-volume-down']} />
-          <span className={styles['device-frame__button-power']} />
-        </div>
+        {!isTablet && (
+          <div className={styles['device-frame__buttons']} aria-hidden>
+            <span className={styles['device-frame__button-action']} />
+            <span className={styles['device-frame__button-volume-up']} />
+            <span className={styles['device-frame__button-volume-down']} />
+            <span className={styles['device-frame__button-power']} />
+          </div>
+        )}
 
         <div className={styles['device-frame__bezel']}>
           <div
             className={styles['device-frame__screen']}
             style={{
-              width: DEVICE_FRAME_WIDTH,
-              height: DEVICE_FRAME_HEIGHT,
+              width: frameW,
+              height: frameH,
             }}
           >
             <div className={styles['device-frame__status-bar']}>
@@ -146,10 +179,12 @@ export default function DeviceFrame({
               </div>
             </div>
 
-            <div
-              className={styles['device-frame__dynamic-island']}
-              aria-hidden
-            />
+            {!isTablet && (
+              <div
+                className={styles['device-frame__dynamic-island']}
+                aria-hidden
+              />
+            )}
 
             <div
               className={[

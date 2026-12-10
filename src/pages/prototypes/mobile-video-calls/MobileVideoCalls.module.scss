@@ -1,0 +1,71 @@
+.mobile-video-calls {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  width: 100%;
+  padding: var(--spacing-xxxl);
+  box-sizing: border-box;
+  background-color: rgba(var(--center-channel-color-rgb), 0.04);
+
+  &__scale-wrapper {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transform-origin: center center;
+    will-change: transform;
+  }
+
+  &__app-layer {
+    position: relative;
+    display: flex;
+    height: 100%;
+    min-height: 0;
+  }
+
+  &__nav-stack {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  &__layer {
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+  }
+
+  &__home-layer {
+    z-index: 0;
+    transition: transform var(--duration-moderate) var(--ease-transition);
+
+    &--behind {
+      transform: translateX(-30%);
+    }
+  }
+
+  &__channel-layer {
+    z-index: 1;
+    transform: translateX(100%);
+    transition: transform var(--duration-moderate) var(--ease-transition);
+    pointer-events: none;
+
+    &--open {
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+  }
+
+  &__call-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+  }
+}

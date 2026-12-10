@@ -5,8 +5,14 @@ export {
   DEVICE_SAFE_TOP,
   DEVICE_SAFE_BOTTOM,
   DEVICE_STATUS_BAR_HEIGHT,
+  TABLET_FRAME_WIDTH,
+  TABLET_FRAME_HEIGHT,
+  TABLET_SAFE_TOP,
+  TABLET_SAFE_BOTTOM,
+  TABLET_STATUS_BAR_HEIGHT,
 } from './DeviceFrame';
 export type {
+  DeviceFormFactor,
   DeviceFrameProps,
   DeviceFrameStatusBarStyle,
 } from './DeviceFrame';

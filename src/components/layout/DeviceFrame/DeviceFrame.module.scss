@@ -1,4 +1,4 @@
-// iPhone full mockup — display canvas 393×852 logical points.
+// Device frame chrome — iPhone full mockup (default) and iPad landscape.
 // Hardware chrome is fixed dark; screen surface follows --center-channel-bg.
 
 .device-frame {
@@ -20,6 +20,36 @@
 
   &--status-light {
     --device-status-color: #fff;
+  }
+
+  // --- Tablet overrides ---------------------------------------------------
+  &--tablet {
+    --device-bezel: 12px;
+    --device-radius-screen: 20px;
+    --device-radius-outer: calc(
+      var(--device-radius-screen) + var(--device-bezel)
+    );
+
+    .device-frame__status-bar {
+      grid-template-columns: 1fr 1fr;
+      height: var(--device-status-bar-height);
+      padding: 4px 16px 0;
+    }
+
+    .device-frame__time {
+      font-size: 13px;
+      font-weight: 600;
+      padding-left: 2px;
+    }
+
+    .device-frame__status-trailing {
+      padding-right: 2px;
+    }
+
+    .device-frame__home-indicator {
+      width: 160px;
+      bottom: 6px;
+    }
   }
 
   &__chassis {
