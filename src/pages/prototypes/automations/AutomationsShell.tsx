@@ -1,4 +1,4 @@
-import { GlobalHeader } from '@mattermost/compass-ui/components/global-header';
+import { GlobalHeader } from '@mattermost/compass-proto';
 import { Toast } from '@mattermost/compass-ui/components/toast';
 import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';

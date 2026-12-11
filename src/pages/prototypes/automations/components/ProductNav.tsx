@@ -4,7 +4,7 @@ import IframeListOutlineIcon from '@mattermost/compass-icons/components/iframe-l
 import LightningBoltOutlineIcon from '@mattermost/compass-icons/components/lightning-bolt-outline';
 import PlayOutlineIcon from '@mattermost/compass-icons/components/play-outline';
 import { ChannelSidebarItem } from '@mattermost/compass-ui/components/channel-sidebar-item';
-import { ChannelsSidebarCategory } from '@mattermost/compass-ui/components/channels-sidebar';
+import { ChannelsSidebarCategory } from '@mattermost/compass-proto';
 import { Icon } from '@mattermost/compass-ui/components/icon';
 import { Scrollbar } from '@mattermost/compass-ui/components/scrollbar';
 import { useMemo, type ReactNode } from 'react';
