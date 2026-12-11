@@ -47,7 +47,7 @@ import {
 import styles from './UniversalSearch.module.scss';
 
 const PLACEHOLDERS: Record<SearchTab, string> = {
-  all: 'Search anything — channels, messages, files, people, or ask AI',
+  all: 'Search anything',
   channels: 'Search channels or direct messages',
   messages: 'Search messages',
   files: 'Search files',
