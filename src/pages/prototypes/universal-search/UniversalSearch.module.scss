@@ -27,6 +27,11 @@
       ):not([class*='find-channels-label']) {
       cursor: pointer;
     }
+
+    :global([class*='global-header__search']),
+    :global([class*='global-header__search'] input) {
+      cursor: pointer;
+    }
   }
 
   &__frame :global([class*='channel-shell']:not([class*='channel-shell__'])) {
