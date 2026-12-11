@@ -3,6 +3,7 @@ import ExternalCallParticipants from '@/pages/prototypes/external-call-participa
 import MobileHomeChannel from '@/pages/prototypes/mobile-home-channel/MobileHomeChannel';
 import OutboundCalls from '@/pages/prototypes/outbound-calls/OutboundCalls';
 import UniversalSearch from '@/pages/prototypes/universal-search/UniversalSearch';
+import VideoCalls from '@/pages/prototypes/video-calls/VideoCalls';
 
 export type PrototypeEntry = {
   id: string;
@@ -35,6 +36,12 @@ export const PROTOTYPES: PrototypeEntry[] = [
     label: 'Universal Search',
     path: '/prototypes/universal-search',
     component: UniversalSearch,
+  },
+  {
+    id: 'video-calls',
+    label: 'Video Calls',
+    path: '/prototypes/video-calls',
+    component: VideoCalls,
   },
 ];
 
