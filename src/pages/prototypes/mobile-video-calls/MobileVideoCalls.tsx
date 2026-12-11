@@ -155,7 +155,7 @@ export default function MobileVideoCalls() {
           <DeviceFrame
             formFactor={formFactor}
             insetContent={false}
-            statusBarStyle={showCallOverlay ? 'light' : 'dark'}
+            statusBarStyle={showCallOverlay ? 'light' : 'auto'}
           >
             <div
               className={styles['mobile-video-calls__app-layer']}

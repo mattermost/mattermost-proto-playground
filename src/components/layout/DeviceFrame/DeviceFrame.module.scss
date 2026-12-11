@@ -18,6 +18,10 @@
   align-items: center;
   flex-shrink: 0;
 
+  &--status-auto {
+    --device-status-color: var(--center-channel-color);
+  }
+
   &--status-light {
     --device-status-color: #fff;
   }

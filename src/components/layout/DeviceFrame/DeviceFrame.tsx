@@ -20,7 +20,7 @@ export const TABLET_SAFE_BOTTOM = 20;
 export const TABLET_STATUS_BAR_HEIGHT = 24;
 
 export type DeviceFormFactor = 'phone' | 'tablet';
-export type DeviceFrameStatusBarStyle = 'dark' | 'light';
+export type DeviceFrameStatusBarStyle = 'auto' | 'dark' | 'light';
 
 export interface DeviceFrameProps {
   children?: ReactNode;
@@ -28,7 +28,8 @@ export interface DeviceFrameProps {
   time?: string;
   /**
    * Status bar glyph/text color.
-   * `dark` = dark content on a light screen; `light` = light content on a dark screen.
+   * `auto` (default) = follows the active theme via `--center-channel-color`.
+   * `dark` = forced dark content; `light` = forced light content.
    */
   statusBarStyle?: DeviceFrameStatusBarStyle;
   /**
@@ -115,7 +116,7 @@ function BatteryIcon() {
 export default function DeviceFrame({
   children,
   time = '9:41',
-  statusBarStyle = 'dark',
+  statusBarStyle = 'auto',
   insetContent = true,
   formFactor = 'phone',
   className,
