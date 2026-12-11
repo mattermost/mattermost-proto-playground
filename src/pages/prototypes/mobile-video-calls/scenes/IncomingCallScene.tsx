@@ -14,11 +14,11 @@ const RING_TIMEOUT_MS = 30_000;
 
 export default function IncomingCallScene() {
   const { state, actions } = useMobileVideoCall();
-  const { mode, callerId, formFactor } = state;
-  const isTablet = formFactor === 'tablet';
+  const { mode, callerId } = state;
 
   const caller = byId(callerId ?? DM_PEER_ID);
-  const modeLabel =
+
+  const callTypeLabel =
     mode === 'video'
       ? 'Incoming video call'
       : mode === 'phone'
@@ -33,54 +33,53 @@ export default function IncomingCallScene() {
 
   return (
     <div className={styles['incoming']}>
+      <div className={styles['incoming__topbar']}>
+        <span className={styles['incoming__call-type']}>{callTypeLabel}</span>
+      </div>
+
       <div className={styles['incoming__body']}>
         <div className={styles['incoming__avatar-wrap']}>
           <span className={styles['incoming__pulse-ring']} aria-hidden />
           <span className={styles['incoming__pulse-ring']} aria-hidden />
-          <UserAvatar
-            alt={caller.name}
-            src={caller.avatarSrc}
-            size={isTablet ? '96' : '80'}
-          />
+          <span className={styles['incoming__avatar-img']}>
+            <UserAvatar alt={caller.name} src={caller.avatarSrc} size="96" />
+          </span>
         </div>
 
-        <span className={styles['incoming__type-badge']}>{modeLabel}</span>
-        <span className={styles['incoming__name']}>{caller.name}</span>
-        <span className={styles['incoming__subtitle']}>
-          {mode === 'phone' ? 'Mobile · +1 312-555-0174' : 'Mattermost call'}
-        </span>
+        <div className={styles['incoming__info']}>
+          <span className={styles['incoming__name']}>{caller.name}</span>
+          <span className={styles['incoming__subtitle']}>
+            {mode === 'phone' ? 'Mobile · +1 312-555-0174' : 'Mattermost call'}
+          </span>
+        </div>
       </div>
 
       <div className={styles['incoming__footer']}>
-        <div className={styles['incoming__action']}>
-          <button
-            type="button"
-            className={[
-              styles['incoming__action-btn'],
-              styles['incoming__action-btn--decline'],
-            ].join(' ')}
-            aria-label="Decline call"
-            onClick={actions.decline}
-          >
-            <Icon glyph={<PhoneHangupIcon />} size="32" />
-          </button>
-          <span className={styles['incoming__action-label']}>Decline</span>
-        </div>
+        <button
+          type="button"
+          className={[
+            styles['incoming__btn'],
+            styles['incoming__btn--decline'],
+          ].join(' ')}
+          aria-label="Decline call"
+          onClick={actions.decline}
+        >
+          <Icon glyph={<PhoneHangupIcon />} size="20" />
+          Decline
+        </button>
 
-        <div className={styles['incoming__action']}>
-          <button
-            type="button"
-            className={[
-              styles['incoming__action-btn'],
-              styles['incoming__action-btn--accept'],
-            ].join(' ')}
-            aria-label="Accept call"
-            onClick={() => actions.accept()}
-          >
-            <Icon glyph={<PhoneIcon />} size="32" />
-          </button>
-          <span className={styles['incoming__action-label']}>Accept</span>
-        </div>
+        <button
+          type="button"
+          className={[
+            styles['incoming__btn'],
+            styles['incoming__btn--accept'],
+          ].join(' ')}
+          aria-label="Accept call"
+          onClick={() => actions.accept()}
+        >
+          <Icon glyph={<PhoneIcon />} size="20" />
+          Accept
+        </button>
       </div>
     </div>
   );

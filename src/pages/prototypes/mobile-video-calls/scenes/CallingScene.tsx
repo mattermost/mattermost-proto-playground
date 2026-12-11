@@ -13,8 +13,7 @@ const AUTO_ANSWER_MS = 6000;
 
 export default function CallingScene() {
   const { state, actions } = useMobileVideoCall();
-  const { mode, callContext, formFactor } = state;
-  const isTablet = formFactor === 'tablet';
+  const { mode, callContext } = state;
 
   const peer = byId(DM_PEER_ID);
   const calleeName =
@@ -33,7 +32,7 @@ export default function CallingScene() {
         ? 'Phone call'
         : 'Audio call';
 
-  // 6s demo auto-answer
+  // 6 s demo auto-answer
   useEffect(() => {
     const id = setTimeout(() => actions.accept(), AUTO_ANSWER_MS);
     return () => clearTimeout(id);
@@ -42,24 +41,28 @@ export default function CallingScene() {
   return (
     <div className={styles['calling']}>
       <div className={styles['calling__topbar']}>
-        <span className={styles['calling__title']}>Calling</span>
+        <span className={styles['calling__header-label']}>Calling&hellip;</span>
       </div>
 
       <div className={styles['calling__body']}>
         <div className={styles['calling__avatar-wrap']}>
-          {/* Pulse rings behind avatar */}
+          {/* Staggered pulse rings behind avatar */}
           <span className={styles['calling__pulse-ring']} aria-hidden />
           <span className={styles['calling__pulse-ring']} aria-hidden />
           <span className={styles['calling__pulse-ring']} aria-hidden />
-          <UserAvatar
-            alt={calleeName}
-            src={callContext === 'dm' ? peer.avatarSrc : undefined}
-            size={isTablet ? '96' : '80'}
-          />
+          <span className={styles['calling__avatar-img']}>
+            <UserAvatar
+              alt={calleeName}
+              src={callContext === 'dm' ? peer.avatarSrc : undefined}
+              size="96"
+            />
+          </span>
         </div>
 
-        <span className={styles['calling__name']}>{calleeName}</span>
-        <span className={styles['calling__status']}>{modeLabel}</span>
+        <div className={styles['calling__info']}>
+          <span className={styles['calling__name']}>{calleeName}</span>
+          <span className={styles['calling__mode']}>{modeLabel}</span>
+        </div>
       </div>
 
       <div className={styles['calling__footer']}>
@@ -71,6 +74,7 @@ export default function CallingScene() {
         >
           <Icon glyph={<PhoneHangupIcon />} size="32" />
         </button>
+        <span className={styles['calling__hangup-label']}>Cancel</span>
       </div>
     </div>
   );

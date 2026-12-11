@@ -15,10 +15,14 @@ import { Scrollbar } from '@mattermost/compass-ui/components/scrollbar';
 import PhoneIcon from '@mattermost/compass-icons/components/phone';
 import { MessageSeparator } from '@mattermost/compass-ui/components/message-separator';
 import avatarLeonard from '@/assets/avatars/Leonard Riley.png';
-import {
-  formatCallDuration,
-  useCallTimer,
-} from '../../video-calls/hooks/useCallTimer';
+import { useCallTimer } from '../../video-calls/hooks/useCallTimer';
+
+/** Format duration as "X minutes" (Figma style) or "< 1 minute" for very short calls. */
+function fmtDuration(totalSeconds: number): string {
+  const mins = Math.floor(Math.max(0, totalSeconds) / 60);
+  if (mins < 1) return '< 1 minute';
+  return `${mins} ${mins === 1 ? 'minute' : 'minutes'}`;
+}
 import { useMobileVideoCall } from '../mobileVideoCallContext';
 import {
   CHANNEL_NAME,
@@ -105,7 +109,7 @@ function useCallPost(): CallPostModel | null {
         card: {
           state: 'ended',
           title: 'Call ended',
-          meta: `Ended at ${clock(state.endedAt)} · Lasted ${formatCallDuration(state.endedDurationSec)}`,
+          meta: `Ended at ${clock(state.endedAt)} • ${fmtDuration(state.endedDurationSec)}`,
           recordingLabel:
             state.recordingsMade > 0
               ? `${state.recordingsMade} ${state.recordingsMade === 1 ? 'recording' : 'recordings'}`
@@ -127,8 +131,7 @@ function useCallPost(): CallPostModel | null {
       timestamp: now,
       card: {
         state: 'calling',
-        title: `Calling ${byId(DM_PEER_ID).name}…`,
-        meta: 'Waiting for them to answer',
+        title: 'Calling\u2026',
         onCancel: actions.cancelCall,
       },
     };
@@ -155,13 +158,8 @@ function useCallPost(): CallPostModel | null {
       card: {
         state: 'active',
         title:
-          phase === 'incoming'
-            ? `${caller.name} is calling you`
-            : `Joining ${caller.name}…`,
-        meta:
-          phase === 'incoming'
-            ? `${state.mode === 'video' ? 'Video' : 'Audio'} call · just now`
-            : 'Connecting…',
+          phase === 'incoming' ? 'Incoming call\u2026' : 'Joining call\u2026',
+        meta: phase === 'joining' ? 'Connecting\u2026' : undefined,
         participants: people(false),
         onJoin: phase === 'incoming' ? () => actions.accept() : undefined,
       },
@@ -174,8 +172,8 @@ function useCallPost(): CallPostModel | null {
       timestamp: now,
       card: {
         state: 'ended',
-        title: 'Call declined',
-        meta: `You declined a call from ${byId(DM_PEER_ID).name} · ${now}`,
+        title: 'Call ended',
+        meta: 'Call declined',
         trailing: (
           <Button
             emphasis="tertiary"
@@ -196,8 +194,8 @@ function useCallPost(): CallPostModel | null {
       timestamp: now,
       card: {
         state: 'ended',
-        title: 'Call canceled',
-        meta: `You canceled the call to ${byId(DM_PEER_ID).name} · ${now}`,
+        title: 'Call ended',
+        meta: 'You canceled the call',
       },
     };
   }
@@ -208,8 +206,8 @@ function useCallPost(): CallPostModel | null {
       timestamp: now,
       card: {
         state: 'ended',
-        title: 'Missed call',
-        meta: `${byId(DM_PEER_ID).name} · ${now}`,
+        title: 'Call ended',
+        meta: 'Missed call',
         trailing: (
           <Button
             emphasis="tertiary"
@@ -231,7 +229,7 @@ function useCallPost(): CallPostModel | null {
       card: {
         state: 'ended',
         title: 'Call ended',
-        meta: `Ended at ${clock(state.endedAt)} · Lasted ${formatCallDuration(state.endedDurationSec)}`,
+        meta: `Ended at ${clock(state.endedAt)} • ${fmtDuration(state.endedDurationSec)}`,
         recordingLabel:
           state.recordingsMade > 0
             ? `${state.recordingsMade} ${state.recordingsMade === 1 ? 'recording' : 'recordings'}`

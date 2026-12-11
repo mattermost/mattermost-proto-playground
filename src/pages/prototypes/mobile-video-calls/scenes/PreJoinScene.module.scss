@@ -3,7 +3,7 @@
   flex-direction: column;
   height: 100%;
   min-height: 0;
-  background-color: #1a1a1a;
+  background-color: var(--calls-bg);
   color: #fff;
   overflow: hidden;
 }
@@ -14,7 +14,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--spacing-xs) var(--spacing-s);
+  /* Push below Dynamic Island / status bar */
+  padding: calc(var(--device-safe-top, 62px) + var(--spacing-xxs))
+    var(--spacing-s) var(--spacing-xs);
   flex-shrink: 0;
 }
 
@@ -31,7 +33,7 @@
   flex: 1 1 auto;
   min-height: 0;
   position: relative;
-  background-color: #2a2a2a;
+  background-color: rgba(var(--calls-bg-rgb), 0.6);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -88,7 +90,7 @@
 
   &--active {
     background-color: #fff;
-    color: #1a1a1a;
+    color: var(--calls-bg);
   }
 
   &--muted {
@@ -129,7 +131,7 @@
 .pre-join__tablet-preview {
   flex: 1 1 auto;
   position: relative;
-  background-color: #2a2a2a;
+  background-color: rgba(var(--calls-bg-rgb), 0.6);
   display: flex;
   align-items: center;
   justify-content: center;

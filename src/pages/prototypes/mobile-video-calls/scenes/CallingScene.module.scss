@@ -1,11 +1,11 @@
 @keyframes calling-pulse {
   0% {
-    opacity: 0.6;
+    opacity: 0.4;
     transform: scale(1);
   }
   100% {
     opacity: 0;
-    transform: scale(2.2);
+    transform: scale(2.6);
   }
 }
 
@@ -15,7 +15,7 @@
   align-items: stretch;
   height: 100%;
   min-height: 0;
-  background-color: #1a1a1a;
+  background-color: var(--calls-bg);
   color: #fff;
   overflow: hidden;
 }
@@ -23,17 +23,19 @@
 .calling__topbar {
   display: flex;
   align-items: center;
-  padding: var(--spacing-xs) var(--spacing-s);
+  justify-content: center;
+  /* Push content below the Dynamic Island / status bar */
+  padding: calc(var(--device-safe-top, 62px) + var(--spacing-s))
+    var(--spacing-l) var(--spacing-s);
   flex-shrink: 0;
 }
 
-.calling__title {
-  flex: 1;
+.calling__header-label {
   font-size: var(--font-size-200);
   line-height: var(--line-height-200);
   font-weight: var(--font-weight-semibold);
   color: rgba(255, 255, 255, 0.72);
-  text-align: center;
+  letter-spacing: 0.04em;
 }
 
 .calling__body {
@@ -42,8 +44,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--spacing-l);
-  padding: var(--spacing-xxl);
+  gap: var(--spacing-xl);
+  padding: var(--spacing-xl) var(--spacing-xxl);
   min-height: 0;
 }
 
@@ -52,40 +54,66 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  /* Pulse rings are centered on the avatar */
+  width: 96px;
+  height: 96px;
 }
 
 .calling__pulse-ring {
   position: absolute;
-  inset: -16px;
+  /* Rings start the same size as the avatar */
+  inset: 0;
   border-radius: 50%;
-  background-color: rgba(255, 255, 255, 0.24);
-  animation: calling-pulse 2s var(--ease-exit) infinite;
+  background-color: rgba(255, 255, 255, 0.18);
+  animation: calling-pulse 2.4s ease-out infinite;
   pointer-events: none;
 
   &:nth-child(2) {
-    animation-delay: 0.6s;
+    animation-delay: 0.8s;
+    background-color: rgba(255, 255, 255, 0.12);
   }
+
   &:nth-child(3) {
-    animation-delay: 1.2s;
+    animation-delay: 1.6s;
+    background-color: rgba(255, 255, 255, 0.07);
   }
+}
+
+.calling__avatar-img {
+  position: relative;
+  z-index: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.calling__info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-xs);
 }
 
 .calling__name {
-  font-size: var(--font-size-400);
-  line-height: var(--line-height-400);
+  font-size: var(--font-size-800);
+  line-height: var(--line-height-800);
   font-weight: var(--font-weight-semibold);
   color: #fff;
+  text-align: center;
 }
 
-.calling__status {
+.calling__mode {
   font-size: var(--font-size-200);
   line-height: var(--line-height-200);
   color: rgba(255, 255, 255, 0.72);
+  text-align: center;
 }
 
 .calling__footer {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-xs);
   padding: var(--spacing-l) var(--spacing-l) var(--spacing-xxxl);
   flex-shrink: 0;
 }
@@ -106,4 +134,10 @@
   &:hover {
     background-color: rgba(var(--color-danger-rgb), 0.8);
   }
+}
+
+.calling__hangup-label {
+  font-size: var(--font-size-75);
+  line-height: var(--line-height-75);
+  color: rgba(255, 255, 255, 0.72);
 }
