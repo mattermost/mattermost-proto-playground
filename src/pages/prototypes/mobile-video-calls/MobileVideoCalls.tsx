@@ -24,6 +24,16 @@ import JoiningScene from './scenes/JoiningScene';
 import ActiveCallScene from './scenes/ActiveCallScene';
 import styles from './MobileVideoCalls.module.scss';
 
+function frameOuterSize(formFactor: 'phone' | 'tablet') {
+  const bezel = formFactor === 'tablet' ? 12 : 9;
+  const w =
+    (formFactor === 'tablet' ? 1024 : 393) +
+    bezel * 2 +
+    (formFactor === 'phone' ? 6 : 0);
+  const h = (formFactor === 'tablet' ? 768 : 852) + bezel * 2;
+  return { w, h };
+}
+
 function useScaleToFit(formFactor: 'phone' | 'tablet') {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
@@ -32,16 +42,15 @@ function useScaleToFit(formFactor: 'phone' | 'tablet') {
     const el = wrapperRef.current?.parentElement;
     if (!el) return;
 
-    const availW = el.clientWidth;
-    const availH = el.clientHeight;
+    const cs = getComputedStyle(el);
+    const availW =
+      el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const availH =
+      el.clientHeight -
+      parseFloat(cs.paddingTop) -
+      parseFloat(cs.paddingBottom);
 
-    const bezel = formFactor === 'tablet' ? 12 : 9;
-    const outerW =
-      (formFactor === 'tablet' ? 1024 : 393) +
-      bezel * 2 +
-      (formFactor === 'phone' ? 6 : 0);
-    const outerH = (formFactor === 'tablet' ? 768 : 852) + bezel * 2;
-
+    const { w: outerW, h: outerH } = frameOuterSize(formFactor);
     const next = Math.min(1, availW / outerW, availH / outerH);
     setScale((prev) => (Math.abs(prev - next) > 0.005 ? next : prev));
   }, [formFactor]);
@@ -128,13 +137,20 @@ export default function MobileVideoCalls() {
   const channelOpen = navScreen === 'channel';
   const isTablet = formFactor === 'tablet';
 
+  const { w: outerW, h: outerH } = frameOuterSize(formFactor);
+  const marginH = ((scale - 1) * outerH) / 2;
+  const marginW = ((scale - 1) * outerW) / 2;
+
   return (
     <MobileVideoCallContext.Provider value={ctxValue}>
       <div className={styles['mobile-video-calls']}>
         <div
           ref={wrapperRef}
           className={styles['mobile-video-calls__scale-wrapper']}
-          style={{ transform: `scale(${scale})` }}
+          style={{
+            transform: `scale(${scale})`,
+            margin: `${marginH}px ${marginW}px`,
+          }}
         >
           <DeviceFrame
             formFactor={formFactor}

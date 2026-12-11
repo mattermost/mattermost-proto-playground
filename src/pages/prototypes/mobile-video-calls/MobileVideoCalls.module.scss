@@ -7,6 +7,7 @@
   width: 100%;
   padding: var(--spacing-xxxl);
   box-sizing: border-box;
+  overflow: hidden;
   background-color: rgba(var(--center-channel-color-rgb), 0.04);
 
   &__scale-wrapper {
