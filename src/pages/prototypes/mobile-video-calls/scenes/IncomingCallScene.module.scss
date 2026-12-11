@@ -1,0 +1,124 @@
+@keyframes incoming-pulse {
+  0% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2);
+  }
+}
+
+.incoming {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background-color: #1a1a1a;
+  color: #fff;
+  overflow: hidden;
+}
+
+.incoming__body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-m);
+  padding: var(--spacing-xxl) var(--spacing-xl);
+  min-height: 0;
+}
+
+.incoming__avatar-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--spacing-s);
+}
+
+.incoming__pulse-ring {
+  position: absolute;
+  inset: -16px;
+  border-radius: 50%;
+  background-color: rgba(var(--color-success-rgb), 0.3);
+  animation: incoming-pulse 2s var(--ease-exit) infinite;
+  pointer-events: none;
+
+  &:nth-child(2) {
+    animation-delay: 0.7s;
+  }
+}
+
+.incoming__type-badge {
+  font-size: var(--font-size-75);
+  line-height: var(--line-height-75);
+  color: rgba(255, 255, 255, 0.72);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-top: calc(var(--spacing-s) * -1);
+}
+
+.incoming__name {
+  font-size: var(--font-size-500);
+  line-height: var(--line-height-500);
+  font-weight: var(--font-weight-semibold);
+  color: #fff;
+  text-align: center;
+}
+
+.incoming__subtitle {
+  font-size: var(--font-size-200);
+  line-height: var(--line-height-200);
+  color: rgba(255, 255, 255, 0.72);
+  text-align: center;
+}
+
+.incoming__footer {
+  display: flex;
+  justify-content: center;
+  gap: var(--spacing-xxxxxl);
+  padding: var(--spacing-l) var(--spacing-xxl) var(--spacing-xxxl);
+  flex-shrink: 0;
+}
+
+.incoming__action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.incoming__action-btn {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  transition: opacity var(--duration-quick) var(--ease-transition);
+
+  &:hover {
+    opacity: 0.85;
+  }
+
+  &--decline {
+    background-color: rgb(var(--color-danger-rgb));
+  }
+
+  &--accept {
+    background-color: rgb(
+      var(--online-indicator-rgb, var(--color-success-rgb))
+    );
+  }
+}
+
+.incoming__action-label {
+  font-size: var(--font-size-75);
+  line-height: var(--line-height-75);
+  color: rgba(255, 255, 255, 0.72);
+}

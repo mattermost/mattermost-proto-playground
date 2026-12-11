@@ -1,0 +1,152 @@
+.pre-join {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background-color: #1a1a1a;
+  color: #fff;
+  overflow: hidden;
+}
+
+// ---- Phone layout (single column) ----
+
+.pre-join__topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-xs) var(--spacing-s);
+  flex-shrink: 0;
+}
+
+.pre-join__title {
+  font-size: var(--font-size-200);
+  line-height: var(--line-height-200);
+  font-weight: var(--font-weight-semibold);
+  color: #fff;
+  text-align: center;
+  flex: 1;
+}
+
+.pre-join__preview {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+  background-color: #2a2a2a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.pre-join__preview-avatar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-s);
+  opacity: 0.8;
+}
+
+.pre-join__preview-label {
+  font-size: var(--font-size-75);
+  line-height: var(--line-height-75);
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.pre-join__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xl);
+  padding: var(--spacing-m) var(--spacing-l);
+  flex-shrink: 0;
+}
+
+.pre-join__control-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-xxs);
+  min-width: 56px;
+}
+
+.pre-join__control-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  cursor: pointer;
+  border: none;
+  transition: background-color var(--duration-quick) var(--ease-transition);
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+  }
+
+  &--active {
+    background-color: #fff;
+    color: #1a1a1a;
+  }
+
+  &--muted {
+    background-color: rgba(
+      var(--error-text-color-rgb, var(--color-danger-rgb)),
+      0.72
+    );
+  }
+}
+
+.pre-join__control-label {
+  font-size: var(--font-size-50);
+  line-height: var(--line-height-50);
+  color: rgba(255, 255, 255, 0.72);
+  white-space: nowrap;
+}
+
+.pre-join__footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-s);
+  padding: var(--spacing-m) var(--spacing-l) var(--spacing-xl);
+  flex-shrink: 0;
+}
+
+.pre-join__join-btn {
+  width: 100%;
+}
+
+// ---- Tablet layout (two columns) ----
+
+.pre-join--tablet {
+  flex-direction: row;
+  align-items: stretch;
+}
+
+.pre-join__tablet-preview {
+  flex: 1 1 auto;
+  position: relative;
+  background-color: #2a2a2a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pre-join__tablet-sidebar {
+  width: 320px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--spacing-xl) var(--spacing-l);
+  gap: var(--spacing-m);
+  overflow-y: auto;
+
+  .pre-join__title {
+    text-align: left;
+    font-size: var(--font-size-400);
+    line-height: var(--line-height-400);
+  }
+}

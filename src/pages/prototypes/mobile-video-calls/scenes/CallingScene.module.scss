@@ -1,0 +1,109 @@
+@keyframes calling-pulse {
+  0% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+.calling {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  height: 100%;
+  min-height: 0;
+  background-color: #1a1a1a;
+  color: #fff;
+  overflow: hidden;
+}
+
+.calling__topbar {
+  display: flex;
+  align-items: center;
+  padding: var(--spacing-xs) var(--spacing-s);
+  flex-shrink: 0;
+}
+
+.calling__title {
+  flex: 1;
+  font-size: var(--font-size-200);
+  line-height: var(--line-height-200);
+  font-weight: var(--font-weight-semibold);
+  color: rgba(255, 255, 255, 0.72);
+  text-align: center;
+}
+
+.calling__body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-l);
+  padding: var(--spacing-xxl);
+  min-height: 0;
+}
+
+.calling__avatar-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.calling__pulse-ring {
+  position: absolute;
+  inset: -16px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.24);
+  animation: calling-pulse 2s var(--ease-exit) infinite;
+  pointer-events: none;
+
+  &:nth-child(2) {
+    animation-delay: 0.6s;
+  }
+  &:nth-child(3) {
+    animation-delay: 1.2s;
+  }
+}
+
+.calling__name {
+  font-size: var(--font-size-400);
+  line-height: var(--line-height-400);
+  font-weight: var(--font-weight-semibold);
+  color: #fff;
+}
+
+.calling__status {
+  font-size: var(--font-size-200);
+  line-height: var(--line-height-200);
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.calling__footer {
+  display: flex;
+  justify-content: center;
+  padding: var(--spacing-l) var(--spacing-l) var(--spacing-xxxl);
+  flex-shrink: 0;
+}
+
+.calling__hangup {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgb(var(--color-danger-rgb));
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  transition: background-color var(--duration-quick) var(--ease-transition);
+
+  &:hover {
+    background-color: rgba(var(--color-danger-rgb), 0.8);
+  }
+}

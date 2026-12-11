@@ -1,48 +1,77 @@
+import { useEffect } from 'react';
 import { UserAvatar } from '@mattermost/compass-ui/components/user-avatar';
+import { Icon } from '@mattermost/compass-ui/components/icon';
+import PhoneHangupIcon from '@mattermost/compass-icons/components/phone-hangup';
 import { useMobileVideoCall } from '../mobileVideoCallContext';
-import { DM_PEER_ID, ROSTER } from '../mobileVideoCallsData';
+import { CHANNEL_NAME, DM_PEER_ID, ROSTER } from '../mobileVideoCallsData';
+import styles from './CallingScene.module.scss';
+
+const byId = (id: string) => ROSTER.find((p) => p.id === id) ?? ROSTER[0];
+
+/** Demo auto-answer after 6 s — simulates the callee picking up. */
+const AUTO_ANSWER_MS = 6000;
 
 export default function CallingScene() {
-  const { state } = useMobileVideoCall();
-  const peer = ROSTER.find((p) => p.id === DM_PEER_ID);
-  const isTablet = state.formFactor === 'tablet';
+  const { state, actions } = useMobileVideoCall();
+  const { mode, callContext, formFactor } = state;
+  const isTablet = formFactor === 'tablet';
+
+  const peer = byId(DM_PEER_ID);
+  const calleeName =
+    callContext === 'dm'
+      ? peer.name
+      : callContext === 'channel'
+        ? `#${CHANNEL_NAME}`
+        : ROSTER.slice(1, 4)
+            .map((p) => p.name.split(' ')[0])
+            .join(', ');
+
+  const modeLabel =
+    mode === 'video'
+      ? 'Video call'
+      : mode === 'phone'
+        ? 'Phone call'
+        : 'Audio call';
+
+  // 6s demo auto-answer
+  useEffect(() => {
+    const id = setTimeout(() => actions.accept(), AUTO_ANSWER_MS);
+    return () => clearTimeout(id);
+  }, [actions]);
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 'var(--spacing-xl)',
-        height: '100%',
-        padding: 'var(--spacing-xxl)',
-        boxSizing: 'border-box',
-        backgroundColor: '#1e1e1e',
-        color: '#fff',
-        fontSize: isTablet ? 'var(--font-size-300)' : 'var(--font-size-200)',
-        lineHeight: isTablet
-          ? 'var(--line-height-300)'
-          : 'var(--line-height-200)',
-      }}
-    >
-      {peer && (
-        <UserAvatar
-          alt={peer.name}
-          src={peer.avatarSrc}
-          size={isTablet ? '96' : '80'}
-        />
-      )}
-      <span
-        style={
-          { fontWeight: 'var(--font-weight-semibold)' } as React.CSSProperties
-        }
-      >
-        Calling…
-      </span>
-      <span style={{ opacity: 0.72, fontSize: 'var(--font-size-75)' }}>
-        Full scene built in Phase 2
-      </span>
+    <div className={styles['calling']}>
+      <div className={styles['calling__topbar']}>
+        <span className={styles['calling__title']}>Calling</span>
+      </div>
+
+      <div className={styles['calling__body']}>
+        <div className={styles['calling__avatar-wrap']}>
+          {/* Pulse rings behind avatar */}
+          <span className={styles['calling__pulse-ring']} aria-hidden />
+          <span className={styles['calling__pulse-ring']} aria-hidden />
+          <span className={styles['calling__pulse-ring']} aria-hidden />
+          <UserAvatar
+            alt={calleeName}
+            src={callContext === 'dm' ? peer.avatarSrc : undefined}
+            size={isTablet ? '96' : '80'}
+          />
+        </div>
+
+        <span className={styles['calling__name']}>{calleeName}</span>
+        <span className={styles['calling__status']}>{modeLabel}</span>
+      </div>
+
+      <div className={styles['calling__footer']}>
+        <button
+          type="button"
+          className={styles['calling__hangup']}
+          aria-label="Cancel call"
+          onClick={actions.cancelCall}
+        >
+          <Icon glyph={<PhoneHangupIcon />} size="32" />
+        </button>
+      </div>
     </div>
   );
 }

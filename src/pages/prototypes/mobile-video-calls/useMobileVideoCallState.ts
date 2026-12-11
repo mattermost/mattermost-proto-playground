@@ -528,6 +528,109 @@ export function useMobileVideoCallState() {
           notices: s.notices.filter((n) => n.id !== id),
         })),
 
+      /**
+       * Open decision (noted in plan): all call types go to full-screen on
+       * initiation, following Phase 1 answer-intent spec (4828626953) rather
+       * than 4653645825 which scopes this to DM only.
+       */
+      startCall: (opts?: {
+        audioOnly?: boolean;
+        video?: boolean;
+        phone?: boolean;
+      }) =>
+        setState((s) => {
+          if (opts?.phone) {
+            if (!s.features.phone || s.callContext !== 'dm') return s;
+            return {
+              ...s,
+              ...PER_CALL_RESET,
+              mode: 'phone',
+              phase: 'calling',
+              surface: 'full-screen',
+              joinMode: 'start',
+              missedCall: false,
+              declinedCall: false,
+              canceledCall: false,
+              endedDurationSec: 0,
+              endedAt: null,
+              recordingsMade: 0,
+              callerId: SELF_ID,
+              navScreen: 'channel',
+              media: releaseCamera(s.media),
+            };
+          }
+          const mode = mattermostModeFor(s.features);
+          const skip = s.phase !== 'ongoing' && s.skipPreJoin;
+          const media =
+            opts?.audioOnly || mode === 'audio'
+              ? releaseCamera(s.media)
+              : opts?.video
+                ? { ...s.media, cameraOn: true, useWebcam: true }
+                : s.media;
+          if (skip) {
+            const dm = s.callContext === 'dm';
+            return {
+              ...s,
+              ...PER_CALL_RESET,
+              mode,
+              phase: dm ? 'calling' : 'active',
+              surface: 'full-screen',
+              joinMode: dm ? 'start' : 'join-group',
+              missedCall: false,
+              declinedCall: false,
+              canceledCall: false,
+              endedDurationSec: 0,
+              endedAt: null,
+              recordingsMade: 0,
+              callStartedAt: dm ? null : Date.now(),
+              callerId: SELF_ID,
+              navScreen: 'channel',
+              media,
+            };
+          }
+          return {
+            ...s,
+            ...PER_CALL_RESET,
+            mode,
+            phase: 'pre-join',
+            surface: 'full-screen',
+            joinMode: s.phase === 'ongoing' ? 'join-group' : 'start',
+            missedCall: false,
+            declinedCall: false,
+            canceledCall: false,
+            endedDurationSec: 0,
+            endedAt: null,
+            recordingsMade: 0,
+            callerId: SELF_ID,
+            navScreen: 'channel',
+            media,
+          };
+        }),
+
+      /** Accept incoming ring — skips pre-join (open decision: pre-join kept for join-ongoing). */
+      accept: (opts?: { audioOnly?: boolean }) =>
+        setState((s) => ({
+          ...s,
+          phase: 'joining',
+          surface: 'full-screen',
+          media: opts?.audioOnly ? { ...s.media, cameraOn: false } : s.media,
+        })),
+
+      /** Joining completed; transition to active. */
+      joined: () =>
+        setState((s) =>
+          s.phase === 'joining'
+            ? { ...s, phase: 'active', callStartedAt: Date.now() }
+            : s,
+        ),
+
+      /** Decline an incoming ring — returns to chat with a declined-call post. */
+      decline: () => setState((s) => ({ ...endCall(s), declinedCall: true })),
+
+      /** Incoming call rang out without answer (30s timeout). */
+      missIncoming: () =>
+        setState((s) => ({ ...endCall(s), missedCall: true })),
+
       reset: () => setState(INITIAL_STATE),
     }),
     [patch],
