@@ -16,6 +16,7 @@ import UniversalSearchModal, {
 } from './components/UniversalSearchModal';
 import type { SearchTip } from './components/SearchTipBar';
 import AllScene from './scenes/AllScene';
+import AgentsScene from './scenes/AgentsScene';
 import ChannelsScene from './scenes/ChannelsScene';
 import FilesScene from './scenes/FilesScene';
 import MessagesModifiersScene from './scenes/MessagesModifiersScene';
@@ -27,6 +28,7 @@ import {
   ACTIVE_CHANNEL_NAME,
   FILE_MODIFIERS,
   MESSAGE_MODIFIERS,
+  RECENT_AGENT_SEARCHES,
   RECENT_FILE_SEARCHES,
   RECENT_MESSAGE_SEARCHES,
   SEARCH_AGENTS,
@@ -93,6 +95,9 @@ export default function UniversalSearch() {
   );
   const [recentFileSearches, setRecentFileSearches] =
     useState(RECENT_FILE_SEARCHES);
+  const [recentAgentSearches, setRecentAgentSearches] = useState(
+    RECENT_AGENT_SEARCHES,
+  );
   const [selectedAgentId, setSelectedAgentId] = useState(SEARCH_AGENTS[0].id);
   const [agentsMenuOpen, setAgentsMenuOpen] = useState(false);
   const [chatOrigin, setChatOrigin] = useState<SceneId>('copilot');
@@ -286,6 +291,22 @@ export default function UniversalSearch() {
         );
       case 'people':
         return <PeopleScene query={query} />;
+      case 'copilot':
+        return (
+          <AgentsScene
+            query={query}
+            searches={recentAgentSearches}
+            onSelectPrompt={(prompt) => {
+              setQuery(prompt);
+              setScene('copilot-results');
+            }}
+            onRemoveSearch={(id) =>
+              setRecentAgentSearches((current) =>
+                current.filter((item) => item.id !== id),
+              )
+            }
+          />
+        );
       default:
         return null;
     }

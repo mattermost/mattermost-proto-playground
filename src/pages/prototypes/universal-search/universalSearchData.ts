@@ -153,10 +153,28 @@ export type SearchAgent = {
   avatarSrc: string;
 };
 
+export type AgentSuggestion = {
+  id: string;
+  label: string;
+};
+
 export const SEARCH_AGENTS: SearchAgent[] = [
   { id: 'aiko', name: 'Aiko', avatarSrc: avatarAiko },
   { id: 'arjun', name: 'Arjun', avatarSrc: avatarArjun },
   { id: 'emma', name: 'Emma', avatarSrc: avatarEmma },
+];
+
+export const AGENT_SUGGESTED_PROMPTS: AgentSuggestion[] = [
+  { id: 'ap1', label: 'Summarize unread messages in ~ux-design' },
+  { id: 'ap2', label: 'What decisions were made about the launch checklist?' },
+  { id: 'ap3', label: 'Find open action items from ~releases this week' },
+  { id: 'ap4', label: 'Draft a status update from recent ~platform threads' },
+];
+
+export const RECENT_AGENT_SEARCHES: RecentSearch[] = [
+  { id: 'as1', label: 'launch checklist owners' },
+  { id: 'as2', label: 'Q3 roadmap blockers' },
+  { id: 'as3', label: 'onboarding accessibility feedback' },
 ];
 
 export const MESSAGE_HITS: MessageHit[] = [

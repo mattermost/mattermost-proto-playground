@@ -212,9 +212,11 @@ export function FileRows({ files }: { files: FileResult[] }) {
 
 export function RecentSearchRows({
   searches,
+  onSelect,
   onRemove,
 }: {
   searches: RecentSearch[];
+  onSelect?: (label: string) => void;
   onRemove?: (id: string) => void;
 }) {
   return (
@@ -227,6 +229,7 @@ export function RecentSearchRows({
           <SearchMenuItem
             label={search.label}
             leadingVisual={<Icon glyph={<MagnifyIcon />} />}
+            onClick={onSelect ? () => onSelect(search.label) : undefined}
           />
           <IconButton
             className={modalStyles['universal-search-modal__remove']}
