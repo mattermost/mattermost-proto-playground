@@ -43,11 +43,7 @@ export default function MessagesModifiersScene({
           secondaryLabel={option.secondaryLabel}
           secondaryLabelPosition="inline"
           leadingVisual={
-            <UserAvatar
-              src={AVATARS[option.id]}
-              alt={option.label}
-              size="24"
-            />
+            <UserAvatar src={AVATARS[option.id]} alt={option.label} size="24" />
           }
           onClick={() => onSelect(option.id, option.label)}
         />

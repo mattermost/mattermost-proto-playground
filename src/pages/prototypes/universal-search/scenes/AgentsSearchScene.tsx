@@ -26,9 +26,7 @@ export default function AgentsSearchScene({
 
   return (
     <RightSidebar
-      header={
-        <RightSidebarHeader title={agent.name} onClose={onClose} />
-      }
+      header={<RightSidebarHeader title={agent.name} onClose={onClose} />}
     >
       <div className={styles['agents-search']}>
         <Message avatarAlt="You" username="You" timestamp="Now">

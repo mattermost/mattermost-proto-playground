@@ -24,12 +24,7 @@ export default function MessagesResultsScene({
 
   return (
     <RightSidebar
-      header={
-        <RightSidebarHeader
-          title="Search results"
-          onClose={onClose}
-        />
-      }
+      header={<RightSidebarHeader title="Search results" onClose={onClose} />}
     >
       <div className={styles['messages-results']}>
         {hits.length === 0 ? (

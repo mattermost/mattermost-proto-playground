@@ -10,13 +10,15 @@ import {
 
 function matchingChannels(query: string) {
   const seen = new Set<string>();
-  return [...UNREAD_CHANNELS, ...RECENT_CHANNELS, ...CHANNEL_TYPING_RESULTS].filter(
-    (channel) => {
-      if (seen.has(channel.id)) return false;
-      seen.add(channel.id);
-      return matchesQuery(query, [channel.name]);
-    },
-  );
+  return [
+    ...UNREAD_CHANNELS,
+    ...RECENT_CHANNELS,
+    ...CHANNEL_TYPING_RESULTS,
+  ].filter((channel) => {
+    if (seen.has(channel.id)) return false;
+    seen.add(channel.id);
+    return matchesQuery(query, [channel.name]);
+  });
 }
 
 export default function ChannelsScene({ query }: { query: string }) {

@@ -87,7 +87,9 @@ function AgentsTipBar({ tip }: { tip: AgentsTip }) {
     tip.agents.find((agent) => agent.id === tip.selectedId) ?? tip.agents[0];
 
   return (
-    <div className={`${styles['search-tip-bar']} ${styles['search-tip-bar--agents']}`}>
+    <div
+      className={`${styles['search-tip-bar']} ${styles['search-tip-bar--agents']}`}
+    >
       <div className={styles['search-tip-bar__hint']}>
         <TipIcon />
         <p className={styles['search-tip-bar__text']}>

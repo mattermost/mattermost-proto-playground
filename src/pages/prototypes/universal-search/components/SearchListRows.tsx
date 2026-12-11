@@ -1,9 +1,4 @@
-import {
-  createContext,
-  useContext,
-  useRef,
-  type ReactNode,
-} from 'react';
+import { createContext, useContext, useRef, type ReactNode } from 'react';
 import CloseIcon from '@mattermost/compass-icons/components/close';
 import FileGenericOutlineIcon from '@mattermost/compass-icons/components/file-generic-outline';
 import FilePdfOutlineIcon from '@mattermost/compass-icons/components/file-pdf-outline';
@@ -30,9 +25,7 @@ import modalStyles from './UniversalSearchModal.module.scss';
 
 function channelGlyph(leadingVisual: ChannelResult['leadingVisual']) {
   return (
-    <Icon
-      glyph={leadingVisual === 'private' ? <LockIcon /> : <GlobeIcon />}
-    />
+    <Icon glyph={leadingVisual === 'private' ? <LockIcon /> : <GlobeIcon />} />
   );
 }
 

@@ -1,4 +1,11 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import CreationOutlineIcon from '@mattermost/compass-icons/components/creation-outline';
 import { Chip } from '@mattermost/compass-ui/components/chip';
 import { Dropdown } from '@mattermost/compass-ui/components/dropdown';
@@ -193,9 +200,7 @@ export default function UniversalSearchModal({
                       key={chip.id}
                       size="small"
                       onRemove={
-                        onChipRemove
-                          ? () => onChipRemove(chip.id)
-                          : undefined
+                        onChipRemove ? () => onChipRemove(chip.id) : undefined
                       }
                     >
                       {chip.label}

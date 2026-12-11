@@ -1,8 +1,5 @@
 import { RecentSearchRows, Section } from '../components/SearchListRows';
-import {
-  matchesQuery,
-  RECENT_MESSAGE_SEARCHES,
-} from '../universalSearchData';
+import { matchesQuery, RECENT_MESSAGE_SEARCHES } from '../universalSearchData';
 
 type MessagesSceneProps = {
   query: string;

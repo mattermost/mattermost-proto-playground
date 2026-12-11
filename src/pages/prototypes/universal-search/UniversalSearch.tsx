@@ -162,7 +162,10 @@ export default function UniversalSearch() {
     if (activeTab === 'channels') {
       return { kind: 'browse-channels' };
     }
-    if (activeTab === 'messages' && (query.trim().length > 0 || chips.length > 0)) {
+    if (
+      activeTab === 'messages' &&
+      (query.trim().length > 0 || chips.length > 0)
+    ) {
       return { kind: 'enter-search' };
     }
     if (activeTab === 'messages') {

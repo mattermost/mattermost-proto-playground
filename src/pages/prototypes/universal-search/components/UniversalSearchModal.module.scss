@@ -81,12 +81,19 @@
       box-shadow: none;
     }
 
-    &#{&}#{&}#{&} :global([class*='search-input']:hover:not(:focus-within) [class*='search-input__wrapper']) {
+    &#{&}#{&}#{&}
+      :global(
+        [class*='search-input']:hover:not(:focus-within)
+          [class*='search-input__wrapper']
+      ) {
       border-bottom-color: rgba(var(--center-channel-color-rgb), 0.24);
       box-shadow: none;
     }
 
-    &#{&}#{&}#{&} :global([class*='search-input']:focus-within [class*='search-input__wrapper']) {
+    &#{&}#{&}#{&}
+      :global(
+        [class*='search-input']:focus-within [class*='search-input__wrapper']
+      ) {
       box-shadow: none;
     }
 

@@ -1,10 +1,5 @@
 export type SearchTab =
-  | 'all'
-  | 'channels'
-  | 'messages'
-  | 'files'
-  | 'people'
-  | 'copilot';
+  'all' | 'channels' | 'messages' | 'files' | 'people' | 'copilot';
 
 export type SceneId =
   | 'all'
