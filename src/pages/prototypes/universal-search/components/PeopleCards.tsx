@@ -8,9 +8,18 @@ function avatarStatus(status: PersonResult['status']) {
   return status;
 }
 
-function PersonCard({ person }: { person: PersonResult }) {
+function PersonCard({
+  person,
+  onSelect,
+}: {
+  person: PersonResult;
+  onSelect?: (person: PersonResult) => void;
+}) {
   return (
-    <SearchOption>
+    <SearchOption
+      actionHint={`Message ${person.name}`}
+      onSelect={onSelect ? () => onSelect(person) : undefined}
+    >
       {({ index, selected, onMouseEnter }) => (
         <button
           id={`universal-search-option-${index}`}
@@ -24,6 +33,7 @@ function PersonCard({ person }: { person: PersonResult }) {
           ]
             .filter(Boolean)
             .join(' ')}
+          onClick={onSelect ? () => onSelect(person) : undefined}
           onMouseEnter={onMouseEnter}
         >
           <span className={styles['people-cards__avatar']}>
@@ -42,11 +52,17 @@ function PersonCard({ person }: { person: PersonResult }) {
   );
 }
 
-export default function PeopleCards({ people }: { people: PersonResult[] }) {
+export default function PeopleCards({
+  people,
+  onSelect,
+}: {
+  people: PersonResult[];
+  onSelect?: (person: PersonResult) => void;
+}) {
   return (
     <div className={styles['people-cards']}>
       {people.map((person) => (
-        <PersonCard key={person.id} person={person} />
+        <PersonCard key={person.id} person={person} onSelect={onSelect} />
       ))}
     </div>
   );

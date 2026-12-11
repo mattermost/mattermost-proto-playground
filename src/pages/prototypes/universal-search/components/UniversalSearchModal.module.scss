@@ -190,4 +190,37 @@
       opacity: 1;
     }
   }
+
+  &__section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-right: var(--spacing-s);
+  }
+
+  &__enter-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xxxs);
+    padding: var(--spacing-xxxxs) var(--spacing-xs);
+    border-radius: var(--radius-s);
+    background-color: rgba(var(--center-channel-color-rgb), 0.08);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+    font-size: var(--font-size-50);
+    line-height: var(--line-height-50);
+    font-weight: var(--font-weight-semibold);
+    white-space: nowrap;
+  }
+
+  &__team-picker {
+    position: relative;
+  }
+
+  &__team-menu {
+    position: absolute;
+    top: calc(100% + var(--spacing-xxs));
+    right: 0;
+    z-index: 3;
+    min-width: 180px;
+  }
 }

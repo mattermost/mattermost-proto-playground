@@ -116,6 +116,16 @@ export const CHANNEL_TYPING_RESULTS: ChannelResult[] = [
     name: 'design-system',
     leadingVisual: 'public',
   },
+  {
+    id: 'design-ops',
+    name: 'design-ops',
+    leadingVisual: 'public',
+  },
+  {
+    id: 'design-research',
+    name: 'design-research',
+    leadingVisual: 'private',
+  },
 ];
 
 export const RECENT_MESSAGE_SEARCHES: RecentSearch[] = [
@@ -134,6 +144,19 @@ export const MESSAGE_MODIFIERS = [
   '-',
   '""',
 ] as const;
+
+export const ALL_MODIFIERS = ['From:', 'In:', 'Ext:'] as const;
+
+export type SearchTeam = {
+  id: string;
+  label: string;
+};
+
+export const SEARCH_TEAMS: SearchTeam[] = [
+  { id: 'all', label: 'All teams' },
+  { id: 'core-product', label: 'Core Product' },
+  { id: 'design', label: 'Design' },
+];
 
 export const MESSAGE_FILTER_OPTIONS = [
   { id: 'f1', label: 'Sofia Bauer', secondaryLabel: '@sofia' },
@@ -202,6 +225,22 @@ export const MESSAGE_HITS: MessageHit[] = [
     channelName: 'ux-design',
     body: 'Pinned the launch checklist to this channel for the next two sprints.',
   },
+  {
+    id: 'hit4',
+    username: 'Sofia Bauer',
+    avatarSrc: avatarSofia,
+    timestamp: 'Tue',
+    channelName: 'design-crit',
+    body: 'Decision on onboarding: keep the 3-step checklist collapsible and default to All mode in search.',
+  },
+  {
+    id: 'hit5',
+    username: 'Marco Rinaldi',
+    avatarSrc: avatarMarco,
+    timestamp: 'Wed',
+    channelName: 'releases',
+    body: 'Releases v10.4 cut is green — onboarding telemetry dashboard is live.',
+  },
 ];
 
 export const RECENT_FILE_SEARCHES: RecentSearch[] = [
@@ -234,6 +273,18 @@ export const RECENT_FILES: FileResult[] = [
     name: 'Support_macros.pdf',
     secondaryLabel: 'customers · Last week',
     kind: 'pdf',
+  },
+  {
+    id: 'file5',
+    name: 'Design_Tokens_v2.pdf',
+    secondaryLabel: 'design-system · Yesterday',
+    kind: 'pdf',
+  },
+  {
+    id: 'file6',
+    name: 'Releases_v10_4_Notes.docx',
+    secondaryLabel: 'releases · Tue',
+    kind: 'word',
   },
 ];
 
@@ -386,6 +437,126 @@ function uniqueById<T extends { id: string }>(items: T[]) {
     seen.add(item.id);
     return true;
   });
+}
+
+const QUESTION_PREFIX = /^(who|what|where|when|why|how|summarize|find)\b/i;
+const INLINE_MODIFIER = /(^|\s)(from:|in:|on:|before:|after:|ext:|-)|"/i;
+const STOP_WORDS = new Set([
+  'about',
+  'after',
+  'before',
+  'could',
+  'decide',
+  'decided',
+  'from',
+  'have',
+  'into',
+  'made',
+  'more',
+  'should',
+  'some',
+  'that',
+  'them',
+  'then',
+  'there',
+  'these',
+  'they',
+  'this',
+  'were',
+  'what',
+  'when',
+  'where',
+  'which',
+  'with',
+  'would',
+]);
+
+export function queryWords(query: string): string[] {
+  return query
+    .trim()
+    .toLowerCase()
+    .replace(/[?!.,]+/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+export function isQuestionQuery(query: string): boolean {
+  const trimmed = query.trim();
+  if (!trimmed) return false;
+  return trimmed.endsWith('?') || QUESTION_PREFIX.test(trimmed);
+}
+
+export function hasInlineModifiers(query: string): boolean {
+  return INLINE_MODIFIER.test(query);
+}
+
+export function shouldAutoSummarize(query: string): boolean {
+  const words = queryWords(query);
+  return isQuestionQuery(query) || words.length >= 3;
+}
+
+export function matchesMessageQuery(query: string, values: string[]): boolean {
+  if (matchesQuery(query, values)) return true;
+  const words = queryWords(query).filter(
+    (word) => word.length >= 4 && !STOP_WORDS.has(word),
+  );
+  if (words.length === 0) return false;
+  const haystack = values.join(' ').toLowerCase();
+  return words.some((word) => haystack.includes(word));
+}
+
+export function isHighConfidenceJump(
+  query: string,
+  hasChips: boolean,
+  matches: { channels: ChannelResult[]; people: PersonResult[] },
+): boolean {
+  if (hasChips || hasInlineModifiers(query) || isQuestionQuery(query)) {
+    return false;
+  }
+  const words = queryWords(query);
+  if (words.length === 0 || words.length >= 4) return false;
+
+  const matchesAllWords = (candidate: string) => {
+    const normalized = candidate.toLowerCase();
+    return words.every((word) => normalized.includes(word));
+  };
+
+  return (
+    matches.channels.some((channel) => matchesAllWords(channel.name)) ||
+    matches.people.some((person) =>
+      matchesAllWords(`${person.name} ${person.username ?? ''}`),
+    )
+  );
+}
+
+export function getAllSceneDefaultIndex(
+  query: string,
+  chips: { label: string }[],
+  entityCap = 3,
+): number {
+  const trimmed = query.trim();
+  if (!trimmed) return 0;
+
+  const matches = allSearchMatches(trimmed);
+  const hasExtChip = chips.some((chip) =>
+    chip.label.toLowerCase().startsWith('ext:'),
+  );
+  const visibleChannels = hasExtChip
+    ? []
+    : matches.channels.slice(0, entityCap);
+  const visiblePeople = hasExtChip ? [] : matches.people.slice(0, entityCap);
+  const visibleFiles = matches.files.slice(0, entityCap);
+
+  if (
+    isHighConfidenceJump(trimmed, chips.length > 0, {
+      channels: visibleChannels,
+      people: visiblePeople,
+    })
+  ) {
+    return 0;
+  }
+
+  return visibleChannels.length + visiblePeople.length + visibleFiles.length;
 }
 
 export function allSearchMatches(query: string) {

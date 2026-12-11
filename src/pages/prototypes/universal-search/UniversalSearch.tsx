@@ -26,12 +26,17 @@ import AgentsSearchScene from './scenes/AgentsSearchScene';
 import PeopleScene from './scenes/PeopleScene';
 import {
   ACTIVE_CHANNEL_NAME,
+  ALL_MODIFIERS,
   FILE_MODIFIERS,
+  getAllSceneDefaultIndex,
   MESSAGE_MODIFIERS,
   RECENT_AGENT_SEARCHES,
   RECENT_FILE_SEARCHES,
   RECENT_MESSAGE_SEARCHES,
   SEARCH_AGENTS,
+  SEARCH_TEAMS,
+  type ChannelResult,
+  type PersonResult,
 } from './universalSearchData';
 import {
   isModalOpen,
@@ -42,7 +47,7 @@ import {
 import styles from './UniversalSearch.module.scss';
 
 const PLACEHOLDERS: Record<SearchTab, string> = {
-  all: 'Search channels, messages, files, and people',
+  all: 'Search anything — channels, messages, files, people, or ask AI',
   channels: 'Search channels or direct messages',
   messages: 'Search messages',
   files: 'Search files',
@@ -90,6 +95,9 @@ export default function UniversalSearch() {
   const [dismissed, setDismissed] = useState(false);
   const [query, setQuery] = useState('');
   const [chips, setChips] = useState<SearchChip[]>([]);
+  const [selectedTeamId, setSelectedTeamId] = useState(SEARCH_TEAMS[0].id);
+  const [activeChannelName, setActiveChannelName] =
+    useState(ACTIVE_CHANNEL_NAME);
   const [recentMessageSearches, setRecentMessageSearches] = useState(
     RECENT_MESSAGE_SEARCHES,
   );
@@ -101,9 +109,22 @@ export default function UniversalSearch() {
   const [selectedAgentId, setSelectedAgentId] = useState(SEARCH_AGENTS[0].id);
   const [agentsMenuOpen, setAgentsMenuOpen] = useState(false);
   const [chatOrigin, setChatOrigin] = useState<SceneId>('copilot');
+  const [resultsOrigin, setResultsOrigin] = useState<'all' | 'messages'>('all');
+  const [modifierOrigin, setModifierOrigin] = useState<'all' | 'messages'>(
+    'messages',
+  );
+  const [activeActionHint, setActiveActionHint] = useState<string | undefined>(
+    undefined,
+  );
 
-  const activeTab = tabForScene(scene);
+  const activeTab: SearchTab =
+    scene === 'messages-modifiers' ? modifierOrigin : tabForScene(scene);
   const modalOpen = isModalOpen(scene);
+  const selectedAgent =
+    SEARCH_AGENTS.find((agent) => agent.id === selectedAgentId) ??
+    SEARCH_AGENTS[0];
+  const selectedTeam =
+    SEARCH_TEAMS.find((team) => team.id === selectedTeamId) ?? SEARCH_TEAMS[0];
 
   useEffect(() => {
     setFrameEl(frameRef.current);
@@ -157,11 +178,36 @@ export default function UniversalSearch() {
     };
   }, [frameEl]);
 
+  const applyModifierClick = (modifier: string, origin: 'all' | 'messages') => {
+    setModifierOrigin(origin);
+    if (modifier.toLowerCase() === 'from:') {
+      setQuery('');
+      setScene('messages-modifiers');
+      setChips((current) => [
+        ...current.filter((chip) => chip.id !== 'from-pending'),
+        { id: 'from-pending', label: 'From:' },
+      ]);
+      return;
+    }
+    setChips((current) => [
+      ...current.filter((chip) => chip.id !== `mod-${modifier}`),
+      { id: `mod-${modifier}`, label: modifier },
+    ]);
+  };
+
   const tip: SearchTip = useMemo(() => {
     if (activeTab === 'all') {
+      if (query.trim().length > 0) {
+        return {
+          kind: 'action-hint',
+          actionLabel: activeActionHint ?? 'Search messages & files',
+        };
+      }
       return {
-        kind: 'note',
-        text: 'Results update as you type',
+        kind: 'modifiers',
+        modifiers: ALL_MODIFIERS,
+        suffix: 'or ~channels, @people',
+        onModifierClick: (modifier) => applyModifierClick(modifier, 'all'),
       };
     }
     if (activeTab === 'channels') {
@@ -177,17 +223,7 @@ export default function UniversalSearch() {
       return {
         kind: 'modifiers',
         modifiers: MESSAGE_MODIFIERS,
-        onModifierClick: (modifier) => {
-          setQuery('');
-          setScene('messages-modifiers');
-          setChips((current) => [
-            ...current.filter((chip) => chip.id !== 'from-pending'),
-            {
-              id: `mod-${modifier}`,
-              label: modifier.endsWith(':') ? modifier : `${modifier}`,
-            },
-          ]);
-        },
+        onModifierClick: (modifier) => applyModifierClick(modifier, 'messages'),
       };
     }
     if (activeTab === 'files') {
@@ -206,35 +242,84 @@ export default function UniversalSearch() {
       };
     }
     return { kind: 'people' };
-  }, [activeTab, chips.length, query, selectedAgentId]);
+  }, [activeActionHint, activeTab, chips.length, query, selectedAgentId]);
 
   const handleTabChange = (tab: SearchTab) => {
-    setQuery('');
-    setChips([]);
     setScene(sceneFromTab(tab));
   };
 
   const handleQueryChange = (value: string) => {
+    if (activeTab === 'all' && query === '') {
+      if (value === '~') {
+        setQuery('');
+        setScene('channels');
+        return;
+      }
+      if (value === '@') {
+        setQuery('');
+        setScene('people');
+        return;
+      }
+    }
+
     setQuery(value);
 
-    if (activeTab !== 'messages') return;
+    if (activeTab !== 'messages' && activeTab !== 'all') return;
     const fromFilter = value.trim().toLowerCase().startsWith('from:');
     if (fromFilter && scene !== 'messages-modifiers') {
+      setModifierOrigin(activeTab === 'all' ? 'all' : 'messages');
       setScene('messages-modifiers');
     }
     if (!fromFilter && scene === 'messages-modifiers') {
-      setScene('messages');
+      setScene(modifierOrigin);
     }
   };
 
+  const runResultsSearch = (
+    searchQuery: string,
+    origin: 'all' | 'messages',
+  ) => {
+    setQuery(searchQuery);
+    setResultsOrigin(origin);
+    setScene('messages-results');
+  };
+
+  const runAgentSearch = (searchQuery: string, origin: SceneId) => {
+    setQuery(searchQuery);
+    setChatOrigin(origin);
+    setScene('copilot-results');
+  };
+
+  const handleSelectChannel = (channel: ChannelResult) => {
+    setActiveChannelName(channel.name);
+    setDismissed(true);
+  };
+
+  const handleSelectPerson = (person: PersonResult) => {
+    setActiveChannelName(person.name);
+    setDismissed(true);
+  };
+
+  const handleSelectFile = () => {
+    setDismissed(true);
+  };
+
   const handleSubmitQuery = () => {
+    if (activeTab === 'all' && (query.trim() || chips.length > 0)) {
+      runResultsSearch(query, 'all');
+      return;
+    }
     if (activeTab === 'messages' && (query.trim() || chips.length > 0)) {
-      setScene('messages-results');
+      runResultsSearch(query, 'messages');
+      return;
     }
     if (activeTab === 'copilot' && query.trim()) {
-      setScene('copilot-results');
+      runAgentSearch(query, 'copilot');
     }
   };
+
+  const defaultActiveIndex =
+    scene === 'all' ? getAllSceneDefaultIndex(query, chips) : 0;
 
   const modalBody = (() => {
     switch (scene) {
@@ -242,7 +327,15 @@ export default function UniversalSearch() {
         return (
           <AllScene
             query={query}
+            chips={chips}
+            selectedAgent={selectedAgent}
             recentSearches={recentMessageSearches}
+            onSelectTab={handleTabChange}
+            onSelectChannel={handleSelectChannel}
+            onSelectPerson={handleSelectPerson}
+            onSelectFile={handleSelectFile}
+            onRunSearch={(searchQuery) => runResultsSearch(searchQuery, 'all')}
+            onAskAgent={(searchQuery) => runAgentSearch(searchQuery, 'all')}
             onRemoveSearch={(id) =>
               setRecentMessageSearches((current) =>
                 current.filter((item) => item.id !== id),
@@ -274,6 +367,7 @@ export default function UniversalSearch() {
                 { id: `from-${id}`, label: `From: ${label}` },
               ]);
               setQuery('');
+              setScene(modifierOrigin);
             }}
           />
         );
@@ -296,10 +390,7 @@ export default function UniversalSearch() {
           <AgentsScene
             query={query}
             searches={recentAgentSearches}
-            onSelectPrompt={(prompt) => {
-              setQuery(prompt);
-              setScene('copilot-results');
-            }}
+            onSelectPrompt={(prompt) => runAgentSearch(prompt, 'copilot')}
             onRemoveSearch={(id) =>
               setRecentAgentSearches((current) =>
                 current.filter((item) => item.id !== id),
@@ -328,7 +419,7 @@ export default function UniversalSearch() {
           channelHeader={
             <ChannelHeader
               type="channel"
-              name={ACTIVE_CHANNEL_NAME}
+              name={activeChannelName}
               description="Design reviews and ongoing work."
               memberCount={24}
               pinnedCount={2}
@@ -338,7 +429,27 @@ export default function UniversalSearch() {
             scene === 'messages-results' ? (
               <MessagesResultsScene
                 query={query}
-                onClose={() => setScene('messages')}
+                chips={chips}
+                teamLabel={selectedTeam.label}
+                selectedAgent={selectedAgent}
+                onEditSearch={() => {
+                  setDismissed(false);
+                  setScene(resultsOrigin);
+                }}
+                onSelectChannel={(channel) => {
+                  setActiveChannelName(channel.name);
+                  setScene(resultsOrigin);
+                  setDismissed(true);
+                }}
+                onSelectPerson={(person) => {
+                  setActiveChannelName(person.name);
+                  setScene(resultsOrigin);
+                  setDismissed(true);
+                }}
+                onClose={() => {
+                  setScene(resultsOrigin);
+                  setDismissed(true);
+                }}
                 onGoDeeper={() => {
                   setChatOrigin('messages-results');
                   setScene('copilot-results');
@@ -386,7 +497,7 @@ export default function UniversalSearch() {
             </Scrollbar>
           </div>
           <div className={shellStyles['channel-shell__message-input']}>
-            <MessageInput placeholder={`Write to ${ACTIVE_CHANNEL_NAME}`} />
+            <MessageInput placeholder={`Write to ${activeChannelName}`} />
           </div>
         </ChannelShell>
 
@@ -399,6 +510,11 @@ export default function UniversalSearch() {
           placeholder={PLACEHOLDERS[activeTab]}
           chips={chips}
           tip={tip}
+          teams={SEARCH_TEAMS}
+          selectedTeamId={selectedTeamId}
+          onTeamChange={setSelectedTeamId}
+          defaultActiveIndex={defaultActiveIndex}
+          modifierPickerOpen={scene === 'messages-modifiers'}
           agentsMenuOpen={agentsMenuOpen}
           onClose={() => setDismissed(true)}
           onTabChange={handleTabChange}
@@ -408,6 +524,7 @@ export default function UniversalSearch() {
             setChips((current) => current.filter((chip) => chip.id !== id))
           }
           onSubmitQuery={handleSubmitQuery}
+          onActiveHintChange={setActiveActionHint}
         >
           {modalBody}
         </UniversalSearchModal>

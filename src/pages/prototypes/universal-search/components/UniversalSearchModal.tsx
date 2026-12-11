@@ -10,11 +10,15 @@ import CreationOutlineIcon from '@mattermost/compass-icons/components/creation-o
 import { Chip } from '@mattermost/compass-ui/components/chip';
 import { Dropdown } from '@mattermost/compass-ui/components/dropdown';
 import { Icon } from '@mattermost/compass-ui/components/icon';
+import { MenuItem } from '@mattermost/compass-ui/components/menu-item';
 import { Modal, ModalOverlay } from '@mattermost/compass-ui/components/modal';
+import { PopoverMenu } from '@mattermost/compass-ui/components/popover-menu';
 import { SearchInput } from '@mattermost/compass-ui/components/search-input';
 import { SegmentedControl } from '@mattermost/compass-ui/components/segmented-control';
+import { useOutsideClose } from '@/hooks/useOutsideClose';
+import type { SearchTeam } from '../universalSearchData';
 import type { SearchTab } from '../universalSearchScenes';
-import { SearchResults } from './SearchListRows';
+import { SearchResults, type SearchOptionMeta } from './SearchListRows';
 import SearchTipBar, { type SearchTip } from './SearchTipBar';
 import styles from './UniversalSearchModal.module.scss';
 
@@ -41,6 +45,11 @@ type UniversalSearchModalProps = {
   placeholder: string;
   chips?: SearchChip[];
   tip: SearchTip;
+  teams: readonly SearchTeam[];
+  selectedTeamId: string;
+  onTeamChange: (id: string) => void;
+  defaultActiveIndex?: number;
+  modifierPickerOpen?: boolean;
   agentsMenuOpen?: boolean;
   children: ReactNode;
   onClose: () => void;
@@ -49,6 +58,7 @@ type UniversalSearchModalProps = {
   onClearQuery?: () => void;
   onChipRemove?: (id: string) => void;
   onSubmitQuery?: () => void;
+  onActiveHintChange?: (hint: string | undefined) => void;
 };
 
 export default function UniversalSearchModal({
@@ -60,6 +70,11 @@ export default function UniversalSearchModal({
   placeholder,
   chips = [],
   tip,
+  teams,
+  selectedTeamId,
+  onTeamChange,
+  defaultActiveIndex = 0,
+  modifierPickerOpen = false,
   agentsMenuOpen = false,
   children,
   onClose,
@@ -68,16 +83,25 @@ export default function UniversalSearchModal({
   onClearQuery,
   onChipRemove,
   onSubmitQuery,
+  onActiveHintChange,
 }: UniversalSearchModalProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const teamPickerRef = useRef<HTMLDivElement>(null);
+  const optionsRef = useRef<Map<number, SearchOptionMeta>>(new Map());
   const listSignature = useRef<string | null>(null);
   const previousTab = useRef(activeTab);
   const wasOpen = useRef(open);
   const enterFrom = useRef<'forward' | 'back' | null>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(defaultActiveIndex);
   const [listGeneration, setListGeneration] = useState(0);
   const [optionCount, setOptionCount] = useState(0);
+  const [teamMenuOpen, setTeamMenuOpen] = useState(false);
+
+  useOutsideClose(teamPickerRef, teamMenuOpen, () => setTeamMenuOpen(false));
+
+  const selectedTeam =
+    teams.find((team) => team.id === selectedTeamId) ?? teams[0];
 
   const moveActive = (delta: number) => {
     const count =
@@ -97,9 +121,30 @@ export default function UniversalSearchModal({
       moveActive(-1);
       return;
     }
+    if (event.key === 'Tab' && !modifierPickerOpen) {
+      event.preventDefault();
+      const currentIndex = TABS.findIndex((tab) => tab.key === activeTab);
+      const delta = event.shiftKey ? -1 : 1;
+      const nextIndex = (currentIndex + delta + TABS.length) % TABS.length;
+      onTabChange(TABS[nextIndex].key);
+      return;
+    }
+    if (event.ctrlKey && !event.metaKey && !event.altKey) {
+      const digit = Number(event.key);
+      if (digit >= 1 && digit <= TABS.length) {
+        event.preventDefault();
+        onTabChange(TABS[digit - 1].key);
+        return;
+      }
+    }
     if (event.key === 'Enter') {
       event.preventDefault();
-      onSubmitQuery?.();
+      const activeOption = optionsRef.current.get(activeIndex);
+      if (activeOption?.onSelect) {
+        activeOption.onSelect();
+      } else {
+        onSubmitQuery?.();
+      }
     }
   };
 
@@ -122,16 +167,19 @@ export default function UniversalSearchModal({
     const signature = options
       ? [...options].map((option) => option.textContent ?? '').join('\n')
       : '';
+    const clampedDefault =
+      count > 0 ? Math.min(defaultActiveIndex, count - 1) : 0;
     setOptionCount(count);
     if (listSignature.current === null) {
       listSignature.current = signature;
+      setActiveIndex(clampedDefault);
       return;
     }
     if (listSignature.current === signature) return;
     listSignature.current = signature;
-    setActiveIndex(0);
+    setActiveIndex(clampedDefault);
     setListGeneration((current) => current + 1);
-  }, [activeTab, children, chips, open, query]);
+  }, [activeTab, children, chips, defaultActiveIndex, open, query]);
 
   useEffect(() => {
     const option =
@@ -139,7 +187,8 @@ export default function UniversalSearchModal({
         activeIndex
       ];
     option?.scrollIntoView({ block: 'nearest' });
-  }, [activeIndex]);
+    onActiveHintChange?.(optionsRef.current.get(activeIndex)?.actionHint);
+  }, [activeIndex, listGeneration, onActiveHintChange]);
 
   if (previousTab.current !== activeTab) {
     const delta =
@@ -189,7 +238,42 @@ export default function UniversalSearchModal({
             onChange={(key) => onTabChange(key as SearchTab)}
           />
         }
-        headerAction={<Dropdown size="small">All teams</Dropdown>}
+        headerAction={
+          <div
+            className={styles['universal-search-modal__team-picker']}
+            ref={teamPickerRef}
+          >
+            <Dropdown
+              size="small"
+              isOpen={teamMenuOpen}
+              aria-expanded={teamMenuOpen}
+              aria-haspopup="menu"
+              onClick={() => setTeamMenuOpen((current) => !current)}
+            >
+              {selectedTeam?.label ?? 'All teams'}
+            </Dropdown>
+            {teamMenuOpen ? (
+              <PopoverMenu
+                className={styles['universal-search-modal__team-menu']}
+                role="menu"
+                aria-label="Select team scope"
+              >
+                {teams.map((team) => (
+                  <MenuItem
+                    key={team.id}
+                    label={team.label}
+                    leadingElement={false}
+                    trailingElement={team.id === selectedTeam?.id}
+                    onClick={() => {
+                      onTeamChange(team.id);
+                      setTeamMenuOpen(false);
+                    }}
+                  />
+                ))}
+              </PopoverMenu>
+            ) : null}
+          </div>
+        }
         headerSlot={
           <div className={styles['universal-search-modal__header']}>
             <div className={styles['universal-search-modal__search-row']}>
@@ -236,6 +320,7 @@ export default function UniversalSearchModal({
           activeIndex={activeIndex}
           generation={listGeneration}
           onActiveIndexChange={setActiveIndex}
+          optionsRef={optionsRef}
         >
           <div
             className={[

@@ -21,7 +21,13 @@ type BrowseChannelsTip = {
 type ModifierTip = {
   kind: 'modifiers';
   modifiers: readonly string[];
+  suffix?: string;
   onModifierClick?: (modifier: string) => void;
+};
+
+type ActionHintTip = {
+  kind: 'action-hint';
+  actionLabel: string;
 };
 
 type ShortcutTip = {
@@ -55,6 +61,7 @@ type AgentsTip = {
 export type SearchTip =
   | BrowseChannelsTip
   | ModifierTip
+  | ActionHintTip
   | ShortcutTip
   | PeopleTip
   | NoteTip
@@ -197,6 +204,22 @@ export default function SearchTipBar({ tip }: SearchTipBarProps) {
             </Button>
           ))}
         </div>
+        {tip.suffix ? (
+          <p className={styles['search-tip-bar__text']}>{tip.suffix}</p>
+        ) : null}
+      </div>
+    );
+  }
+
+  if (tip.kind === 'action-hint') {
+    return (
+      <div className={styles['search-tip-bar']}>
+        <span className={styles['search-tip-bar__enter-key']} aria-hidden>
+          <Icon glyph={<KeyboardReturnIcon />} size="12" />
+        </span>
+        <p className={styles['search-tip-bar__text']}>
+          {tip.actionLabel} · ↑↓ Navigate · Tab Switch mode
+        </p>
       </div>
     );
   }

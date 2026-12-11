@@ -1,11 +1,20 @@
-import { createContext, useContext, useRef, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  type MutableRefObject,
+  type ReactNode,
+} from 'react';
 import CloseIcon from '@mattermost/compass-icons/components/close';
 import FileGenericOutlineIcon from '@mattermost/compass-icons/components/file-generic-outline';
 import FilePdfOutlineIcon from '@mattermost/compass-icons/components/file-pdf-outline';
 import FileWordOutlineIcon from '@mattermost/compass-icons/components/file-word-outline';
 import GlobeIcon from '@mattermost/compass-icons/components/globe';
+import KeyboardReturnIcon from '@mattermost/compass-icons/components/keyboard-return';
 import LockIcon from '@mattermost/compass-icons/components/lock';
 import MagnifyIcon from '@mattermost/compass-icons/components/magnify';
+import { Button } from '@mattermost/compass-ui/components/button';
 import { Icon } from '@mattermost/compass-ui/components/icon';
 import { IconButton } from '@mattermost/compass-ui/components/icon-button';
 import { MenuGroupHeading } from '@mattermost/compass-ui/components/menu-group-heading';
@@ -22,6 +31,11 @@ import type {
   RecentSearch,
 } from '../universalSearchData';
 import modalStyles from './UniversalSearchModal.module.scss';
+
+export type SearchOptionMeta = {
+  onSelect?: () => void;
+  actionHint?: string;
+};
 
 function channelGlyph(leadingVisual: ChannelResult['leadingVisual']) {
   return (
@@ -40,11 +54,13 @@ type SearchListContextValue = {
   generation: number;
   setActiveIndex: (index: number) => void;
   register: () => number;
+  registerMeta: (index: number, meta: SearchOptionMeta) => void;
+  unregisterMeta: (index: number) => void;
 };
 
 const SearchListContext = createContext<SearchListContextValue | null>(null);
 
-function useSearchOption() {
+function useSearchOption(meta?: SearchOptionMeta) {
   const list = useContext(SearchListContext);
   const slot = useRef<{ generation: number; index: number } | null>(null);
   const generation = list?.generation ?? 0;
@@ -53,19 +69,32 @@ function useSearchOption() {
   }
   const index = slot.current?.index ?? 0;
   const selected = list ? index === list.activeIndex : false;
+
+  useEffect(() => {
+    if (!list) return;
+    list.registerMeta(index, meta ?? {});
+    return () => list.unregisterMeta(index);
+  }, [index, list, meta]);
+
   return { list, index, selected };
 }
 
 export function SearchOption({
+  onSelect,
+  actionHint,
   children,
 }: {
+  onSelect?: () => void;
+  actionHint?: string;
   children: (option: {
     index: number;
     selected: boolean;
     onMouseEnter: () => void;
   }) => ReactNode;
 }) {
-  const { list, index, selected } = useSearchOption();
+  const metaRef = useRef<SearchOptionMeta>({ onSelect, actionHint });
+  metaRef.current = { onSelect, actionHint };
+  const { list, index, selected } = useSearchOption(metaRef.current);
   return children({
     index,
     selected,
@@ -79,11 +108,13 @@ export function SearchResults({
   activeIndex,
   generation,
   onActiveIndexChange,
+  optionsRef,
   children,
 }: {
   activeIndex: number;
   generation: number;
   onActiveIndexChange: (index: number) => void;
+  optionsRef?: MutableRefObject<Map<number, SearchOptionMeta>>;
   children: ReactNode;
 }) {
   const nextIndex = useRef(0);
@@ -100,6 +131,12 @@ export function SearchResults({
           nextIndex.current += 1;
           return index;
         },
+        registerMeta: (index, meta) => {
+          optionsRef?.current.set(index, meta);
+        },
+        unregisterMeta: (index) => {
+          optionsRef?.current.delete(index);
+        },
       }}
     >
       {children}
@@ -107,35 +144,82 @@ export function SearchResults({
   );
 }
 
-export function SearchMenuItem(props: MenuItemProps) {
+export type SearchMenuItemProps = MenuItemProps & {
+  actionHint?: string;
+  enterBadgeLabel?: string;
+  hideEnterBadge?: boolean;
+};
+
+export function SearchMenuItem({
+  actionHint,
+  enterBadgeLabel,
+  hideEnterBadge = false,
+  onClick,
+  ...props
+}: SearchMenuItemProps) {
   return (
-    <SearchOption>
-      {({ index, selected, onMouseEnter }) => (
-        <MenuItem
-          {...props}
-          id={`universal-search-option-${index}`}
-          role="option"
-          tabIndex={-1}
-          aria-selected={selected}
-          className={[
-            props.className,
-            selected
-              ? modalStyles['universal-search-modal__option--highlighted']
-              : '',
-          ]
-            .filter(Boolean)
-            .join(' ')}
-          onMouseEnter={(event) => {
-            props.onMouseEnter?.(event);
-            onMouseEnter();
-          }}
-        />
-      )}
+    <SearchOption
+      actionHint={actionHint}
+      onSelect={
+        onClick
+          ? () => onClick({} as React.MouseEvent<HTMLButtonElement>)
+          : undefined
+      }
+    >
+      {({ index, selected, onMouseEnter }) => {
+        const showBadge =
+          selected &&
+          !hideEnterBadge &&
+          !props.trailingVisual &&
+          !props.trailingElement;
+        return (
+          <MenuItem
+            {...props}
+            id={`universal-search-option-${index}`}
+            role="option"
+            tabIndex={-1}
+            aria-selected={selected}
+            trailingElement={showBadge ? true : props.trailingElement}
+            trailingVisual={
+              showBadge ? (
+                <span
+                  className={modalStyles['universal-search-modal__enter-badge']}
+                  aria-hidden
+                >
+                  <Icon glyph={<KeyboardReturnIcon />} size="12" />
+                  {enterBadgeLabel ? <span>{enterBadgeLabel}</span> : null}
+                </span>
+              ) : (
+                props.trailingVisual
+              )
+            }
+            className={[
+              props.className,
+              selected
+                ? modalStyles['universal-search-modal__option--highlighted']
+                : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+            onClick={onClick}
+            onMouseEnter={(event) => {
+              props.onMouseEnter?.(event);
+              onMouseEnter();
+            }}
+          />
+        );
+      }}
     </SearchOption>
   );
 }
 
-export function ChannelRows({ channels }: { channels: ChannelResult[] }) {
+export function ChannelRows({
+  channels,
+  onSelect,
+}: {
+  channels: ChannelResult[];
+  onSelect?: (channel: ChannelResult) => void;
+}) {
   return (
     <>
       {channels.map((channel) => (
@@ -144,13 +228,22 @@ export function ChannelRows({ channels }: { channels: ChannelResult[] }) {
           label={channel.name}
           leadingVisual={channelGlyph(channel.leadingVisual)}
           mentionCount={channel.mentionCount}
+          actionHint={`Open #${channel.name}`}
+          enterBadgeLabel="Open"
+          onClick={onSelect ? () => onSelect(channel) : undefined}
         />
       ))}
     </>
   );
 }
 
-export function PersonRows({ people }: { people: PersonResult[] }) {
+export function PersonRows({
+  people,
+  onSelect,
+}: {
+  people: PersonResult[];
+  onSelect?: (person: PersonResult) => void;
+}) {
   return (
     <>
       {people.map((person) => (
@@ -167,6 +260,9 @@ export function PersonRows({ people }: { people: PersonResult[] }) {
               status={person.status === 'online'}
             />
           }
+          actionHint={`Message ${person.name}`}
+          enterBadgeLabel="Open"
+          onClick={onSelect ? () => onSelect(person) : undefined}
         />
       ))}
     </>
@@ -194,7 +290,13 @@ export function MessageRows({ messages }: { messages: MessageHit[] }) {
   );
 }
 
-export function FileRows({ files }: { files: FileResult[] }) {
+export function FileRows({
+  files,
+  onSelect,
+}: {
+  files: FileResult[];
+  onSelect?: (file: FileResult) => void;
+}) {
   return (
     <>
       {files.map((file) => (
@@ -204,6 +306,9 @@ export function FileRows({ files }: { files: FileResult[] }) {
           secondaryLabel={file.secondaryLabel}
           secondaryLabelPosition="inline"
           leadingVisual={fileGlyph(file.kind)}
+          actionHint={`Open ${file.name}`}
+          enterBadgeLabel="Open"
+          onClick={onSelect ? () => onSelect(file) : undefined}
         />
       ))}
     </>
@@ -229,6 +334,8 @@ export function RecentSearchRows({
           <SearchMenuItem
             label={search.label}
             leadingVisual={<Icon glyph={<MagnifyIcon />} />}
+            actionHint={`Search "${search.label}"`}
+            hideEnterBadge
             onClick={onSelect ? () => onSelect(search.label) : undefined}
           />
           <IconButton
@@ -246,14 +353,30 @@ export function RecentSearchRows({
 
 export function Section({
   label,
+  action,
   children,
 }: {
   label: string;
+  action?: { label: string; onClick: () => void };
   children: ReactNode;
 }) {
   return (
     <>
-      <MenuGroupHeading label={label} />
+      {action ? (
+        <div className={modalStyles['universal-search-modal__section-header']}>
+          <MenuGroupHeading label={label} />
+          <Button
+            emphasis="link"
+            size="x-small"
+            type="button"
+            onClick={action.onClick}
+          >
+            {action.label}
+          </Button>
+        </div>
+      ) : (
+        <MenuGroupHeading label={label} />
+      )}
       {children}
     </>
   );
