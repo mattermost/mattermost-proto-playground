@@ -1,20 +1,21 @@
-import { buildDefaultChannelsSidebarModel } from '@mattermost/compass-proto';
-import avatarAikoTan from '@/assets/avatars/Aiko Tan.png';
-import avatarArjunPatel from '@/assets/avatars/Arjun Patel.png';
-import avatarDanielle from '@/assets/avatars/Danielle Okoro.png';
-import avatarDariusCole from '@/assets/avatars/Darius Cole.png';
-import avatarDavidLiang from '@/assets/avatars/David Liang.png';
-import avatarEmmaNovak from '@/assets/avatars/Emma Novak.png';
-import avatarEthanBrooks from '@/assets/avatars/Ethan Brooks.png';
+import {
+  buildChannelsSidebarModelFromFixtures,
+  workspaceChannels,
+  workspaceCurrentUserId,
+  workspaceTeam,
+  workspaceUsers,
+} from '@mattermost/compass-proto';
+import { avatars } from '@/fixtures/avatarRegistry';
+
+export const ACTIVE_CHANNEL_ID = 'cyber-defense-hq/security-alerts';
 
 export const universalSearchChannelsSidebarModel =
-  buildDefaultChannelsSidebarModel({
+  buildChannelsSidebarModelFromFixtures({
+    channels: workspaceChannels,
+    users: workspaceUsers,
+    currentUserId: workspaceCurrentUserId,
+    teamId: workspaceTeam.id,
+    activeChannelId: ACTIVE_CHANNEL_ID,
+    avatars,
     showUnreadsCategory: true,
-    avatarAikoTan,
-    avatarArjunPatel,
-    avatarDanielleOkoro: avatarDanielle,
-    avatarDariusCole,
-    avatarDavidLiang,
-    avatarEmmaNovak,
-    avatarEthanBrooks,
   });

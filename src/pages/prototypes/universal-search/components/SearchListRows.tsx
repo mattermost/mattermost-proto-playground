@@ -37,9 +37,14 @@ export type SearchOptionMeta = {
   actionHint?: string;
 };
 
-function channelGlyph(leadingVisual: ChannelResult['leadingVisual']) {
+function channelGlyph(channel: ChannelResult) {
+  if (channel.leadingEmoji) {
+    return <span aria-hidden>{channel.leadingEmoji}</span>;
+  }
   return (
-    <Icon glyph={leadingVisual === 'private' ? <LockIcon /> : <GlobeIcon />} />
+    <Icon
+      glyph={channel.leadingVisual === 'private' ? <LockIcon /> : <GlobeIcon />}
+    />
   );
 }
 
@@ -226,7 +231,7 @@ export function ChannelRows({
         <SearchMenuItem
           key={channel.id}
           label={channel.name}
-          leadingVisual={channelGlyph(channel.leadingVisual)}
+          leadingVisual={channelGlyph(channel)}
           mentionCount={channel.mentionCount}
           actionHint={`Open #${channel.name}`}
           enterBadgeLabel="Open"

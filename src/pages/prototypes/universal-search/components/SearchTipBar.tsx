@@ -144,6 +144,7 @@ function AgentsTipBar({ tip }: { tip: AgentsTip }) {
                   <UserAvatar
                     src={agent.avatarSrc}
                     alt={agent.name}
+                    name={agent.name}
                     size="24"
                   />
                 }

@@ -8,8 +8,7 @@ import {
   MessageInput,
   shellStyles,
 } from '@mattermost/compass-proto';
-import avatarMarco from '@/assets/avatars/Marco Rinaldi.png';
-import avatarSofia from '@/assets/avatars/Sofia Bauer.png';
+import { avatars } from '@/fixtures/avatarRegistry';
 import { universalSearchChannelsSidebarModel } from './channelsSidebar.model';
 import UniversalSearchModal, {
   type SearchChip,
@@ -420,7 +419,7 @@ export default function UniversalSearch() {
             <ChannelHeader
               type="channel"
               name={activeChannelName}
-              description="Design reviews and ongoing work."
+              description="Real-time security alerts and incident response coordination."
               memberCount={24}
               pinnedCount={2}
             />
@@ -472,25 +471,25 @@ export default function UniversalSearch() {
               <div className={shellStyles['channel-shell__messages-list']}>
                 <MessageSeparator type="date" label="Today" />
                 <Message
-                  avatarSrc={avatarSofia}
-                  avatarAlt="Sofia Bauer"
-                  username="Sofia Bauer"
+                  avatarSrc={avatars['jthomas']}
+                  avatarAlt="Jordan Thomas"
+                  username="Jordan Thomas"
                   timestamp="9:02 AM"
                 >
                   <p className={shellStyles['channel-shell__post-text']}>
-                    Dropping the launch checklist here so we can find it later
-                    from search.
+                    Confirmed alert details for INC-1281 — account locked via
+                    AzureAD and moving to token revocation.
                   </p>
                 </Message>
                 <Message
-                  avatarSrc={avatarMarco}
-                  avatarAlt="Marco Rinaldi"
-                  username="Marco Rinaldi"
+                  avatarSrc={avatars['amccall']}
+                  avatarAlt="Adam McCall"
+                  username="Adam McCall"
                   timestamp="9:18 AM"
                 >
                   <p className={shellStyles['channel-shell__post-text']}>
-                    Perfect — I&apos;ll also look for related files in the Files
-                    tab.
+                    Session dead, IMAP blocked. Adding session logs to the
+                    postmortem retro agenda.
                   </p>
                 </Message>
               </div>
