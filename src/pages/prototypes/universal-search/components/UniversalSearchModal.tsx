@@ -161,12 +161,12 @@ export default function UniversalSearchModal({
     }
   }, [open, activeTab]);
 
+  const chipsKey = chips.map((chip) => `${chip.id}:${chip.label}`).join('|');
+
   useLayoutEffect(() => {
     const options = listRef.current?.querySelectorAll('[role="option"]');
     const count = options?.length ?? 0;
-    const signature = options
-      ? [...options].map((option) => option.textContent ?? '').join('\n')
-      : '';
+    const signature = `${open}|${activeTab}|${query}|${chipsKey}|${defaultActiveIndex}|${count}`;
     const clampedDefault =
       count > 0 ? Math.min(defaultActiveIndex, count - 1) : 0;
     setOptionCount(count);
@@ -179,7 +179,7 @@ export default function UniversalSearchModal({
     listSignature.current = signature;
     setActiveIndex(clampedDefault);
     setListGeneration((current) => current + 1);
-  }, [activeTab, children, chips, defaultActiveIndex, open, query]);
+  }, [activeTab, chipsKey, defaultActiveIndex, open, query, children]);
 
   useEffect(() => {
     const option =

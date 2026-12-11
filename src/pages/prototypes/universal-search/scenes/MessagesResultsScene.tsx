@@ -23,7 +23,6 @@ import {
   matchesMessageQuery,
   MESSAGE_HITS,
   RECENT_FILES,
-  shouldAutoSummarize,
   type ChannelResult,
   type FileResult,
   type PersonResult,
@@ -63,9 +62,7 @@ export default function MessagesResultsScene({
   onGoDeeper,
 }: MessagesResultsSceneProps) {
   const [resultsTab, setResultsTab] = useState<ResultsTab>('messages');
-  const [manualSummarizeFor, setManualSummarizeFor] = useState<string | null>(
-    null,
-  );
+  const [dismissedFor, setDismissedFor] = useState<string | null>(null);
 
   const trimmed = query.trim();
   const fromFilter = chips
@@ -102,8 +99,7 @@ export default function MessagesResultsScene({
   const hasEntityStrip =
     matchingChannels.length > 0 || matchingPeople.length > 0;
 
-  const autoSummarize = shouldAutoSummarize(trimmed);
-  const showAiOverview = autoSummarize || manualSummarizeFor === trimmed;
+  const showAiOverview = dismissedFor !== trimmed;
   const noMatchesAtAll = hits.length === 0 && fileHits.length === 0;
 
   return (
@@ -164,28 +160,14 @@ export default function MessagesResultsScene({
             </div>
           ) : (
             <>
-              {hits.length > 0 &&
-                (showAiOverview ? (
-                  <AiOverview
-                    query={trimmed || chips.map((c) => c.label).join(' ')}
-                    hits={hits}
-                    onGoDeeper={onGoDeeper}
-                  />
-                ) : (
-                  <div className={styles['messages-results__summarize']}>
-                    <Button
-                      emphasis="dim"
-                      size="small"
-                      type="button"
-                      leadingIcon={
-                        <Icon glyph={<CreationOutlineIcon />} size="16" />
-                      }
-                      onClick={() => setManualSummarizeFor(trimmed)}
-                    >
-                      Summarize with AI
-                    </Button>
-                  </div>
-                ))}
+              {hits.length > 0 && showAiOverview && (
+                <AiOverview
+                  query={trimmed || chips.map((c) => c.label).join(' ')}
+                  hits={hits}
+                  onGoDeeper={onGoDeeper}
+                  onDismiss={() => setDismissedFor(trimmed)}
+                />
+              )}
 
               {hasEntityStrip && (
                 <div className={styles['messages-results__entities']}>
