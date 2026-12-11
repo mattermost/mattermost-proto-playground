@@ -134,12 +134,12 @@ export default function UniversalSearch() {
       if (event.repeat || event.altKey || event.shiftKey) return;
       if (!event.metaKey && !event.ctrlKey) return;
       const key = event.key.toLowerCase();
-      if (key !== 'f') return;
+      if (key !== 'k' && key !== 'f') return;
       event.preventDefault();
       setDismissed(false);
       setQuery('');
       setChips([]);
-      setScene('all');
+      setScene(key === 'k' ? 'channels' : 'all');
     };
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
