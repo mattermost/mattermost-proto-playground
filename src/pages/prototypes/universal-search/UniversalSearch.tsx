@@ -134,12 +134,12 @@ export default function UniversalSearch() {
       if (event.repeat || event.altKey || event.shiftKey) return;
       if (!event.metaKey && !event.ctrlKey) return;
       const key = event.key.toLowerCase();
-      if (key !== 'k' && key !== 'f') return;
+      if (key !== 'f') return;
       event.preventDefault();
       setDismissed(false);
       setQuery('');
       setChips([]);
-      setScene(key === 'k' ? 'channels' : 'all');
+      setScene('all');
     };
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
@@ -329,7 +329,6 @@ export default function UniversalSearch() {
             chips={chips}
             selectedAgent={selectedAgent}
             recentSearches={recentMessageSearches}
-            onSelectTab={handleTabChange}
             onSelectChannel={handleSelectChannel}
             onSelectPerson={handleSelectPerson}
             onSelectFile={handleSelectFile}

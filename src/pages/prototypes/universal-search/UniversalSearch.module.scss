@@ -32,6 +32,19 @@
     :global([class*='global-header__search'] input) {
       cursor: pointer;
     }
+
+    :global([class*='global-header__search']):focus-within {
+      background-color: rgba(var(--sidebar-text-rgb), 0.16);
+      outline: none;
+      box-shadow: none;
+    }
+
+    :global([class*='global-header__search'] input):focus,
+    :global([class*='global-header__search'] input):focus-visible {
+      outline: none;
+      box-shadow: none;
+      border: 0;
+    }
   }
 
   &__frame :global([class*='channel-shell']:not([class*='channel-shell__'])) {

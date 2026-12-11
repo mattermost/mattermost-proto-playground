@@ -23,7 +23,6 @@ import {
   type PersonResult,
   type SearchAgent,
 } from '../universalSearchData';
-import type { SearchTab } from '../universalSearchScenes';
 
 const ENTITY_CAP = 3;
 
@@ -32,7 +31,6 @@ type AllSceneProps = {
   chips: SearchChip[];
   selectedAgent: SearchAgent;
   recentSearches: typeof RECENT_MESSAGE_SEARCHES;
-  onSelectTab: (tab: SearchTab) => void;
   onSelectChannel: (channel: ChannelResult) => void;
   onSelectPerson: (person: PersonResult) => void;
   onSelectFile: (file: FileResult) => void;
@@ -46,7 +44,6 @@ export default function AllScene({
   chips,
   selectedAgent,
   recentSearches,
-  onSelectTab,
   onSelectChannel,
   onSelectPerson,
   onSelectFile,
@@ -59,22 +56,10 @@ export default function AllScene({
   if (!trimmed) {
     return (
       <>
-        <Section
-          label="Unread & recent channels"
-          action={{
-            label: 'See all →',
-            onClick: () => onSelectTab('channels'),
-          }}
-        >
+        <Section label="Unread & recent channels">
           <ChannelRows channels={UNREAD_CHANNELS} onSelect={onSelectChannel} />
         </Section>
-        <Section
-          label="People"
-          action={{
-            label: 'See all →',
-            onClick: () => onSelectTab('people'),
-          }}
-        >
+        <Section label="People">
           <PeopleCards
             people={PEOPLE_FREQUENT.slice(0, 6)}
             onSelect={onSelectPerson}
@@ -89,13 +74,7 @@ export default function AllScene({
             />
           </Section>
         )}
-        <Section
-          label="Recent files"
-          action={{
-            label: 'See all →',
-            onClick: () => onSelectTab('files'),
-          }}
-        >
+        <Section label="Recent files">
           <FileRows files={RECENT_FILES.slice(0, 2)} onSelect={onSelectFile} />
         </Section>
       </>
@@ -120,44 +99,17 @@ export default function AllScene({
   return (
     <>
       {visibleChannels.length > 0 && (
-        <Section
-          label="Channels"
-          action={{
-            label:
-              channels.length > ENTITY_CAP
-                ? `See all ${channels.length} channels`
-                : 'See all →',
-            onClick: () => onSelectTab('channels'),
-          }}
-        >
+        <Section label="Channels">
           <ChannelRows channels={visibleChannels} onSelect={onSelectChannel} />
         </Section>
       )}
       {visiblePeople.length > 0 && (
-        <Section
-          label="People"
-          action={{
-            label:
-              people.length > ENTITY_CAP
-                ? `See all ${people.length} people`
-                : 'See all →',
-            onClick: () => onSelectTab('people'),
-          }}
-        >
+        <Section label="People">
           <PersonRows people={visiblePeople} onSelect={onSelectPerson} />
         </Section>
       )}
       {visibleFiles.length > 0 && (
-        <Section
-          label="Files"
-          action={{
-            label:
-              files.length > ENTITY_CAP
-                ? `See all ${files.length} files`
-                : 'See all →',
-            onClick: () => onSelectTab('files'),
-          }}
-        >
+        <Section label="Files">
           <FileRows files={visibleFiles} onSelect={onSelectFile} />
         </Section>
       )}
