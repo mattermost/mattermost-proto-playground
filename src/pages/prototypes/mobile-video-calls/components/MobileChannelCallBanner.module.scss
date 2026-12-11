@@ -1,0 +1,38 @@
+.call-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-xs) var(--spacing-m);
+  background-color: rgba(
+    var(--online-indicator-rgb, var(--color-success-rgb)),
+    0.12
+  );
+  border-bottom: 1px solid
+    rgba(var(--online-indicator-rgb, var(--color-success-rgb)), 0.24);
+  min-height: 44px;
+  box-sizing: border-box;
+
+  &__icon {
+    color: var(--online-indicator, var(--color-success));
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  &__text {
+    flex: 1 1 auto;
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+    color: var(--center-channel-color);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    flex-shrink: 0;
+  }
+}
