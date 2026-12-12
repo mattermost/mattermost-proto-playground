@@ -41,6 +41,16 @@
     color: rgba(var(--center-channel-color-rgb), 0.72);
   }
 
+  &__edit {
+    flex-shrink: 0;
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    min-height: 0;
+    padding-block: 0;
+    line-height: var(--line-height-75);
+  }
+
   &__chips {
     display: flex;
     flex-wrap: wrap;

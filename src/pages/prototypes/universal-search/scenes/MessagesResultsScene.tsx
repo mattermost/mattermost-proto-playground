@@ -5,7 +5,6 @@ import FilePdfOutlineIcon from '@mattermost/compass-icons/components/file-pdf-ou
 import FileWordOutlineIcon from '@mattermost/compass-icons/components/file-word-outline';
 import GlobeIcon from '@mattermost/compass-icons/components/globe';
 import LockIcon from '@mattermost/compass-icons/components/lock';
-import MagnifyIcon from '@mattermost/compass-icons/components/magnify';
 import { Button } from '@mattermost/compass-ui/components/button';
 import { Chip } from '@mattermost/compass-ui/components/chip';
 import { Icon } from '@mattermost/compass-ui/components/icon';
@@ -109,16 +108,17 @@ export default function MessagesResultsScene({
       <div className={styles['messages-results']}>
         <div className={styles['messages-results__header']}>
           <div className={styles['messages-results__query-bar']}>
-            <Icon glyph={<MagnifyIcon />} size="16" />
             <span className={styles['messages-results__query-text']}>
-              {trimmed ? `“${trimmed}”` : 'Filtered search'}
+              {trimmed ? `Results for “${trimmed}”` : 'Filtered search'}
             </span>
             <span className={styles['messages-results__team']}>
               {teamLabel}
             </span>
             <Button
+              className={styles['messages-results__edit']}
               emphasis="link"
               size="x-small"
+              compact
               type="button"
               onClick={onEditSearch}
             >
