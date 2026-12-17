@@ -1,12 +1,4 @@
-import avatarAikoTan from '@/assets/avatars/Aiko Tan.png';
-import avatarArjunPatel from '@/assets/avatars/Arjun Patel.png';
-import avatarDanielle from '@/assets/avatars/Danielle Okoro.png';
-import avatarDariusCole from '@/assets/avatars/Darius Cole.png';
-import avatarDavidLiang from '@/assets/avatars/David Liang.png';
-import avatarEmmaNovak from '@/assets/avatars/Emma Novak.png';
-import avatarLeonard from '@/assets/avatars/Leonard Riley.png';
-import avatarMarco from '@/assets/avatars/Marco Rinaldi.png';
-import avatarSofia from '@/assets/avatars/Sofia Bauer.png';
+import { avatars } from '@/fixtures/avatarRegistry';
 import aikoClip from '@/assets/video/aiko.mp4';
 import aikoPoster from '@/assets/video/aiko-poster.jpg';
 import danielleClip from '@/assets/video/danielle.mp4';
@@ -23,11 +15,11 @@ import type { VideoStageClip } from './components/VideoStage';
 import type { VideoParticipant } from '@/types/videoCall';
 
 export const CHANNEL_NAME = 'UX Design';
-export const SELF_ID = 'leonard';
+export const SELF_ID = 'leonard-riley';
 /** The other person in the 1:1 DM. */
-export const DM_PEER_ID = 'marco';
+export const DM_PEER_ID = 'marco-rinaldi';
 /** Who started the call that is already running in a group / channel. */
-export const GROUP_STARTER_ID = 'sofia';
+export const GROUP_STARTER_ID = 'sofia-bauer';
 
 /**
  * The phone number a phone call dials (the DM peer's office line). Fixed demo
@@ -46,12 +38,12 @@ export const PHONE_NUMBER = {
  * participant with `cameraOn` but no entry here falls back to the avatar.
  */
 export const CLIPS: Record<string, VideoStageClip> = {
-  marco: { src: marcoClip, poster: marcoPoster },
-  sofia: { src: sofiaClip, poster: sofiaPoster, offset: 0 },
-  aiko: { src: aikoClip, poster: aikoPoster, offset: 3 },
-  arjun: { src: arjunClip, poster: arjunPoster, offset: 6 },
-  danielle: { src: danielleClip, poster: daniellePoster, offset: 1.5 },
-  darius: { src: dariusClip, poster: dariusPoster, offset: 4.5 },
+  'marco-rinaldi': { src: marcoClip, poster: marcoPoster },
+  'sofia-bauer': { src: sofiaClip, poster: sofiaPoster, offset: 0 },
+  'aiko-tan': { src: aikoClip, poster: aikoPoster, offset: 3 },
+  'arjun-patel': { src: arjunClip, poster: arjunPoster, offset: 6 },
+  'danielle-okoro': { src: danielleClip, poster: daniellePoster, offset: 1.5 },
+  'darius-cole': { src: dariusClip, poster: dariusPoster, offset: 4.5 },
 };
 
 /**
@@ -63,7 +55,7 @@ export const ROSTER: VideoParticipant[] = [
   {
     id: SELF_ID,
     name: 'Leonard Riley',
-    avatarSrc: avatarLeonard,
+    avatarSrc: avatars['leonard-riley'],
     host: true,
     self: true,
     cameraOn: true,
@@ -72,69 +64,70 @@ export const ROSTER: VideoParticipant[] = [
   {
     id: DM_PEER_ID,
     name: 'Marco Rinaldi',
-    avatarSrc: avatarMarco,
+    avatarSrc: avatars['marco-rinaldi'],
     cameraOn: true,
     muted: false,
     talking: true,
-    clipId: 'marco',
+    clipId: 'marco-rinaldi',
   },
   {
-    id: 'sofia',
+    id: GROUP_STARTER_ID,
     name: 'Sofia Bauer',
-    avatarSrc: avatarSofia,
+    avatarSrc: avatars['sofia-bauer'],
     cameraOn: true,
     muted: true,
-    clipId: 'sofia',
+    clipId: 'sofia-bauer',
   },
   {
-    id: 'aiko',
+    id: 'aiko-tan',
     name: 'Aiko Tan',
-    avatarSrc: avatarAikoTan,
+    avatarSrc: avatars['aiko-tan'],
     cameraOn: true,
     muted: true,
-    clipId: 'aiko',
+    clipId: 'aiko-tan',
   },
   {
-    id: 'arjun',
+    id: 'arjun-patel',
     name: 'Arjun Patel',
-    avatarSrc: avatarArjunPatel,
+    avatarSrc: avatars['arjun-patel'],
     cameraOn: true,
     muted: true,
-    clipId: 'arjun',
+    clipId: 'arjun-patel',
   },
   {
-    id: 'danielle',
+    id: 'danielle-okoro',
     name: 'Danielle Okoro',
-    avatarSrc: avatarDanielle,
+    avatarSrc: avatars['danielle-okoro'],
     cameraOn: true,
     muted: true,
-    clipId: 'danielle',
+    clipId: 'danielle-okoro',
   },
   {
-    id: 'darius',
+    id: 'darius-cole',
     name: 'Darius Cole',
-    avatarSrc: avatarDariusCole,
+    avatarSrc: avatars['darius-cole'],
     cameraOn: true,
     muted: true,
-    clipId: 'darius',
+    clipId: 'darius-cole',
   },
   {
-    id: 'david',
+    id: 'david-liang',
     name: 'David Liang',
-    avatarSrc: avatarDavidLiang,
+    avatarSrc: avatars['david-liang'],
     cameraOn: false,
     muted: true,
   },
   {
-    id: 'emma',
+    id: 'emma-novak',
     name: 'Emma Novak',
-    avatarSrc: avatarEmmaNovak,
+    avatarSrc: avatars['emma-novak'],
     cameraOn: false,
     muted: true,
   },
   {
-    id: 'ethan',
+    id: 'ethan-brooks',
     name: 'Ethan Brooks',
+    avatarSrc: avatars['ethan-brooks'],
     cameraOn: false,
     muted: true,
   },

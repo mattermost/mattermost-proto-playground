@@ -12,7 +12,9 @@ import {
   MobileMenuItem,
   MobileMessage,
   mobileMessageStyles,
+  buildDefaultChannelsSidebarModel,
   type ChannelsSidebarModel,
+  type ChannelsSidebarItemModel,
   type MobileTabBarTab,
 } from '@mattermost/compass-proto';
 import { MessageSeparator } from '@mattermost/compass-ui/components/message-separator';
@@ -23,19 +25,10 @@ import CheckCircleIcon from '@mattermost/compass-icons/components/check-circle';
 import CogOutlineIcon from '@mattermost/compass-icons/components/cog-outline';
 import EmoticonHappyOutlineIcon from '@mattermost/compass-icons/components/emoticon-happy-outline';
 import ExitToAppIcon from '@mattermost/compass-icons/components/exit-to-app';
+import { avatars } from '@/fixtures/avatarRegistry';
 import avatarStaffTeam from '@/assets/avatars/Staff Team.png';
-import avatarLeonard from '@/assets/avatars/Leonard Riley.png';
-import avatarMarco from '@/assets/avatars/Marco Rinaldi.png';
-import avatarAikoTan from '@/assets/avatars/Aiko Tan.png';
-import avatarArjunPatel from '@/assets/avatars/Arjun Patel.png';
-import avatarDanielle from '@/assets/avatars/Danielle Okoro.png';
-import avatarDariusCole from '@/assets/avatars/Darius Cole.png';
-import avatarDavidLiang from '@/assets/avatars/David Liang.png';
-import avatarEmmaNovak from '@/assets/avatars/Emma Novak.png';
-import avatarEthanBrooks from '@/assets/avatars/Ethan Brooks.png';
-import avatarSofia from '@/assets/avatars/Sofia Bauer.png';
 import { useMobileVideoCall } from '../mobileVideoCallContext';
-import { SELF_ID } from '../mobileVideoCallsData';
+import { SELF_ID, DM_PEER_ID } from '../mobileVideoCallsData';
 import styles from './HomeTabScene.module.scss';
 
 const bodyText = mobileMessageStyles['mobile-message__body-text'];
@@ -48,94 +41,48 @@ const TAB_ORDER: MobileTabBarTab[] = [
   'profile',
 ];
 
-/** Matches `--duration-moderate` (300 ms). */
 const TAB_TRANSITION_MS = 300;
 
-function buildModel(
-  callContext: 'dm' | 'gm' | 'channel',
-  hasActiveCall: boolean,
-  callerId: string,
+/** Mark one sidebar row as callActive by display name. */
+function withCallActive(
+  model: ChannelsSidebarModel,
+  targetName: string,
 ): ChannelsSidebarModel {
-  const myCall = hasActiveCall && callerId === SELF_ID;
+  const mark = (item: ChannelsSidebarItemModel) =>
+    item.name === targetName
+      ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        ({ ...item, callActive: true } as any)
+      : item;
+  return {
+    topGroupItems: model.topGroupItems.map(mark),
+    groups: model.groups.map((g) => ({ ...g, items: g.items.map(mark) })),
+  };
+}
 
-  const dmItem = {
+/**
+ * Prepend the prototype's DM peer (Marco Rinaldi) and the GM to the DMs group.
+ * buildDefaultChannelsSidebarModel doesn't include these specific conversations.
+ */
+function withPrototypeDms(model: ChannelsSidebarModel): ChannelsSidebarModel {
+  const dmRow: ChannelsSidebarItemModel = {
     name: 'Marco Rinaldi',
-    leadingVisual: 'direct-message' as const,
-    avatarSrc: avatarMarco,
+    leadingVisual: 'direct-message',
+    avatarSrc: avatars[DM_PEER_ID],
     avatarAlt: 'Marco Rinaldi',
     showAvatarStatus: true,
-    ...(callContext === 'dm' && hasActiveCall
-      ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        ({ callActive: true } as any)
-      : {}),
   };
-
-  const gmItem = {
+  const gmRow: ChannelsSidebarItemModel = {
     name: 'Aiko, Arjun, Danielle',
-    leadingVisual: 'group-message' as const,
+    leadingVisual: 'group-message',
     memberCount: 4,
-    ...(callContext === 'gm' && hasActiveCall
-      ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        ({ callActive: myCall } as any)
-      : {}),
   };
-
-  const channelItem = {
-    name: 'ux-design',
-    leadingVisual: 'public' as const,
-    ...(callContext === 'channel' && hasActiveCall
-      ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        ({ callActive: myCall } as any)
-      : {}),
-  };
-
   return {
-    topGroupItems: [],
-    groups: [
-      {
-        key: 'unreads',
-        category: { label: 'Unreads', showChevron: true },
-        items: [channelItem],
-      },
-      {
-        key: 'channels',
-        category: {
-          label: 'Channels',
-          showChevron: true,
-          showPlusButton: true,
-        },
-        items: [
-          channelItem,
-          { name: 'design-system', leadingVisual: 'public' as const },
-          { name: 'engineering', leadingVisual: 'private' as const },
-        ],
-      },
-      {
-        key: 'dms',
-        category: {
-          label: 'Direct messages',
-          showChevron: true,
-          showPlusButton: true,
-        },
-        items: [
-          dmItem,
-          gmItem,
-          {
-            name: 'Danielle Okoro',
-            leadingVisual: 'direct-message' as const,
-            avatarSrc: avatarDanielle,
-            avatarAlt: 'Danielle Okoro',
-            showAvatarStatus: true,
-          },
-          {
-            name: 'Darius Cole',
-            leadingVisual: 'direct-message' as const,
-            avatarSrc: avatarDariusCole,
-            avatarAlt: 'Darius Cole',
-          },
-        ],
-      },
-    ],
+    ...model,
+    groups: model.groups.map((g) =>
+      g.key === 'direct-messages'
+        ? { ...g, items: [dmRow, gmRow, ...g.items] }
+        : g,
+    ),
   };
 }
 
@@ -146,6 +93,7 @@ export default function HomeTabScene() {
   const { callContext, phase, callerId } = state;
 
   const hasActiveCall = phase !== 'idle' && phase !== 'pre-join';
+  const myCall = hasActiveCall && callerId === SELF_ID;
 
   const [activeTeamId, setActiveTeamId] = useState('contributors');
   const [activeTab, setActiveTab] = useState<MobileTabBarTab>('home');
@@ -173,9 +121,10 @@ export default function HomeTabScene() {
     const outerId = requestAnimationFrame(() => {
       innerId = requestAnimationFrame(() => setEntered(true));
     });
-    const timeoutId = window.setTimeout(() => {
-      setOutgoingTab(null);
-    }, TAB_TRANSITION_MS);
+    const timeoutId = window.setTimeout(
+      () => setOutgoingTab(null),
+      TAB_TRANSITION_MS,
+    );
     return () => {
       cancelAnimationFrame(outerId);
       cancelAnimationFrame(innerId);
@@ -183,7 +132,23 @@ export default function HomeTabScene() {
     };
   }, [displayedTab, outgoingTab, entered]);
 
-  const model = buildModel(callContext, hasActiveCall, callerId);
+  const baseModel = buildDefaultChannelsSidebarModel({
+    avatars,
+    showUnreadsCategory: true,
+  });
+  const modelWithDms = withPrototypeDms(baseModel);
+
+  const callActiveName =
+    callContext === 'dm'
+      ? 'Marco Rinaldi'
+      : callContext === 'gm'
+        ? 'Aiko, Arjun, Danielle'
+        : 'UX Design';
+
+  const model =
+    hasActiveCall && (myCall || callContext === 'dm')
+      ? withCallActive(modelWithDms, callActiveName)
+      : modelWithDms;
 
   const renderTab = (tab: MobileTabBarTab) => {
     switch (tab) {
@@ -210,13 +175,13 @@ export default function HomeTabScene() {
                 showUnreadsCategory
                 model={model}
                 onItemClick={() => actions.setNavScreen('channel')}
-                avatarAikoTan={avatarAikoTan}
-                avatarArjunPatel={avatarArjunPatel}
-                avatarDanielleOkoro={avatarDanielle}
-                avatarDariusCole={avatarDariusCole}
-                avatarDavidLiang={avatarDavidLiang}
-                avatarEmmaNovak={avatarEmmaNovak}
-                avatarEthanBrooks={avatarEthanBrooks}
+                avatarAikoTan={avatars['aiko-tan']}
+                avatarArjunPatel={avatars['arjun-patel']}
+                avatarDanielleOkoro={avatars['danielle-okoro']}
+                avatarDariusCole={avatars['darius-cole']}
+                avatarDavidLiang={avatars['david-liang']}
+                avatarEmmaNovak={avatars['emma-novak']}
+                avatarEthanBrooks={avatars['ethan-brooks']}
               />
             }
           />
@@ -258,7 +223,7 @@ export default function HomeTabScene() {
               <div className={styles['tab-list']}>
                 <MessageSeparator type="date" label="Today" />
                 <MobileMessage
-                  avatarSrc={avatarSofia}
+                  avatarSrc={avatars['sofia-bauer']}
                   avatarAlt="Sofia Bauer"
                   username="Sofia Bauer"
                   timestamp="9:02 AM"
@@ -270,7 +235,7 @@ export default function HomeTabScene() {
                   </p>
                 </MobileMessage>
                 <MobileMessage
-                  avatarSrc={avatarMarco}
+                  avatarSrc={avatars['marco-rinaldi']}
                   avatarAlt="Marco Rinaldi"
                   username="Marco Rinaldi"
                   timestamp="9:14 AM"
@@ -292,7 +257,7 @@ export default function HomeTabScene() {
             <Scrollbar>
               <div className={styles['tab-list']}>
                 <MobileMessage
-                  avatarSrc={avatarLeonard}
+                  avatarSrc={avatars['leonard-riley']}
                   avatarAlt="Leonard Riley"
                   username="Leonard Riley"
                   timestamp="Yesterday, 2:30 PM"
@@ -310,7 +275,7 @@ export default function HomeTabScene() {
       case 'profile':
         return (
           <MobileProfile
-            avatarSrc={avatarLeonard}
+            avatarSrc={avatars['leonard-riley']}
             avatarAlt="Leonard Riley"
             displayName="Leonard Riley"
             username="@leonard.riley"
@@ -359,7 +324,6 @@ export default function HomeTabScene() {
   const layerClass = (role: 'incoming' | 'outgoing', animating: boolean) => {
     const cls = [styles['tab-layer']];
     if (!animating) return cls.join(' ');
-
     if (role === 'outgoing') {
       if (entered) {
         cls.push(
@@ -370,7 +334,6 @@ export default function HomeTabScene() {
       }
       return cls.join(' ');
     }
-
     if (!entered) {
       cls.push(
         direction === 'forward'
@@ -400,7 +363,7 @@ export default function HomeTabScene() {
       <MobileTabBar
         activeTab={activeTab}
         onTabChange={setActiveTab}
-        profileSrc={avatarLeonard}
+        profileSrc={avatars['leonard-riley']}
         profileAlt="Leonard Riley"
       />
     </div>
