@@ -1,0 +1,14 @@
+# Cloudflare Worker that serves PR previews of the static build (dist/).
+# GitHub Pages stays the public site for main; this Worker only gets preview
+# aliases from .github/workflows/preview.yml:
+#   wrangler versions upload --preview-alias pr-<N>
+#   → https://pr-<N>-proto-playground.<subdomain>.workers.dev
+# The Worker must exist in the account before the first upload.
+name = "proto-playground"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = true
+
+[assets]
+directory = "dist"
+not_found_handling = "single-page-application"
