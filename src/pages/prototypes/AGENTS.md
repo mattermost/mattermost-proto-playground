@@ -79,22 +79,33 @@ Sidebar rows use `ChannelSidebarItem` with `leadingVisual` (`'public'` \| `'priv
 
 ### Common `@mattermost/compass-proto` components
 
-| Use for                          | Export                                                        | Import                      |
-| -------------------------------- | ------------------------------------------------------------- | --------------------------- |
-| Desktop channel layout           | `ChannelShell`                                                | `@mattermost/compass-proto` |
-| Team sidebar                     | `TeamSidebar`                                                 | `@mattermost/compass-proto` |
-| Desktop sidebar                  | `ChannelsSidebar`                                             | `@mattermost/compass-proto` |
-| Global header                    | `GlobalHeader`                                                | `@mattermost/compass-proto` |
-| Admin console sidebar            | `AdminConsoleSidebar`                                         | `@mattermost/compass-proto` |
-| Hardcoded menu recipes           | `PlusMenu`, `HelpMenu`, `ChannelMenu`, `TeamMenu`, …          | `@mattermost/compass-proto` |
-| Default sidebar fixture          | `buildDefaultChannelsSidebarModel`                            | `@mattermost/compass-proto` |
-| Mobile home                      | `MobileHome`                                                  | `@mattermost/compass-proto` |
-| Mobile tab bar                   | `MobileTabBar`                                                | `@mattermost/compass-proto` |
-| Mobile modal                     | `MobileModal`                                                 | `@mattermost/compass-proto` |
-| Mobile message                   | `MobileMessage`                                               | `@mattermost/compass-proto` |
-| Mobile search                    | `MobileSearch`                                                | `@mattermost/compass-proto` |
-| Mobile composer / nav / menu row | `MobileMessageInput`, `MobileNavigationBar`, `MobileMenuItem` | `@mattermost/compass-proto` |
-| Call widget / popout             | `CallWidget`, `CallPopout`                                    | `@mattermost/compass-proto` |
+| Use for                                      | Export                                                                            | Import                      |
+| -------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------- |
+| Desktop channel layout                       | `ChannelShell`                                                                    | `@mattermost/compass-proto` |
+| Team sidebar                                 | `TeamSidebar`                                                                     | `@mattermost/compass-proto` |
+| Desktop sidebar                              | `ChannelsSidebar`                                                                 | `@mattermost/compass-proto` |
+| Global header                                | `GlobalHeader`                                                                    | `@mattermost/compass-proto` |
+| Admin console sidebar                        | `AdminConsoleSidebar`                                                             | `@mattermost/compass-proto` |
+| Hardcoded menu recipes                       | `PlusMenu`, `HelpMenu`, `ChannelMenu`, `TeamMenu`, …                              | `@mattermost/compass-proto` |
+| Default sidebar fixture                      | `buildDefaultChannelsSidebarModel`                                                | `@mattermost/compass-proto` |
+| Mobile home (team strip + channel list)      | `MobileHome`                                                                      | `@mattermost/compass-proto` |
+| Mobile tab bar                               | `MobileTabBar`                                                                    | `@mattermost/compass-proto` |
+| Mobile channel list sidebar                  | `MobileChannelsSidebar`                                                           | `@mattermost/compass-proto` |
+| Mobile channel sidebar row                   | `MobileChannelSidebarItem`                                                        | `@mattermost/compass-proto` |
+| Mobile team strip                            | `MobileTeamSidebar`                                                               | `@mattermost/compass-proto` |
+| Mobile modal                                 | `MobileModal`                                                                     | `@mattermost/compass-proto` |
+| Mobile message                               | `MobileMessage`                                                                   | `@mattermost/compass-proto` |
+| Mobile search tab                            | `MobileSearch`, `MobileSearchSuggestions`                                         | `@mattermost/compass-proto` |
+| Mobile mentions tab                          | `MobileMentions`                                                                  | `@mattermost/compass-proto` |
+| Mobile saved messages tab                    | `MobileSavedMessages`                                                             | `@mattermost/compass-proto` |
+| Mobile profile tab                           | `MobileProfile`                                                                   | `@mattermost/compass-proto` |
+| Mobile secondary tab shell                   | `MobileTabScreen`                                                                 | `@mattermost/compass-proto` |
+| Mobile composer / nav / menu row             | `MobileMessageInput`, `MobileNavigationBar`, `MobileMenuItem`                     | `@mattermost/compass-proto` |
+| Call widget / popout                         | `CallWidget`, `CallPopout`                                                        | `@mattermost/compass-proto` |
+| Build default sidebar tree from fixture data | `buildDefaultChannelsSidebarModel`, `buildChannelsSidebarModelFromFixtures`       | `@mattermost/compass-proto` |
+| Map avatar PNGs to fixture user ids          | `createAvatarRegistry`                                                            | `@mattermost/compass-proto` |
+| Fixture users / current user id              | `fixtureUsers`, `fixtureCurrentUserId`                                            | `@mattermost/compass-proto` |
+| Full workspace dataset (channels/users/etc.) | `workspaceChannels`, `workspaceUsers`, `workspaceTeams`, `workspaceCurrentUserId` | `@mattermost/compass-proto` |
 
 ```tsx
 import { ChannelShell, MobileModal } from '@mattermost/compass-proto';
@@ -134,36 +145,38 @@ Orchestration hooks in this repo live in `src/hooks/` (`useExitAnimation`, `useO
 
 ### Choose this, not that
 
-| Need                                                 | Use                                                                                           | Not                                                       |
-| ---------------------------------------------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| Find / filter                                        | `SearchInput`                                                                                 | `TextInput` or `Combobox`                                 |
-| Type a value                                         | `TextInput`                                                                                   | `SearchInput`                                             |
-| Multi-line text                                      | `TextArea`                                                                                    | `TextInput`                                               |
-| On / off                                             | `Switch`                                                                                      | `Checkbox`                                                |
-| Few exclusive options                                | `Radio`                                                                                       | `Select` or stacked `Checkbox`                            |
-| Typeahead, long list, or multi-select (chips)        | `Combobox`                                                                                    | `Select`, `SearchInput`, or a custom picker               |
-| One value from a short closed list                   | `Select`                                                                                      | `Combobox` or `Dropdown`                                  |
-| Heading / filter trigger (not a form value)          | `Dropdown`                                                                                    | `Select` / `Combobox`                                     |
-| Selectable / removable token                         | `Chip`                                                                                        | `Tag`                                                     |
-| Metadata label (BOT, Guest)                          | `Tag`                                                                                         | `Chip`                                                    |
-| Mention count / unread / presence                    | `MentionBadge` / `UnreadBadge` / `StatusBadge`                                                | a custom pill                                             |
-| Desktop dialog                                       | `Modal` + host portal / backdrop                                                              | a restyled `div`, or `MobileModal`                        |
-| Mobile sheet                                         | `MobileModal` + `MobileModalStage`                                                            | desktop `Modal`                                           |
-| Desktop vs mobile message / menu / search            | `Message` / `MenuItem` / `SearchInput` vs `MobileMessage` / `MobileMenuItem` / `MobileSearch` | `platform="mobile"` on the desktop component              |
-| Channel type glyph                                   | `Icon` + `GlobeIcon` / `LockIcon`, or `ChannelSidebarItem` `leadingVisual`                    | a `ChannelIcon`                                           |
-| Full desktop channel column                          | `ChannelShell`, `ChannelHeader`, `Message`, `MessageInput` (all proto)                        | rebuilding the chrome                                     |
-| Sidebar chrome only                                  | `ChannelsSidebar`                                                                             | `ChannelShell`                                            |
-| Sidebar demo tree                                    | `buildDefaultChannelsSidebarModel`                                                            | a hand-rolled tree when the fixture fits                  |
-| Scroll region                                        | `Scrollbar`                                                                                   | raw `overflow`                                            |
-| Date or unread rule in a message list                | `MessageSeparator`                                                                            | `Divider`                                                 |
-| Transient confirmation                               | `Toast`                                                                                       | `Modal` or `SectionNotice`                                |
-| Tab strip (mutually exclusive view switcher)         | `Tabs`                                                                                        | custom `button[role="tab"]` / `div[role="tablist"]`       |
-| Empty / zero-data view                               | `EmptyState`                                                                                  | custom `div` with inline text or icon                     |
-| System Console settings section                      | `AdminPanel`                                                                                  | a custom bordered card, `Modal`, or `SectionNotice`       |
-| Sectional actions inside a panel                     | `AdminPanel` `footer` + `AdminPanelFooter`                                                    | page-level `AdminConsoleFooter`, or a freeform button row |
-| System Console page Save / Cancel                    | `AdminConsoleFooter`                                                                          | `AdminPanelFooter` or ad-hoc footer buttons               |
-| Menu surface                                         | `PopoverMenu` + `MenuItem`                                                                    | unstyled `ul` / `div` rows when a menu is what you mean   |
-| Result rows in modal pickers and find/search dialogs | `MenuItem` (standalone — no `PopoverMenu` needed)                                             | custom `button` / `li` rows                               |
+| Need                                                 | Use                                                                                           | Not                                                          |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Find / filter                                        | `SearchInput`                                                                                 | `TextInput` or `Combobox`                                    |
+| Type a value                                         | `TextInput`                                                                                   | `SearchInput`                                                |
+| Multi-line text                                      | `TextArea`                                                                                    | `TextInput`                                                  |
+| On / off                                             | `Switch`                                                                                      | `Checkbox`                                                   |
+| Few exclusive options                                | `Radio`                                                                                       | `Select` or stacked `Checkbox`                               |
+| Typeahead, long list, or multi-select (chips)        | `Combobox`                                                                                    | `Select`, `SearchInput`, or a custom picker                  |
+| One value from a short closed list                   | `Select`                                                                                      | `Combobox` or `Dropdown`                                     |
+| Heading / filter trigger (not a form value)          | `Dropdown`                                                                                    | `Select` / `Combobox`                                        |
+| Selectable / removable token                         | `Chip`                                                                                        | `Tag`                                                        |
+| Metadata label (BOT, Guest)                          | `Tag`                                                                                         | `Chip`                                                       |
+| Mention count / unread / presence                    | `MentionBadge` / `UnreadBadge` / `StatusBadge`                                                | a custom pill                                                |
+| Desktop dialog                                       | `Modal` + host portal / backdrop                                                              | a restyled `div`, or `MobileModal`                           |
+| Mobile sheet                                         | `MobileModal` + `MobileModalStage`                                                            | desktop `Modal`                                              |
+| Desktop vs mobile message / menu / search            | `Message` / `MenuItem` / `SearchInput` vs `MobileMessage` / `MobileMenuItem` / `MobileSearch` | `platform="mobile"` on the desktop component                 |
+| Channel type glyph                                   | `Icon` + `GlobeIcon` / `LockIcon`, or `ChannelSidebarItem` `leadingVisual`                    | a `ChannelIcon`                                              |
+| Full desktop channel column                          | `ChannelShell`, `ChannelHeader`, `Message`, `MessageInput` (all proto)                        | rebuilding the chrome                                        |
+| Sidebar chrome only                                  | `ChannelsSidebar`                                                                             | `ChannelShell`                                               |
+| Sidebar demo tree                                    | `buildDefaultChannelsSidebarModel({ avatars, showUnreadsCategory })`                          | a hand-rolled tree when the fixture fits                     |
+| Avatar image URLs in a prototype                     | `createAvatarRegistry(import.meta.glob(...))` → `avatars['marco-rinaldi']`                    | individual named `import avatarX from '…png'` per file       |
+| Mobile home tab switching                            | tab shell pattern from `mobile-home-channel/scenes/HomeScene.tsx`                             | `MobileHome` `tabBar` prop (static only, no tab transitions) |
+| Scroll region                                        | `Scrollbar`                                                                                   | raw `overflow`                                               |
+| Date or unread rule in a message list                | `MessageSeparator`                                                                            | `Divider`                                                    |
+| Transient confirmation                               | `Toast`                                                                                       | `Modal` or `SectionNotice`                                   |
+| Tab strip (mutually exclusive view switcher)         | `Tabs`                                                                                        | custom `button[role="tab"]` / `div[role="tablist"]`          |
+| Empty / zero-data view                               | `EmptyState`                                                                                  | custom `div` with inline text or icon                        |
+| System Console settings section                      | `AdminPanel`                                                                                  | a custom bordered card, `Modal`, or `SectionNotice`          |
+| Sectional actions inside a panel                     | `AdminPanel` `footer` + `AdminPanelFooter`                                                    | page-level `AdminConsoleFooter`, or a freeform button row    |
+| System Console page Save / Cancel                    | `AdminConsoleFooter`                                                                          | `AdminPanelFooter` or ad-hoc footer buttons                  |
+| Menu surface                                         | `PopoverMenu` + `MenuItem`                                                                    | unstyled `ul` / `div` rows when a menu is what you mean      |
+| Result rows in modal pickers and find/search dialogs | `MenuItem` (standalone — no `PopoverMenu` needed)                                             | custom `button` / `li` rows                                  |
 
 **Channels sidebar fixtures:** At most one row may be `active`. A favorited channel or DM appears **only** under Favorites — never also in its home category (Channels, DMs, etc.). Prefer `activeChannelName` on `ChannelsSidebar` (or a single `active` flag in a custom model) over setting `active` on multiple rows that share a name.
 
@@ -268,17 +281,26 @@ When a prototype can open the modal from more than one scene, lift `MobileModalS
 
 **`DeviceFrame` + `statusBarStyle`:** Use `insetContent={false}` with `statusBarStyle="light"` **unconditionally**. Light (white) status bar text is legible on both `--sidebar-bg` and dark call surfaces. Do not make it conditional on a call overlay.
 
-**`MobileTabBar` placement:** belongs on Home/tab screens only — pass it as the `tabBar` prop to `<MobileHome>`:
+**`MobileTabBar` placement — use the tab shell, not the `tabBar` prop:** `MobileHome` accepts a `tabBar` prop (used by the static compass-design specimen), but a prototype that needs functional tab switching (Home → Search → Mentions → Saved → Profile) must use the **tab shell pattern** from `mobile-home-channel/scenes/HomeScene.tsx` instead:
+
+- Outer shell: flex column, `height: 100%`, `background: var(--sidebar-bg)`.
+- **Tab viewport:** `position: relative; flex: 1 1 auto; overflow: hidden` holds absolutely-positioned tab layers.
+- Each tab is an absolutely-positioned layer that slides in/out (see animation classes in `mobile-home-channel/MobileHomeChannel.module.scss`).
+- **`MobileTabBar` sits at the bottom of the shell, outside the viewport** — not inside `MobileHome`.
+- `MobileHome` only receives `teamSidebar` + `channelsSidebar` — **no `tabBar` prop**.
 
 ```tsx
-<MobileHome
-  teamSidebar={...}
-  channelsSidebar={...}
-  tabBar={<MobileTabBar activeTab="home" onTabChange={...} profileSrc={...} profileAlt="..." />}
-/>
+// HomeScene shell pattern (copy from mobile-home-channel/scenes/HomeScene.tsx)
+<div className={styles['home-shell']}>
+  <div className={styles['tab-viewport']}>
+    {outgoingTab && <div className={layerClass('outgoing', true)} aria-hidden>{renderTab(outgoingTab)}</div>}
+    <div className={layerClass('incoming', animating)}>{renderTab(displayedTab)}</div>
+  </div>
+  <MobileTabBar activeTab={activeTab} onTabChange={setActiveTab} profileSrc={...} profileAlt="..." />
+</div>
 ```
 
-Never render `<MobileTabBar>` as a sibling below `<MobileHome>`, and never render it in a channel/conversation view — the channel view has no tab bar.
+Tab destinations use dedicated compass-proto components: `MobileHome` (home), `MobileSearch` + `MobileSearchSuggestions` (search), `MobileMentions` (mentions), `MobileSavedMessages` (saved), `MobileProfile` + `MobileMenuItem` (profile). Never push tab destinations as channel layers, and never render `<MobileTabBar>` in a channel/conversation view.
 
 **`MobileMessageInput` wrapper:** always wrap `<MobileMessageInput>` in the `__composer` / `__composer-sheet` grid pattern used in `mobile-home-channel/scenes/ChannelScene.tsx`. Rendering it bare causes it to flex-grow and fill an excessive portion of the screen:
 
@@ -319,7 +341,33 @@ Never render `<MobileTabBar>` as a sibling below `<MobileHome>`, and never rende
 
 Reserve bottom space in the message list: `padding-bottom: calc(3.5rem + var(--device-safe-bottom, 34px))`.
 
-**`MobileChannelsSidebar` model:** when you do not need a custom `model`, omit it — the component uses `buildDefaultChannelsSidebarModel` internally and `compass-proto` exports shared fixtures for the default roster. When you do build a custom model, never place the same item in more than one sidebar group (e.g. the same DM in both Unreads and Direct Messages).
+**Avatar registry — always use `createAvatarRegistry`, never import avatars one by one:** Create `src/fixtures/avatarRegistry.ts` once per prototype repo and import from it everywhere:
+
+```ts
+// src/fixtures/avatarRegistry.ts
+import { createAvatarRegistry } from '@mattermost/compass-proto';
+const files = import.meta.glob('@/assets/avatars/*.png', {
+  eager: true,
+  import: 'default',
+}) as Record<string, string>;
+export const avatars = createAvatarRegistry(files);
+```
+
+This maps file base names (`"Marco Rinaldi.png"`) to compass-proto fixture user ids (`'marco-rinaldi'`) automatically. Pass `avatars` to `buildDefaultChannelsSidebarModel`, `buildChannelsSidebarModelFromFixtures`, and any component that takes `avatarSrc` by id.
+
+**`MobileChannelsSidebar` model — use compass-proto fixture builders, not hand-rolled trees:**
+
+```ts
+import { buildDefaultChannelsSidebarModel } from '@mattermost/compass-proto';
+import { avatars } from '@/fixtures/avatarRegistry';
+
+const model = buildDefaultChannelsSidebarModel({
+  avatars,
+  showUnreadsCategory: true,
+});
+```
+
+For a fully data-driven model (workspace channels, teams, real unreads), use `buildChannelsSidebarModelFromFixtures({ channels: workspaceChannels, users: workspaceUsers, currentUserId: workspaceCurrentUserId, teamId, avatars })`. Only build a custom model when the prototype needs rows the fixture builders don't provide (e.g. a `callActive` indicator on a specific row). Even then, start from the fixture builder output and merge your overrides in. Never place the same item in more than one sidebar group.
 
 **Call-surface icon buttons on `--sidebar-bg`:** use `style="inverted"` on `IconButton` so glyphs are legible against the dark sidebar background.
 
