@@ -2,7 +2,6 @@ import { useState } from 'react';
 import {
   MobileNavigationBar,
   MobileMessageInput,
-  MobileTabBar,
   MobileMessage,
   CallCard,
   mobileMessageStyles,
@@ -288,7 +287,7 @@ export default function ConversationScene() {
         <div className={styles['call-header__call-btn']}>
           <IconButton
             icon={<Icon glyph={<PhoneIcon />} />}
-            style="default"
+            style="inverted"
             size="medium"
             aria-label="Start a call"
             onClick={() => setStartCallOpen(true)}
@@ -391,8 +390,12 @@ export default function ConversationScene() {
         </div>
       </Scrollbar>
 
-      <MobileMessageInput />
-      <MobileTabBar activeTab="home" onTabChange={() => {}} />
+      <div className={styles['composer']}>
+        <div className={styles['composer-spacer']} />
+        <div className={styles['composer-sheet']}>
+          <MobileMessageInput />
+        </div>
+      </div>
 
       <StartCallSheet
         open={startCallOpen}

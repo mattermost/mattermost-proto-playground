@@ -127,6 +127,7 @@ grep -i "MobileModal" node_modules/@mattermost/compass-proto/dist/index.d.ts
 3. If the sibling clone exists, read the guideline (do not copy it into this repo):
    - `../compass-design/src/guidelines/components/<slug>/<slug>.guideline.mdx`
    - `../compass-design/src/guidelines/patterns/<slug>/<slug>.guideline.mdx`
+   - `../compass-design/src/guidelines/layouts/<slug>/<slug>.guideline.mdx`
    - Docs: `https://mattermost.github.io/compass-design/`
 
 Orchestration hooks in this repo live in `src/hooks/` (`useExitAnimation`, `useOutsideClose`). Prefer those over importing the same hooks from `@mattermost/compass-ui/hooks/*`.
@@ -260,6 +261,67 @@ It owns:
 Pass `animate={false}` to skip motion (for example a static screenshot scene). Do not reimplement this motion inside prototype folders.
 
 When a prototype can open the modal from more than one scene, lift `MobileModalStage` to the orchestrator, wrap the stacked scenes as `children`, and remember a `modalPeek` (`'home' | 'channel'`, etc.) so the behind layer matches the opener and close returns there.
+
+## Mobile shell invariants
+
+**Canonical starter:** `src/pages/prototypes/mobile-home-channel/` is the reference implementation for the mobile home/channel shell. Read it before building any new mobile prototype that navigates between home and channel views — it has the correct `DeviceFrame` wiring, `MobileHome` layout, tab-to-channel push animation, composer pattern, and `MobileModalStage` integration.
+
+**`DeviceFrame` + `statusBarStyle`:** Use `insetContent={false}` with `statusBarStyle="light"` **unconditionally**. Light (white) status bar text is legible on both `--sidebar-bg` and dark call surfaces. Do not make it conditional on a call overlay.
+
+**`MobileTabBar` placement:** belongs on Home/tab screens only — pass it as the `tabBar` prop to `<MobileHome>`:
+
+```tsx
+<MobileHome
+  teamSidebar={...}
+  channelsSidebar={...}
+  tabBar={<MobileTabBar activeTab="home" onTabChange={...} profileSrc={...} profileAlt="..." />}
+/>
+```
+
+Never render `<MobileTabBar>` as a sibling below `<MobileHome>`, and never render it in a channel/conversation view — the channel view has no tab bar.
+
+**`MobileMessageInput` wrapper:** always wrap `<MobileMessageInput>` in the `__composer` / `__composer-sheet` grid pattern used in `mobile-home-channel/scenes/ChannelScene.tsx`. Rendering it bare causes it to flex-grow and fill an excessive portion of the screen:
+
+```tsx
+<div className={styles['composer']}>
+  <div className={styles['composer-spacer']} />
+  <div className={styles['composer-sheet']}>
+    <MobileMessageInput ... />
+  </div>
+</div>
+```
+
+```scss
+.composer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  pointer-events: none;
+}
+.composer-spacer {
+  min-height: 0;
+  pointer-events: none;
+}
+.composer-sheet {
+  display: flex;
+  flex-direction: column;
+  pointer-events: auto;
+  padding-bottom: var(--device-safe-bottom, 34px);
+  box-sizing: border-box;
+  > * {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+}
+```
+
+Reserve bottom space in the message list: `padding-bottom: calc(3.5rem + var(--device-safe-bottom, 34px))`.
+
+**`MobileChannelsSidebar` model:** when you do not need a custom `model`, omit it — the component uses `buildDefaultChannelsSidebarModel` internally and `compass-proto` exports shared fixtures for the default roster. When you do build a custom model, never place the same item in more than one sidebar group (e.g. the same DM in both Unreads and Direct Messages).
+
+**Call-surface icon buttons on `--sidebar-bg`:** use `style="inverted"` on `IconButton` so glyphs are legible against the dark sidebar background.
 
 ## Folder structure
 
