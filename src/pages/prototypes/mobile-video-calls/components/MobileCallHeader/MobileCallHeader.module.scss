@@ -7,14 +7,14 @@
   position: relative;
   z-index: 2;
 
-  // Left: timer area (fixed 80px)
+  // Left: back button + timer (min 80px; grows if back button present)
   &__left {
     display: flex;
     align-items: center;
     gap: var(--spacing-xxs);
-    width: 80px;
+    min-width: 80px;
     flex-shrink: 0;
-    padding-left: var(--spacing-m);
+    padding-left: var(--spacing-xs);
   }
 
   // Center: title (flex:1)
@@ -27,15 +27,15 @@
     padding: 0 var(--spacing-xs);
   }
 
-  // Right: icon buttons (fixed 80px)
+  // Right: icon buttons (min 80px; padding matches stage 16px gutter)
   &__right {
     display: flex;
     align-items: center;
     justify-content: flex-end;
     gap: var(--spacing-xxs);
-    width: 80px;
+    min-width: 80px;
     flex-shrink: 0;
-    padding-right: var(--spacing-xs);
+    padding-right: var(--spacing-m);
   }
 
   &__timer {

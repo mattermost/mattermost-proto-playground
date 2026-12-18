@@ -33,6 +33,12 @@ export interface MobileVideoStageProps {
   page?: number;
   onPageChange?: (page: number) => void;
   onTileAction?: (participantId: string) => void;
+  /** Opaque key: when it changes FLIP fires (e.g. HUD show/hide). */
+  hudKey?: string;
+  /** Padding in px to inset tiles away from the HUD header overlay. */
+  topInset?: number;
+  /** Padding in px to inset tiles away from the HUD controls overlay. */
+  bottomInset?: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -88,6 +94,9 @@ function PhoneGridStage({
   page,
   onPageChange,
   onTileAction,
+  hudKey,
+  topInset,
+  bottomInset,
 }: MobileVideoStageProps) {
   const [internalPage, setInternalPage] = useState(1);
   const activePage = page ?? internalPage;
@@ -108,8 +117,9 @@ function PhoneGridStage({
   }, []);
 
   const flipKey = useMemo(
-    () => `${view}|${sharing ? 'share' : ''}|${count}|${activePage}`,
-    [view, sharing, count, activePage],
+    () =>
+      `${view}|${sharing ? 'share' : ''}|${count}|${activePage}|${hudKey ?? ''}`,
+    [view, sharing, count, activePage, hudKey],
   );
 
   const content = (() => {
@@ -299,7 +309,14 @@ function PhoneGridStage({
   })();
 
   return (
-    <div ref={rootRef} className={styles['stage__phone-root']}>
+    <div
+      ref={rootRef}
+      className={styles['stage__phone-root']}
+      style={{
+        paddingTop: topInset ? `${topInset}px` : undefined,
+        paddingBottom: bottomInset ? `${bottomInset}px` : undefined,
+      }}
+    >
       <PhoneFlipBoundary
         flipKey={flipKey}
         nodes={nodes.current}

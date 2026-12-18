@@ -1,6 +1,7 @@
 import { MobileMenuItem, CallInfoPanel } from '@mattermost/compass-proto';
 import CallSheet from './CallSheet';
 import { Icon } from '@mattermost/compass-ui/components/icon';
+import AccountMultipleOutlineIcon from '@mattermost/compass-icons/components/account-multiple-outline';
 import ChatOutlineIcon from '@mattermost/compass-icons/components/message-outline';
 import CogOutlineIcon from '@mattermost/compass-icons/components/cog-outline';
 import HandRightOutlineIcon from '@mattermost/compass-icons/components/hand-right-outline';
@@ -24,6 +25,7 @@ interface CallMoreSheetProps {
   externalEnabled: boolean;
   callContext: string;
   onClose: () => void;
+  onOpenParticipants: () => void;
   onToggleHand: () => void;
   onToggleRecording: () => void;
   onOpenChat: () => void;
@@ -40,6 +42,7 @@ export default function CallMoreSheet({
   externalEnabled,
   callContext,
   onClose,
+  onOpenParticipants,
   onToggleHand,
   onToggleRecording,
   onOpenChat,
@@ -54,6 +57,16 @@ export default function CallMoreSheet({
       title="More options"
       formFactor={formFactor}
     >
+      <MobileMenuItem
+        label="Participants"
+        leadingVisual={
+          <Icon glyph={<AccountMultipleOutlineIcon />} size="20" />
+        }
+        onClick={() => {
+          onOpenParticipants();
+          onClose();
+        }}
+      />
       <MobileMenuItem
         label={handRaised ? 'Lower hand' : 'Raise hand'}
         leadingVisual={

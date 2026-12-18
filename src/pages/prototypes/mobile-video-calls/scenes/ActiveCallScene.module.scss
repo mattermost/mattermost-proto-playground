@@ -1,44 +1,54 @@
 .active-call {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
   position: relative;
+  height: 100%;
   overflow: hidden;
   color: #fff;
 
-  &__hud {
-    flex-shrink: 0;
-    z-index: 2;
-    position: relative;
-    padding-top: var(--device-safe-top, 62px);
-    transition:
-      opacity var(--duration-quick),
-      transform var(--duration-quick);
-
-    &--hidden {
-      opacity: 0;
-      pointer-events: none;
-
-      @media (prefers-reduced-motion: no-preference) {
-        transform: translateY(-8px);
-      }
-    }
+  // Stage fills the full area; HUD header + controls overlay on top of it
+  &__stage {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
   }
 
+  // Shared slide/fade behaviour for both HUD overlay bars
+  &__hud,
   &__controls-hud {
-    flex-shrink: 0;
+    position: absolute;
+    left: 0;
+    right: 0;
     z-index: 2;
-    position: relative;
     transition:
-      opacity var(--duration-quick),
-      transform var(--duration-quick);
+      opacity var(--duration-moderate, 300ms) var(--ease-transition, ease),
+      transform var(--duration-moderate, 300ms) var(--ease-transition, ease);
+
+    // &--hidden applied to both via a single class name
+  }
+
+  &__hud {
+    top: 0;
+    padding-top: var(--device-safe-top, 62px);
 
     &.active-call__hud--hidden {
       opacity: 0;
       pointer-events: none;
 
       @media (prefers-reduced-motion: no-preference) {
-        transform: translateY(8px);
+        transform: translateY(-100%);
+      }
+    }
+  }
+
+  &__controls-hud {
+    bottom: 0;
+
+    &.active-call__hud--hidden {
+      opacity: 0;
+      pointer-events: none;
+
+      @media (prefers-reduced-motion: no-preference) {
+        transform: translateY(100%);
       }
     }
   }

@@ -1,17 +1,46 @@
 .screen-share {
-  display: flex;
-  flex-direction: column;
+  position: relative;
   height: 100%;
   background: #000;
   color: #fff;
+  overflow: hidden;
 
+  // ── Shared slide/fade behaviour ──────────────────────────────────────────
+  &__hud--hidden {
+    opacity: 0;
+    pointer-events: none;
+
+    @media (prefers-reduced-motion: no-preference) {
+      &.screen-share__header {
+        transform: translateY(-100%);
+      }
+
+      &.screen-share__bottom-hud {
+        transform: translateY(100%);
+      }
+    }
+  }
+
+  // ── Header overlay ────────────────────────────────────────────────────────
   &__header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 2;
     display: flex;
     align-items: center;
     gap: var(--spacing-xs);
     padding: var(--spacing-xs) var(--spacing-s);
     min-height: 56px;
-    flex-shrink: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.5) 0%,
+      transparent 100%
+    );
+    transition:
+      opacity var(--duration-moderate, 300ms) var(--ease-transition, ease),
+      transform var(--duration-moderate, 300ms) var(--ease-transition, ease);
   }
 
   &__icon-btn {
@@ -35,8 +64,10 @@
     white-space: nowrap;
   }
 
+  // ── Main content — fills the full area ───────────────────────────────────
   &__content {
-    flex: 1;
+    position: absolute;
+    inset: 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -68,6 +99,25 @@
     font-size: var(--font-size-75);
   }
 
+  // ── Bottom HUD: filmstrip + controls ─────────────────────────────────────
+  &__bottom-hud {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.6) 0%,
+      transparent 100%
+    );
+    transition:
+      opacity var(--duration-moderate, 300ms) var(--ease-transition, ease),
+      transform var(--duration-moderate, 300ms) var(--ease-transition, ease);
+  }
+
   &__filmstrip {
     display: flex;
     align-items: center;
@@ -92,12 +142,6 @@
     &--self {
       border: 2px solid #339970;
     }
-  }
-
-  &__thumb-name {
-    font-size: var(--font-size-50, 11px);
-    color: rgba(255, 255, 255, 0.8);
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
   }
 
   &__filmstrip-toggle,

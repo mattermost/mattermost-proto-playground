@@ -2,10 +2,9 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-evenly;
-  // Figma: rgba(255,255,255,0.08) tinted panel, rounded top corners
   background: var(--button-color-8, rgba(255, 255, 255, 0.08));
   border-radius: 20px 20px 0 0;
-  padding: var(--spacing-s) var(--spacing-xs)
+  padding: var(--spacing-s) var(--spacing-m)
     calc(var(--device-safe-bottom, 34px) + var(--spacing-s));
   flex-shrink: 0;
   position: relative;
@@ -20,43 +19,37 @@
     max-width: 72px;
   }
 
-  // The circle button itself (icon only)
+  // Override IconButton sizing and colours for the dark call surface
   &__btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    border: none;
-    cursor: pointer;
-    flex-shrink: 0;
-    transition: filter var(--duration-quick);
-
-    &:hover,
-    &:focus-visible {
-      filter: brightness(1.15);
-      outline: none;
-    }
+    // Compass large = 48 px; we need 56 px
+    width: 56px !important;
+    height: 56px !important;
 
     &--default {
-      background: var(--button-color-12, rgba(255, 255, 255, 0.12));
-      color: #fff;
+      background-color: var(
+        --button-color-12,
+        rgba(255, 255, 255, 0.12)
+      ) !important;
+      --icon-button-fg: #fff;
+      color: #fff !important;
     }
 
     &--mic-on {
-      background: rgba(61, 184, 135, 0.24);
-      color: var(--online-indicator, #3db887);
+      background-color: rgba(61, 184, 135, 0.24) !important;
+      --icon-button-fg: var(--online-indicator, #3db887);
+      color: var(--online-indicator, #3db887) !important;
     }
 
     &--cam-on {
-      background: rgba(61, 184, 135, 0.16);
-      color: var(--online-indicator, #3db887);
+      background-color: rgba(61, 184, 135, 0.16) !important;
+      --icon-button-fg: var(--online-indicator, #3db887);
+      color: var(--online-indicator, #3db887) !important;
     }
 
     &--danger {
-      background: var(--dnd-indicator, #d24b4e);
-      color: var(--center-channel-bg, #fff);
+      background-color: var(--dnd-indicator, #d24b4e) !important;
+      --icon-button-fg: #fff;
+      color: #fff !important;
     }
   }
 

@@ -24,6 +24,8 @@
     display: flex;
     height: 100%;
     min-height: 0;
+    // Prevent translateY overlay/widget transitions from causing scrollbars
+    overflow: hidden;
   }
 
   &__nav-stack {
@@ -69,12 +71,51 @@
     z-index: 2;
     display: flex;
     flex-direction: column;
+    overflow: hidden;
     animation: mobile-call-overlay-in var(--duration-moderate, 300ms)
       var(--ease-entrance, ease-out) both;
 
     &--exiting {
       animation: mobile-call-overlay-out var(--duration-moderate, 300ms)
         var(--ease-exit, ease-in) both;
+    }
+  }
+
+  // Tablet split-view
+  &__tablet-sidebar {
+    position: relative;
+    width: 320px;
+    flex-shrink: 0;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  &__tablet-content {
+    flex: 1;
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  // Widget entrance / exit animation
+  &__widget-wrap {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+
+    > * {
+      pointer-events: auto;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: mobile-widget-in 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    &--exiting {
+      @media (prefers-reduced-motion: no-preference) {
+        animation: mobile-widget-out 400ms cubic-bezier(0.55, 0, 1, 0.45) both;
+      }
     }
   }
 }
@@ -93,9 +134,25 @@
   }
 }
 
+@keyframes mobile-widget-in {
+  from {
+    opacity: 0;
+    transform: scale(0.88) translateY(12px);
+  }
+}
+
+@keyframes mobile-widget-out {
+  to {
+    opacity: 0;
+    transform: scale(0.88) translateY(12px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mobile-video-calls__call-overlay,
-  .mobile-video-calls__call-overlay--exiting {
+  .mobile-video-calls__call-overlay--exiting,
+  .mobile-video-calls__widget-wrap,
+  .mobile-video-calls__widget-wrap--exiting {
     animation: none;
   }
 }

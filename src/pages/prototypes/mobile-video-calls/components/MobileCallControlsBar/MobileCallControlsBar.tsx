@@ -1,5 +1,5 @@
+import { IconButton } from '@mattermost/compass-ui/components/icon-button';
 import { Icon } from '@mattermost/compass-ui/components/icon';
-import AccountMultipleOutlineIcon from '@mattermost/compass-icons/components/account-multiple-outline';
 import VideoOnIcon from '@mattermost/compass-icons/components/video-outline';
 import VideoOffIcon from '@mattermost/compass-icons/components/video-off-outline';
 import DotsHorizontalIcon from '@mattermost/compass-icons/components/dots-horizontal';
@@ -18,7 +18,6 @@ export interface MobileCallControlsBarProps {
   onCameraToggle?: () => void;
   onReactions: () => void;
   onMore: () => void;
-  onParticipants: () => void;
   onLeave: () => void;
 }
 
@@ -39,19 +38,20 @@ function CtrlBtn({
 }) {
   return (
     <div className={styles['controls__item']}>
-      <button
-        type="button"
+      <IconButton
+        rounded
+        size="large"
+        style="inverted"
+        aria-label={ariaLabel}
+        onClick={onClick}
+        icon={icon}
         className={[
           styles['controls__btn'],
           styles[`controls__btn--${variant}`],
         ]
           .filter(Boolean)
           .join(' ')}
-        aria-label={ariaLabel}
-        onClick={onClick}
-      >
-        {icon}
-      </button>
+      />
       <span className={styles['controls__label']}>{labelText}</span>
     </div>
   );
@@ -66,19 +66,10 @@ export default function MobileCallControlsBar({
   onCameraToggle,
   onReactions,
   onMore,
-  onParticipants,
   onLeave,
 }: MobileCallControlsBarProps) {
   return (
     <div className={styles['controls']}>
-      <CtrlBtn
-        ariaLabel="Leave call"
-        labelText="Leave"
-        variant="danger"
-        onClick={onLeave}
-        icon={<Icon glyph={<PhoneHangupIcon />} size="28" />}
-      />
-
       <CtrlBtn
         ariaLabel={micOn ? 'Mute' : 'Unmute'}
         labelText={micOn ? 'Mute' : 'Unmute'}
@@ -115,17 +106,18 @@ export default function MobileCallControlsBar({
       />
 
       <CtrlBtn
-        ariaLabel="Participants"
-        labelText="People"
-        onClick={onParticipants}
-        icon={<Icon glyph={<AccountMultipleOutlineIcon />} size="28" />}
-      />
-
-      <CtrlBtn
         ariaLabel="More options"
         labelText="More"
         onClick={onMore}
         icon={<Icon glyph={<DotsHorizontalIcon />} size="28" />}
+      />
+
+      <CtrlBtn
+        ariaLabel="Leave call"
+        labelText="Leave"
+        variant="danger"
+        onClick={onLeave}
+        icon={<Icon glyph={<PhoneHangupIcon />} size="28" />}
       />
     </div>
   );

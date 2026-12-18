@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import MobileModalStage from '@/components/layout/MobileModalStage';
 import { useCallTimer } from '../../video-calls/hooks/useCallTimer';
 import { useMobileVideoCall } from '../mobileVideoCallContext';
@@ -21,7 +27,6 @@ import CallChatSheet from '../components/sheets/CallChatSheet';
 import MobileCallSettingsModal from '../components/sheets/MobileCallSettingsModal';
 import styles from './ActiveCallScene.module.scss';
 
-const AUTO_HIDE_MS = 4000;
 const REACTION_MS = 2500;
 
 const byId = (id: string) => ROSTER.find((p) => p.id === id) ?? ROSTER[0];
@@ -54,22 +59,44 @@ export default function ActiveCallScene() {
 
   const { label: elapsedLabel } = useCallTimer(callStartedAt);
 
-  // HUD auto-hide on tap
+  // ── HUD visibility (manual tap-to-toggle only, no auto-hide) ──────────────
   const [hudVisible, setHudVisible] = useState(true);
-  const hideTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(
-    undefined,
-  );
-  const resetHideTimer = useCallback(() => {
-    clearTimeout(hideTimerRef.current);
-    setHudVisible(true);
-    hideTimerRef.current = setTimeout(() => setHudVisible(false), AUTO_HIDE_MS);
-  }, []);
-  useEffect(() => {
-    resetHideTimer();
-    return () => clearTimeout(hideTimerRef.current);
-  }, [resetHideTimer]);
 
-  // Reaction burst
+  // Measure overlay heights for tile insets (runs before paint)
+  const headerRef = useRef<HTMLDivElement>(null);
+  const controlsRef = useRef<HTMLDivElement>(null);
+  const [insets, setInsets] = useState({ top: 0, bottom: 0 });
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      setInsets({
+        top: headerRef.current?.offsetHeight ?? 0,
+        bottom: controlsRef.current?.offsetHeight ?? 0,
+      });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    if (headerRef.current) ro.observe(headerRef.current);
+    if (controlsRef.current) ro.observe(controlsRef.current);
+    return () => ro.disconnect();
+  }, []);
+
+  // Canvas tap: interactive element → no-op; empty stage area → toggle HUD
+  const handleCanvasClick = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      const target = e.target as HTMLElement;
+      if (target.closest('button, [role="button"], a')) return;
+      setHudVisible((v) => !v);
+    },
+    [],
+  );
+
+  // Show HUD whenever a sheet opens
+  useEffect(() => {
+    if (activeSheet || settingsOpen) setHudVisible(true);
+  }, [activeSheet, settingsOpen]);
+
+  // ── Reaction burst ────────────────────────────────────────────────────────
   const [burst, setBurst] = useState<{ emoji: string; key: number } | null>(
     null,
   );
@@ -86,7 +113,6 @@ export default function ActiveCallScene() {
     [actions],
   );
 
-  // Notices bridge from state
   const noticeItems: CallNoticeItem[] = notices.map((n) => ({
     id: n.id,
     kind: n.kind as CallNoticeItem['kind'],
@@ -133,20 +159,48 @@ export default function ActiveCallScene() {
     />
   ) : null;
 
+  const hudHiddenClass = !hudVisible ? styles['active-call__hud--hidden'] : '';
+
   return (
     <MobileModalStage open={settingsOpen} modal={settingsModal}>
+      {/* Outer: position:relative container; click on empty area toggles HUD */}
       <div
         className={styles['active-call']}
         style={{ backgroundColor: '#1a1a1a' }}
-        onClick={resetHideTimer}
+        onClick={handleCanvasClick}
         role="presentation"
       >
-        {/* HUD: header */}
+        {/* Stage fills full area; padding insets tiles away from HUD overlays */}
+        <div className={styles['active-call__stage']}>
+          {isAudioOnly ? (
+            <MobileAudioRoom participants={participants} />
+          ) : (
+            <MobileVideoStage
+              participants={participants}
+              clips={CLIPS}
+              selfCamera={selfCamera.stream}
+              view={view}
+              sharing={isSharing}
+              pinnedId={pinnedId}
+              formFactor={formFactor}
+              page={gridPage}
+              onPageChange={actions.setGridPage}
+              hudKey={hudVisible ? 'show' : 'hide'}
+              topInset={hudVisible ? insets.top : 0}
+              bottomInset={hudVisible ? insets.bottom : 0}
+              onTileAction={(id) => {
+                actions.setTileActionTarget(id);
+                actions.setActiveSheet('tile-actions');
+                setHudVisible(true);
+              }}
+            />
+          )}
+        </div>
+
+        {/* HUD header — absolute overlay, slides up on hide */}
         <div
-          className={[
-            styles['active-call__hud'],
-            !hudVisible && styles['active-call__hud--hidden'],
-          ]
+          ref={headerRef}
+          className={[styles['active-call__hud'], hudHiddenClass]
             .filter(Boolean)
             .join(' ')}
         >
@@ -158,6 +212,7 @@ export default function ActiveCallScene() {
             mode={mode}
             view={view === 'grid' ? 'grid' : 'speaker'}
             showViewToggle={!isAudioOnly && participants.length >= 2}
+            onBack={() => actions.setSurface('minimized')}
             onMinimize={() => actions.setSurface('minimized')}
             onFlipCamera={() =>
               actions.setCameraFacing(
@@ -171,27 +226,6 @@ export default function ActiveCallScene() {
           />
         </div>
 
-        {/* Stage */}
-        {isAudioOnly ? (
-          <MobileAudioRoom participants={participants} />
-        ) : (
-          <MobileVideoStage
-            participants={participants}
-            clips={CLIPS}
-            selfCamera={selfCamera.stream}
-            view={view}
-            sharing={isSharing}
-            pinnedId={pinnedId}
-            formFactor={formFactor}
-            page={gridPage}
-            onPageChange={actions.setGridPage}
-            onTileAction={(id) => {
-              actions.setTileActionTarget(id);
-              actions.setActiveSheet('tile-actions');
-            }}
-          />
-        )}
-
         {/* Reaction burst */}
         {burst && (
           <MobileReactionBurst emoji={burst.emoji} burstKey={burst.key} />
@@ -203,12 +237,10 @@ export default function ActiveCallScene() {
           onDismiss={actions.dismissNotice}
         />
 
-        {/* HUD: controls */}
+        {/* HUD controls — absolute overlay, slides down on hide */}
         <div
-          className={[
-            styles['active-call__controls-hud'],
-            !hudVisible && styles['active-call__hud--hidden'],
-          ]
+          ref={controlsRef}
+          className={[styles['active-call__controls-hud'], hudHiddenClass]
             .filter(Boolean)
             .join(' ')}
         >
@@ -221,7 +253,6 @@ export default function ActiveCallScene() {
             onCameraToggle={selfCamera.toggle}
             onReactions={() => actions.setActiveSheet('reactions')}
             onMore={() => actions.setActiveSheet('more')}
-            onParticipants={() => actions.setActiveSheet('participants')}
             onLeave={handleLeave}
           />
         </div>
@@ -271,6 +302,7 @@ export default function ActiveCallScene() {
           externalEnabled={externalEnabled}
           callContext={callContext}
           onClose={closeSheet}
+          onOpenParticipants={() => actions.setActiveSheet('participants')}
           onToggleHand={actions.toggleHand}
           onToggleRecording={() => actions.setRecording(!recording)}
           onOpenChat={() => actions.setActiveSheet('chat')}

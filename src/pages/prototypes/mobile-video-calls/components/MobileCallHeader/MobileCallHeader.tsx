@@ -1,10 +1,32 @@
 import { Icon } from '@mattermost/compass-ui/components/icon';
 import { IconButton } from '@mattermost/compass-ui/components/icon-button';
+import ChevronLeftIcon from '@mattermost/compass-icons/components/chevron-left';
 import ChevronDownIcon from '@mattermost/compass-icons/components/chevron-down';
-import SwapHorizontalIcon from '@mattermost/compass-icons/components/swap-horizontal';
-import ViewGridPlusOutlineIcon from '@mattermost/compass-icons/components/view-grid-plus-outline';
-import FormatListBulletedIcon from '@mattermost/compass-icons/components/format-list-bulleted';
 import { RecordingIndicator } from '@mattermost/compass-proto';
+import {
+  ViewGridGlyph,
+  ViewSpeakerGlyph,
+} from '../../../video-calls/components/ViewGlyphs';
+
+/**
+ * Camera-flip icon (front ↔ back camera switch).
+ * Inline SVG because @mattermost/compass-icons v0.1.67 does not yet include
+ * camera-flip-outline. Replace with the compass-icons import once available.
+ */
+function CameraFlipGlyph({ size = 20 }: { size?: number | string }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M20 5H17L15 3H9L7 5H4C2.9 5 2 5.9 2 7V19C2 20.1 2.9 21 4 21H20C21.1 21 22 20.1 22 19V7C22 5.9 21.1 5 20 5M20 19H4V7H8.11L10.11 5H13.89L15.89 7H20V19M12 8C9.2 8 7 10.2 7 13H9L6 16L3 13H5C5 9.1 8.1 6 12 6V8M15 10L18 7L21 10H19C19 13.9 15.9 17 12 17V15C14.8 15 17 12.8 17 10H15Z" />
+    </svg>
+  );
+}
 import styles from './MobileCallHeader.module.scss';
 
 export interface MobileCallHeaderProps {
@@ -15,6 +37,7 @@ export interface MobileCallHeaderProps {
   mode: 'video' | 'audio' | 'phone';
   view?: 'speaker' | 'grid';
   showViewToggle?: boolean;
+  onBack?: () => void;
   onMinimize?: () => void;
   onFlipCamera?: () => void;
   onStopRecording?: () => void;
@@ -29,6 +52,7 @@ export default function MobileCallHeader({
   mode,
   view = 'speaker',
   showViewToggle = false,
+  onBack,
   onMinimize,
   onFlipCamera,
   onStopRecording,
@@ -36,8 +60,18 @@ export default function MobileCallHeader({
 }: MobileCallHeaderProps) {
   return (
     <div className={styles['call-header']}>
-      {/* Left: elapsed timer (80 px) */}
+      {/* Left: back + timer */}
       <div className={styles['call-header__left']}>
+        {onBack && (
+          <IconButton
+            icon={<Icon glyph={<ChevronLeftIcon />} size="20" />}
+            onClick={onBack}
+            aria-label="Back to conversation"
+            size="small"
+            style="inverted"
+            className={styles['call-header__icon-btn']}
+          />
+        )}
         {elapsedLabel && (
           <span className={styles['call-header__timer']}>{elapsedLabel}</span>
         )}
@@ -63,9 +97,9 @@ export default function MobileCallHeader({
               <Icon
                 glyph={
                   view === 'grid' ? (
-                    <FormatListBulletedIcon />
+                    <ViewSpeakerGlyph size={20} />
                   ) : (
-                    <ViewGridPlusOutlineIcon />
+                    <ViewGridGlyph />
                   )
                 }
                 size="20"
@@ -74,15 +108,17 @@ export default function MobileCallHeader({
             onClick={onViewToggle}
             aria-label={view === 'grid' ? 'Speaker view' : 'Grid view'}
             size="small"
+            style="inverted"
             className={styles['call-header__icon-btn']}
           />
         )}
         {mode === 'video' && cameraOn && (
           <IconButton
-            icon={<Icon glyph={<SwapHorizontalIcon />} size="20" />}
+            icon={<Icon glyph={<CameraFlipGlyph size={20} />} size="20" />}
             onClick={onFlipCamera}
             aria-label="Flip camera"
             size="small"
+            style="inverted"
             className={styles['call-header__icon-btn']}
           />
         )}
@@ -91,6 +127,7 @@ export default function MobileCallHeader({
           onClick={onMinimize}
           aria-label="Minimize call"
           size="small"
+          style="inverted"
           className={styles['call-header__icon-btn']}
         />
       </div>

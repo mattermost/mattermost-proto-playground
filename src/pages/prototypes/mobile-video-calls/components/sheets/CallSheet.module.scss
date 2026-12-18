@@ -1,0 +1,16 @@
+.call-sheet-wrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+
+  > * {
+    pointer-events: auto;
+  }
+
+  // Faster, snappier entrance; respects prefers-reduced-motion
+  @media (prefers-reduced-motion: no-preference) {
+    --duration-moderate: 200ms;
+    --ease-entrance: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}

@@ -196,6 +196,10 @@ export default function MobileVideoCalls() {
 
   const { rendered: overlayRendered, exiting: overlayExiting } =
     useExitAnimation(showCallOverlay, 300);
+  const { rendered: widgetRendered, exiting: widgetExiting } = useExitAnimation(
+    showWidget,
+    400,
+  );
   const channelOpen = navScreen === 'channel';
 
   const dmPeer = ROSTER.find((p) => p.id === DM_PEER_ID);
@@ -224,40 +228,48 @@ export default function MobileVideoCalls() {
             <div
               className={styles['mobile-video-calls__app-layer']}
               data-widget-container
-              style={
-                isTablet
-                  ? { flexDirection: 'row' }
-                  : { flexDirection: 'column' }
-              }
             >
-              <div className={styles['mobile-video-calls__nav-stack']}>
-                <div
-                  className={[
-                    styles['mobile-video-calls__layer'],
-                    styles['mobile-video-calls__home-layer'],
-                    channelOpen &&
-                      styles['mobile-video-calls__home-layer--behind'],
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
-                  aria-hidden={channelOpen}
-                >
-                  <HomeTabScene />
+              {isTablet ? (
+                /* ── Tablet: permanent split-view ── */
+                <>
+                  <div className={styles['mobile-video-calls__tablet-sidebar']}>
+                    <HomeTabScene />
+                  </div>
+                  <div className={styles['mobile-video-calls__tablet-content']}>
+                    <ConversationScene hideBack={true} />
+                  </div>
+                </>
+              ) : (
+                /* ── Phone: single-pane slide navigation ── */
+                <div className={styles['mobile-video-calls__nav-stack']}>
+                  <div
+                    className={[
+                      styles['mobile-video-calls__layer'],
+                      styles['mobile-video-calls__home-layer'],
+                      channelOpen &&
+                        styles['mobile-video-calls__home-layer--behind'],
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                    aria-hidden={channelOpen}
+                  >
+                    <HomeTabScene />
+                  </div>
+                  <div
+                    className={[
+                      styles['mobile-video-calls__layer'],
+                      styles['mobile-video-calls__channel-layer'],
+                      channelOpen &&
+                        styles['mobile-video-calls__channel-layer--open'],
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                    aria-hidden={!channelOpen}
+                  >
+                    <ConversationScene />
+                  </div>
                 </div>
-                <div
-                  className={[
-                    styles['mobile-video-calls__layer'],
-                    styles['mobile-video-calls__channel-layer'],
-                    channelOpen &&
-                      styles['mobile-video-calls__channel-layer--open'],
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
-                  aria-hidden={!channelOpen}
-                >
-                  <ConversationScene />
-                </div>
-              </div>
+              )}
 
               {overlayRendered && (
                 <div
@@ -272,25 +284,35 @@ export default function MobileVideoCalls() {
                   <CallOverlayRouter phase={phase} sharing={sharing} />
                 </div>
               )}
-              {showWidget && (
-                <MobileCallWidget
-                  mode={mode}
-                  micOn={media.micOn}
-                  cameraOn={media.cameraOn}
-                  callStartedAt={callStartedAt}
-                  remoteParticipantName={dmPeer?.name}
-                  remoteAvatarSrc={dmPeer?.avatarSrc}
-                  remoteClipSrc={
-                    dmPeer?.clipId ? CLIPS[dmPeer.clipId]?.src : undefined
-                  }
-                  remoteClipPoster={
-                    dmPeer?.clipId ? CLIPS[dmPeer.clipId]?.poster : undefined
-                  }
-                  onExpand={() => actions.setSurface('full-screen')}
-                  onLeave={actions.leave}
-                  onMicToggle={actions.toggleMic}
-                  onCameraToggle={actions.toggleCamera}
-                />
+              {widgetRendered && (
+                <div
+                  className={[
+                    styles['mobile-video-calls__widget-wrap'],
+                    widgetExiting &&
+                      styles['mobile-video-calls__widget-wrap--exiting'],
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                >
+                  <MobileCallWidget
+                    mode={mode}
+                    micOn={media.micOn}
+                    cameraOn={media.cameraOn}
+                    callStartedAt={callStartedAt}
+                    remoteParticipantName={dmPeer?.name}
+                    remoteAvatarSrc={dmPeer?.avatarSrc}
+                    remoteClipSrc={
+                      dmPeer?.clipId ? CLIPS[dmPeer.clipId]?.src : undefined
+                    }
+                    remoteClipPoster={
+                      dmPeer?.clipId ? CLIPS[dmPeer.clipId]?.poster : undefined
+                    }
+                    onExpand={() => actions.setSurface('full-screen')}
+                    onLeave={actions.leave}
+                    onMicToggle={actions.toggleMic}
+                    onCameraToggle={actions.toggleCamera}
+                  />
+                </div>
               )}
             </div>
           </DeviceFrame>

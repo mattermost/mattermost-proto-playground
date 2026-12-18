@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { MobileBottomSheet, MobileModal } from '@mattermost/compass-proto';
+import styles from './CallSheet.module.scss';
 
 interface CallSheetProps {
   open: boolean;
@@ -11,6 +12,8 @@ interface CallSheetProps {
 
 /**
  * Renders a bottom sheet on phone and a full-screen modal on tablet (Apple HIG).
+ * The wrapper overrides --duration-moderate and --ease-entrance inside the sheet
+ * so the panel slides in with a snappier 200ms exponential-ease-out curve.
  */
 export default function CallSheet({
   open,
@@ -30,8 +33,10 @@ export default function CallSheet({
   }
 
   return (
-    <MobileBottomSheet open={open} onClose={onClose} title={title}>
-      {children}
-    </MobileBottomSheet>
+    <div className={styles['call-sheet-wrap']}>
+      <MobileBottomSheet open={open} onClose={onClose} title={title}>
+        {children}
+      </MobileBottomSheet>
+    </div>
   );
 }

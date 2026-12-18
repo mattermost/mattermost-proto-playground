@@ -216,7 +216,14 @@ function useCallPost(): CallPostModel | null {
   return null;
 }
 
-export default function ConversationScene() {
+interface ConversationSceneProps {
+  /** Hides the back button (tablet split-view: sidebar is always visible). */
+  hideBack?: boolean;
+}
+
+export default function ConversationScene({
+  hideBack,
+}: ConversationSceneProps = {}) {
   const { state, actions } = useMobileVideoCall();
   const { callContext, phase, formFactor } = state;
   const [startCallOpen, setStartCallOpen] = useState(false);
@@ -263,7 +270,7 @@ export default function ConversationScene() {
         variant={variant}
         name={peerName}
         memberCount={memberCount}
-        onBackClick={() => actions.setNavScreen('home')}
+        onBackClick={hideBack ? undefined : () => actions.setNavScreen('home')}
         onCallClick={() => setStartCallOpen(true)}
         onMoreClick={() => setStartCallOpen(true)}
       />
