@@ -27,9 +27,9 @@ This prototype demonstrates the full mobile video-call lifecycle on iPhone (port
 
 ## 2. Prototype Controls (PrototypeTopNav)
 
-| Slot   | Controls                                                                                                                                                                                                          |
-| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Start  | **FormFactorControl** — Phone / Tablet toggle                                                                                                                                                                     |
+| Slot   | Controls                                                                                                                                                                                                    |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Start  | **FormFactorControl** — Phone / Tablet toggle                                                                                                                                                               |
 | Center | **Conversation** (DM / GM / Channel) · **Phase** (No call / Ongoing / Pre-join / Calling / Incoming / Joining / In call) · **Surface** (Full / Widget) · **ParticipantCountControl** (2–10; disabled on DM) |
 
 Surface availability rules:
@@ -275,20 +275,20 @@ Sounds are managed via `callSounds.ts` and controlled by `state.soundOn`:
 
 Mobile-specific state added on top of the desktop model:
 
-| Field                 | Type                                              | Default         | Purpose                                 |
-| --------------------- | ------------------------------------------------- | --------------- | --------------------------------------- |
-| `formFactor`          | `'phone' \| 'tablet'`                             | `'phone'`       | Controls layout switching               |
-| `surface`             | `'full-screen' \| 'minimized'`                    | `'full-screen'` | Active render surface                   |
-| `navScreen`           | `'home' \| 'channel'`                             | `'home'`        | Phone push/pop nav stack                |
-| `activeSheet`         | `MobileSheet \| null`                             | `null`          | Currently open bottom sheet             |
-| `tileActionTargetId`  | `string \| null`                                  | `null`          | Participant targeted by TileActionSheet |
-| `settingsOpen`        | `boolean`                                         | `false`         | Settings modal visibility               |
-| `cameraFacing`        | `'front' \| 'back'`                               | `'front'`       | Active camera                           |
-| `audioRoute`          | `AudioRoute`                                      | `'speaker'`     | Active audio output route               |
-| `gridPage`            | `number`                                          | `1`             | PaginationDots current page (1-indexed) |
-| `incomingWhileInCall` | `boolean`                                         | `false`         | Simulates second incoming call          |
-| `soundOn`             | `boolean`                                         | `true`          | Master sound toggle                     |
-| `skipPreJoin`         | `boolean`                                         | `false`         | Skip lobby on call start                |
+| Field                 | Type                           | Default         | Purpose                                 |
+| --------------------- | ------------------------------ | --------------- | --------------------------------------- |
+| `formFactor`          | `'phone' \| 'tablet'`          | `'phone'`       | Controls layout switching               |
+| `surface`             | `'full-screen' \| 'minimized'` | `'full-screen'` | Active render surface                   |
+| `navScreen`           | `'home' \| 'channel'`          | `'home'`        | Phone push/pop nav stack                |
+| `activeSheet`         | `MobileSheet \| null`          | `null`          | Currently open bottom sheet             |
+| `tileActionTargetId`  | `string \| null`               | `null`          | Participant targeted by TileActionSheet |
+| `settingsOpen`        | `boolean`                      | `false`         | Settings modal visibility               |
+| `cameraFacing`        | `'front' \| 'back'`            | `'front'`       | Active camera                           |
+| `audioRoute`          | `AudioRoute`                   | `'speaker'`     | Active audio output route               |
+| `gridPage`            | `number`                       | `1`             | PaginationDots current page (1-indexed) |
+| `incomingWhileInCall` | `boolean`                      | `false`         | Simulates second incoming call          |
+| `soundOn`             | `boolean`                      | `true`          | Master sound toggle                     |
+| `skipPreJoin`         | `boolean`                      | `false`         | Skip lobby on call start                |
 
 ---
 
