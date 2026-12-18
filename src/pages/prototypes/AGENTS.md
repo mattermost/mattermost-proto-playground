@@ -129,7 +129,7 @@ grep -i "MobileModal" node_modules/@mattermost/compass-proto/dist/index.d.ts
    - `../compass-design/src/guidelines/patterns/<slug>/<slug>.guideline.mdx`
    - Docs: `https://mattermost.github.io/compass-design/`
 
-Orchestration hooks in this repo live in `src/hooks/` (`useExitAnimation`, `useOutsideClose`). Prefer those over importing the same hooks from `@mattermost/compass-ui/hooks/*`.
+Orchestration hooks in this repo live in `src/hooks/` (`useExitAnimation`, `useOutsideClose`, `useDraggableOverlay`). Prefer those over importing the same hooks from `@mattermost/compass-ui/hooks/*`.
 
 ### Choose this, not that
 
@@ -234,6 +234,15 @@ layouts (`MobileSearch`, `MobileMentions`, `MobileSavedMessages`,
 shared `MobileTabBar`; do not push them as channel layers. SceneSwitcher may
 list those tabs as entry points that set the active tab.
 
+## Mobile safe zones & form factors (`DeviceFrame`)
+
+`DeviceFrame` (`src/components/layout/DeviceFrame/`) supports `device="phone"` (default, 393×852) and `device="tablet"` (iPad landscape, 1024×768). It exposes `--device-safe-top`, `--device-safe-bottom`, and `--device-status-bar-height`, plus `useDeviceFrame()` for JS bounds and adaptive presentation.
+
+- **Default (`insetContent={true}`):** The content container is physically bounded between `--device-safe-top` and `--device-safe-bottom`, so both normal-flow and `position: absolute` children stay clear of the status bar / Dynamic Island and home indicator. Pass `background` when a scene needs an edge-to-edge backdrop (e.g. full-bleed call video) behind safe interactive chrome.
+- **Full-bleed (`insetContent={false}`):** Only when children own their own safe-area padding (like `MobileNavigationBar` + `MobileTabBar`). Any custom top/bottom bar or overlay in a full-bleed scene must explicitly clear `--device-safe-top` and `--device-safe-bottom`.
+- **Dark screens:** Pass `statusBarStyle="light"` and `homeIndicatorStyle="light"` so both OS indicators stay legible over dark surfaces.
+- **Tablet layout (Apple HIG):** Tablet prototypes should use split-view (persistent channel list sidebar + main content) and centered HIG modals / floating popovers instead of phone bottom sheets.
+
 ## Mobile Channel → Modal
 
 Prefer shared presenter `MobileModalStage` (`src/components/layout/MobileModalStage/`):
@@ -241,6 +250,8 @@ Prefer shared presenter `MobileModalStage` (`src/components/layout/MobileModalSt
 ```tsx
 <MobileModalStage
   open={open}
+  presentation="auto"
+  onDismiss={close}
   modal={
     <MobileModal title="…" onCloseClick={close}>
       …
@@ -251,15 +262,20 @@ Prefer shared presenter `MobileModalStage` (`src/components/layout/MobileModalSt
 </MobileModalStage>
 ```
 
-It owns:
+`presentation` modes:
 
-1. Black letterbox behind a scaled previous-view peek (`translateY(status-bar-height)` + `scale(0.92)` + `opacity: 0.9`).
-2. `MobileModal` slide-up (`translateY(100%)` → `0`).
-3. Timing via `var(--duration-moderate)` / `var(--ease-transition)` and `useExitAnimation` so close reverses before unmount.
+- `'auto'` (default): `'page-sheet'` on phone (black letterbox, scaled previous-view peek, `MobileModal` slide-up), `'centered-modal'` on tablet (Apple HIG dialog over dimmed backdrop).
+- `'sheet'`: snappy `'bottom-sheet'` on phone (`200ms cubic-bezier(0.22, 1, 0.36, 1)`), `'centered-modal'` on tablet.
+- `'fullscreen'`: full-screen slide-up transition (`inset: 0`) for pre-join / active call screens (`X` to dismiss pre-action, chevron-down to minimize active).
+- Explicit `'page-sheet'`, `'bottom-sheet'`, or `'centered-modal'` when overriding form-factor defaults.
 
-Pass `animate={false}` to skip motion (for example a static screenshot scene). Do not reimplement this motion inside prototype folders.
+`MobileModalStage` handles `useExitAnimation`, Escape/backdrop dismissal via `onDismiss`, `prefers-reduced-motion`, and `overflow: hidden` to suppress transient scrollbars during transitions. Pass `animate={false}` to skip motion (for example a static screenshot scene). Do not reimplement this motion inside prototype folders.
 
 When a prototype can open the modal from more than one scene, lift `MobileModalStage` to the orchestrator, wrap the stacked scenes as `children`, and remember a `modalPeek` (`'home' | 'channel'`, etc.) so the behind layer matches the opener and close returns there.
+
+## Draggable mobile overlays (PiP, floating widgets)
+
+Use `useDraggableOverlay` (`src/hooks/useDraggableOverlay.ts`) with `useDeviceFrame()` bounds and safe-area insets + `var(--spacing-m)` gutters. It owns pointer capture, drag threshold, post-drag click suppression (so drags never trigger underlying tap-to-hide or expand handlers), edge snapping, and optional off-screen edge-stash tabs (`allowEdgeStash`).
 
 ## Folder structure
 

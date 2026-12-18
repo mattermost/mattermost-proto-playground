@@ -1,10 +1,10 @@
 ---
-description: Mobile Compass patterns use Body 200 and sibling Mobile* components
+description: Mobile & tablet Compass patterns — Body 200, safe areas, HIG tablet presentation, sheet motion, draggable overlays, and controls
 globs: "**/mobile*/**/*.{tsx,scss},**/Mobile*/**/*.{tsx,scss},src/components/layout/DeviceFrame/**,src/components/layout/MobileModalStage/**"
 alwaysApply: false
 ---
 
-# Mobile patterns: Body 200 + sibling components
+# Mobile & tablet patterns
 
 ## Typography
 
@@ -15,10 +15,36 @@ Default body copy for mobile layouts and `Mobile*` components is **Body 200**:
 
 Do not use desktop Body 100 (`--font-size-100`) for primary mobile reading text (messages, composer, list labels) unless Figma specifies a smaller step.
 
-## Components
+## Components & controls
 
-Prefer a sibling `Mobile*` component when mobile differs in type, spacing, or interaction (no hover toolbars) — same as `MobileNavigationBar` / `MobileMessageInput`. Avoid a `platform="mobile"` prop on the desktop component unless the APIs stay nearly identical.
+- Prefer a sibling `Mobile*` component when mobile differs in type, spacing, or interaction (no hover toolbars) — same as `MobileNavigationBar` / `MobileMessageInput`. Avoid a `platform="mobile"` prop on the desktop component unless the APIs stay nearly identical.
+- Prefer Compass `IconButton` over raw `<button>` elements for mobile icon controls.
+- Assume touch: no hover-revealed actions or hover row backgrounds as the primary interaction.
+- Maintain token-based edge gutters (`var(--spacing-m)`, 12px) between screen edges and floating/bar controls.
+- Keep mobile icon contrast/opacity at **≥ 0.64** on touch surfaces (stricter than the 0.56 desktop floor so glyphs stay legible over dark or tinted surfaces).
 
-Assume touch: no hover-revealed actions or hover row backgrounds as the primary interaction.
+## Safe zones (`DeviceFrame`)
 
-Desktop vs mobile choose-this-not-that, `MobileModalStage`, and home → channel motion: [src/pages/prototypes/AGENTS.md](../../src/pages/prototypes/AGENTS.md).
+- Keep `insetContent={true}` (default) so both normal-flow and `position: absolute` children are physically bounded between `--device-safe-top` and `--device-safe-bottom`. Use the `background` prop for full-bleed backdrops (video, dark fills) behind safe chrome.
+- When `insetContent={false}` is required (e.g. `MobileNavigationBar` + `MobileTabBar`), every custom top/bottom bar or overlay must explicitly respect `--device-safe-top` and `--device-safe-bottom` so UI never overlaps the status bar, Dynamic Island, or home indicator.
+- On dark full-bleed screens, pass `statusBarStyle="light"` and `homeIndicatorStyle="light"`.
+
+## Tablet vs. phone presentation (Apple HIG)
+
+- Use `<DeviceFrame device="tablet">` for iPad prototypes.
+- Tablet layouts should use split-view (channel list sidebar + main content) and centered HIG modals / floating popovers instead of phone bottom sheets.
+- Use `MobileModalStage` with `presentation="auto"` (phone page-sheet → tablet centered modal) or `presentation="sheet"` (phone bottom-sheet → tablet centered modal) so switching form factors stays seamless.
+
+## Sheet & transition polish
+
+- Bottom sheets use snappy `easeOut` entrance timing (`200ms cubic-bezier(0.22, 1, 0.36, 1)`) and must respect `prefers-reduced-motion`.
+- Suppress transient scrollbars with `overflow: hidden` on animated stage and overlay wrappers.
+- Full-screen modal entries slide up (`MobileModalStage` `presentation="fullscreen"`): use `X` to dismiss pre-action flows (e.g. pre-join) and chevron-down to minimize active flows (e.g. live call).
+- Never run JS FLIP and CSS `transition` on the same element/property for the same state toggle — pick one, or disable CSS transitions during the FLIP frame.
+
+## Gesture & pointer hygiene
+
+- Draggable overlays/widgets (PiP tiles, floating call widgets) must cleanly separate drag from tap/click using `useDraggableOverlay` (`src/hooks/useDraggableOverlay.ts`): pointer capture + movement threshold + post-drag click suppression so drags never trigger underlying tap-to-hide or expand handlers.
+- Floating widgets should support off-screen edge-stash tabs (`allowEdgeStash`) when they can obstruct underlying content.
+
+Desktop vs mobile choose-this-not-that, `DeviceFrame`, `MobileModalStage`, and home → channel motion: [src/pages/prototypes/AGENTS.md](../../src/pages/prototypes/AGENTS.md).

@@ -22,6 +22,43 @@
     --device-status-color: #fff;
   }
 
+  &--home-light {
+    .device-frame__home-indicator {
+      background: #fff;
+    }
+  }
+
+  &--home-dark {
+    .device-frame__home-indicator {
+      background: #000;
+    }
+  }
+
+  &--tablet {
+    --device-bezel: 12px;
+    --device-radius-screen: 20px;
+
+    .device-frame__status-bar {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 20px;
+    }
+
+    .device-frame__time {
+      padding-left: 0;
+      font-size: 13px;
+    }
+
+    .device-frame__status-trailing {
+      padding-right: 0;
+    }
+
+    .device-frame__home-indicator {
+      bottom: 7px;
+      width: 220px;
+    }
+  }
+
   &__chassis {
     position: relative;
     padding: var(--device-bezel);
@@ -154,19 +191,28 @@
     pointer-events: none;
   }
 
+  &__background {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+  }
+
   &__content {
     position: absolute;
     inset: 0;
     z-index: 1;
-    overflow: auto;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
   }
 
+  // Physically bound the containing block to the safe viewport so both normal-flow
+  // and `position: absolute` children stay clear of OS status bar and home indicator.
   &__content--inset {
-    padding-top: var(--device-status-bar-height);
-    padding-bottom: var(--device-safe-bottom);
+    top: var(--device-safe-top);
+    bottom: var(--device-safe-bottom);
   }
 
   &__home-indicator {
