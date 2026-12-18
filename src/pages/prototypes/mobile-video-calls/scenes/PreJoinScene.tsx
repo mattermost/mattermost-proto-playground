@@ -2,14 +2,14 @@ import { useEffect, useRef } from 'react';
 import { Button } from '@mattermost/compass-ui/components/button';
 import { Icon } from '@mattermost/compass-ui/components/icon';
 import { UserAvatar } from '@mattermost/compass-ui/components/user-avatar';
-import ChevronLeftIcon from '@mattermost/compass-icons/components/chevron-left';
+import { IconButton } from '@mattermost/compass-ui/components/icon-button';
+import CloseIcon from '@mattermost/compass-icons/components/close';
 import DotsHorizontalIcon from '@mattermost/compass-icons/components/dots-horizontal';
 import MicrophoneIcon from '@mattermost/compass-icons/components/microphone';
 import MicrophoneOffIcon from '@mattermost/compass-icons/components/microphone-off';
 import PhoneIcon from '@mattermost/compass-icons/components/phone';
 import VideoOutlineIcon from '@mattermost/compass-icons/components/video-outline';
 import VideoOffOutlineIcon from '@mattermost/compass-icons/components/video-off-outline';
-import CloseIcon from '@mattermost/compass-icons/components/close';
 import { useMobileVideoCall } from '../mobileVideoCallContext';
 import {
   CHANNEL_NAME,
@@ -214,22 +214,22 @@ export default function PreJoinScene() {
   return (
     <div className={styles['pre-join']}>
       <div className={styles['pre-join__topbar']}>
-        <button
-          type="button"
-          className={styles['pre-join__nav-btn']}
-          aria-label="Go back"
+        <IconButton
+          icon={<Icon glyph={<CloseIcon />} size="20" />}
           onClick={actions.cancelCall}
-        >
-          <Icon glyph={<ChevronLeftIcon />} size="24" />
-        </button>
-        <button
-          type="button"
+          aria-label="Cancel call"
+          size="small"
+          style="inverted"
           className={styles['pre-join__nav-btn']}
-          aria-label="More options"
+        />
+        <IconButton
+          icon={<Icon glyph={<DotsHorizontalIcon />} size="20" />}
           onClick={() => actions.setSettingsOpen(true)}
-        >
-          <Icon glyph={<DotsHorizontalIcon />} size="24" />
-        </button>
+          aria-label="More options"
+          size="small"
+          style="inverted"
+          className={styles['pre-join__nav-btn']}
+        />
       </div>
 
       <div className={styles['pre-join__content']}>

@@ -1,6 +1,5 @@
 import { Icon } from '@mattermost/compass-ui/components/icon';
 import { IconButton } from '@mattermost/compass-ui/components/icon-button';
-import ChevronLeftIcon from '@mattermost/compass-icons/components/chevron-left';
 import ChevronDownIcon from '@mattermost/compass-icons/components/chevron-down';
 import { RecordingIndicator } from '@mattermost/compass-proto';
 import {
@@ -64,9 +63,9 @@ export default function MobileCallHeader({
       <div className={styles['call-header__left']}>
         {onBack && (
           <IconButton
-            icon={<Icon glyph={<ChevronLeftIcon />} size="20" />}
+            icon={<Icon glyph={<ChevronDownIcon />} size="20" />}
             onClick={onBack}
-            aria-label="Back to conversation"
+            aria-label="Minimize call"
             size="small"
             style="inverted"
             className={styles['call-header__icon-btn']}

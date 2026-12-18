@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react';
 import { Button } from '@mattermost/compass-ui/components/button';
 import { Icon } from '@mattermost/compass-ui/components/icon';
 import { UserAvatar } from '@mattermost/compass-ui/components/user-avatar';
-import ChevronLeftIcon from '@mattermost/compass-icons/components/chevron-left';
+import { IconButton } from '@mattermost/compass-ui/components/icon-button';
+import CloseIcon from '@mattermost/compass-icons/components/close';
 import DotsHorizontalIcon from '@mattermost/compass-icons/components/dots-horizontal';
 import MicrophoneIcon from '@mattermost/compass-icons/components/microphone';
 import MicrophoneOffIcon from '@mattermost/compass-icons/components/microphone-off';
@@ -90,24 +91,24 @@ export default function CallingScene() {
 
   return (
     <div className={styles['calling']}>
-      {/* Top bar: back + dots */}
+      {/* Top bar: close + dots */}
       <div className={styles['calling__topbar']}>
-        <button
-          type="button"
-          className={styles['calling__nav-btn']}
-          aria-label="Go back"
+        <IconButton
+          icon={<Icon glyph={<CloseIcon />} size="20" />}
           onClick={actions.cancelCall}
-        >
-          <Icon glyph={<ChevronLeftIcon />} size="24" />
-        </button>
-        <button
-          type="button"
+          aria-label="Cancel call"
+          size="small"
+          style="inverted"
           className={styles['calling__nav-btn']}
-          aria-label="More options"
+        />
+        <IconButton
+          icon={<Icon glyph={<DotsHorizontalIcon />} size="20" />}
           onClick={() => actions.setSettingsOpen(true)}
-        >
-          <Icon glyph={<DotsHorizontalIcon />} size="24" />
-        </button>
+          aria-label="More options"
+          size="small"
+          style="inverted"
+          className={styles['calling__nav-btn']}
+        />
       </div>
 
       {/* Main content */}

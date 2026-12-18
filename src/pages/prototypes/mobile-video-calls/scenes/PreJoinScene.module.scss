@@ -21,22 +21,14 @@
 }
 
 .pre-join__nav-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  padding: var(--spacing-xs);
-  border: none;
-  background: none;
+  // Compass IconButton — just tint to match other call header controls
+  opacity: 0.64;
   color: #fff;
-  cursor: pointer;
-  border-radius: var(--radius-s);
+  flex-shrink: 0;
 
   &:hover,
   &:focus-visible {
-    background: rgba(255, 255, 255, 0.12);
-    outline: none;
+    opacity: 1;
   }
 }
 
