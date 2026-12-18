@@ -15,41 +15,31 @@
   background-color: var(--center-channel-bg);
 }
 
-// Header wrapper — injects phone button into the navigation bar's right area.
-// Prototype-only: open a compass-design follow-up to add trailingActions to MobileNavigationBar.
-.call-header {
-  position: relative;
-  flex-shrink: 0;
-
-  // Push the right action area wider to make room for the call button without
-  // overlapping the existing Search and ••• buttons.
-  :global([class*='mobile-navigation-bar__right']) {
-    width: 144px;
-  }
-
-  &__call-btn {
-    position: absolute;
-    // Sit left of the existing Search (40px) + ••• (40px) buttons + padding.
-    // Nav bar height = 52px (see MobileNavigationBar.module.scss).
-    right: calc(80px + var(--spacing-s));
-    bottom: 0;
-    height: 52px;
-    display: flex;
-    align-items: center;
-  }
-}
-
 .message-list {
   flex: 1 1 auto;
   min-height: 0;
+
+  > * {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  // Simplebar wraps children in .simplebar-content; make it stretch so
+  // justify-content: flex-end on the inner div actually anchors to the bottom.
+  :global(.simplebar-content) {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
 }
 
 .message-list__inner {
   display: flex;
   flex-direction: column;
+  flex: 1 1 auto;
   justify-content: flex-end;
-  min-height: 100%;
-  padding: var(--spacing-m);
+  /* MobileMessage owns its own horizontal padding — no extra wrapper padding needed */
+  padding-top: var(--spacing-xs);
   /* Reserve space for the composer overlay + safe-bottom inset */
   padding-bottom: calc(3.5rem + var(--device-safe-bottom, 34px));
   box-sizing: border-box;

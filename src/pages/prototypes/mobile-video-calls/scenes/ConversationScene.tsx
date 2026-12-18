@@ -11,9 +11,10 @@ import { Button } from '@mattermost/compass-ui/components/button';
 import { Icon } from '@mattermost/compass-ui/components/icon';
 import { IconButton } from '@mattermost/compass-ui/components/icon-button';
 import { Scrollbar } from '@mattermost/compass-ui/components/scrollbar';
+import DotsHorizontalIcon from '@mattermost/compass-icons/components/dots-horizontal';
 import PhoneIcon from '@mattermost/compass-icons/components/phone';
 import { MessageSeparator } from '@mattermost/compass-ui/components/message-separator';
-import avatarLeonard from '@/assets/avatars/Leonard Riley.png';
+import { avatars } from '@/fixtures/avatarRegistry';
 import { useCallTimer } from '../../video-calls/hooks/useCallTimer';
 
 /** Format duration as "X minutes" (Figma style) or "< 1 minute" for very short calls. */
@@ -269,31 +270,34 @@ export default function ConversationScene() {
   const bannerCount = state.groupCount;
 
   const peer = byId(DM_PEER_ID);
-  const sofia = byId('sofia');
+  const sofia = byId('sofia-bauer');
 
   return (
     <div className={styles['conversation-scene']}>
-      {/* Navigation bar + injected call button */}
-      <div className={styles['call-header']}>
-        <MobileNavigationBar
-          variant={variant}
-          name={peerName}
-          memberCount={memberCount}
-          onBackClick={() => actions.setNavScreen('home')}
-          onMoreClick={() => setStartCallOpen(true)}
-        />
-        {/* Phone icon button injected into nav bar's right area.
-            Prototype-only: open compass-design follow-up for a trailingActions slot. */}
-        <div className={styles['call-header__call-btn']}>
-          <IconButton
-            icon={<Icon glyph={<PhoneIcon />} />}
-            style="inverted"
-            size="medium"
-            aria-label="Start a call"
-            onClick={() => setStartCallOpen(true)}
-          />
-        </div>
-      </div>
+      <MobileNavigationBar
+        variant={variant}
+        name={peerName}
+        memberCount={memberCount}
+        onBackClick={() => actions.setNavScreen('home')}
+        trailingActions={
+          <>
+            <IconButton
+              icon={<Icon glyph={<PhoneIcon />} />}
+              style="inverted"
+              size="medium"
+              aria-label="Start a call"
+              onClick={() => setStartCallOpen(true)}
+            />
+            <IconButton
+              icon={<Icon glyph={<DotsHorizontalIcon />} />}
+              style="inverted"
+              size="medium"
+              aria-label="More options"
+              onClick={() => setStartCallOpen(true)}
+            />
+          </>
+        }
+      />
 
       {/* Ongoing call banner */}
       {showBanner && (
@@ -322,7 +326,7 @@ export default function ConversationScene() {
                 </p>
               </MobileMessage>
               <MobileMessage
-                avatarSrc={avatarLeonard}
+                avatarSrc={avatars['leonard-riley']}
                 avatarAlt="Leonard Riley"
                 username="Leonard Riley"
                 timestamp="9:16 AM"
@@ -343,7 +347,7 @@ export default function ConversationScene() {
                 </p>
               </MobileMessage>
               <MobileMessage
-                avatarSrc={avatarLeonard}
+                avatarSrc={avatars['leonard-riley']}
                 avatarAlt="Leonard Riley"
                 username="Leonard Riley"
                 timestamp="10:02 AM"

@@ -341,6 +341,52 @@ Tab destinations use dedicated compass-proto components: `MobileHome` (home), `M
 
 Reserve bottom space in the message list: `padding-bottom: calc(3.5rem + var(--device-safe-bottom, 34px))`.
 
+**Message list must anchor to the bottom, not the top.** In a real chat app the most recent message is at the bottom. Achieve this with `justify-content: flex-end` on the inner list div plus a Simplebar height fix — without both, messages stack from the top:
+
+```scss
+.message-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  > * {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  // Simplebar wraps children in .simplebar-content; stretch it so
+  // justify-content: flex-end actually anchors messages to the bottom.
+  :global(.simplebar-content) {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+}
+.message-list__inner {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  justify-content: flex-end;
+}
+```
+
+**`MobileMessage` owns its own horizontal padding — never add extra horizontal padding to the list container.** Each `MobileMessage` row uses `padding: var(--spacing-xs) var(--spacing-l)` internally to reach its design-spec edges. Wrapping the list in a padded container (e.g. `padding: var(--spacing-m)`) offsets every row inward and breaks edge-to-edge alignment. Use `padding-top` / `padding-bottom` only on the container.
+
+**`MobileNavigationBar` — use `trailingActions` to replace the default Search + ••• buttons.** Pass `trailingActions` as a `ReactNode` (one or more `<IconButton style="inverted" size="medium">` elements) to replace the default Search and More-options buttons with custom actions. Use this whenever a view needs a different right-side action set (e.g. a Call button):
+
+```tsx
+<MobileNavigationBar
+  variant="dm"
+  name="Marco Rinaldi"
+  onBackClick={...}
+  trailingActions={
+    <>
+      <IconButton icon={<Icon glyph={<PhoneIcon />} />} style="inverted" size="medium" aria-label="Start a call" onClick={...} />
+      <IconButton icon={<Icon glyph={<DotsHorizontalIcon />} />} style="inverted" size="medium" aria-label="More options" onClick={...} />
+    </>
+  }
+/>
+```
+
+Never add a third button on top of the existing ones — that breaks the nav bar's proportions.
+
 **Avatar registry — always use `createAvatarRegistry`, never import avatars one by one:** Create `src/fixtures/avatarRegistry.ts` once per prototype repo and import from it everywhere:
 
 ```ts
