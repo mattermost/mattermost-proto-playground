@@ -6,7 +6,8 @@ import ArrowExpandIcon from '@mattermost/compass-icons/components/arrow-expand';
 import ChevronDownIcon from '@mattermost/compass-icons/components/chevron-down';
 import MonitorShareIcon from '@mattermost/compass-icons/components/monitor-share';
 import { useMobileVideoCall } from '../mobileVideoCallContext';
-import { ROSTER, SELF_ID, DM_PEER_ID } from '../mobileVideoCallsData';
+import { ROSTER, SELF_ID, DM_PEER_ID, CLIPS } from '../mobileVideoCallsData';
+import MobileVideoTile from '../components/MobileVideoTile/MobileVideoTile';
 import MobileCallControlsBar from '../components/MobileCallControlsBar/MobileCallControlsBar';
 import styles from './ScreenShareViewScene.module.scss';
 
@@ -93,9 +94,12 @@ export default function ScreenShareViewScene() {
                 .filter(Boolean)
                 .join(' ')}
             >
-              <span className={styles['screen-share__thumb-name']}>
-                {p.id === SELF_ID ? 'You' : p.name.split(' ')[0]}
-              </span>
+              <MobileVideoTile
+                participant={p}
+                clips={CLIPS}
+                selfCamera={p.id === SELF_ID ? selfCamera.stream : null}
+                size="compact"
+              />
             </div>
           ))}
           <button

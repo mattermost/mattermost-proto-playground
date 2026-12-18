@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useExitAnimation } from '@/hooks/useExitAnimation';
 import DeviceFrame from '@/components/layout/DeviceFrame';
 import SceneSwitcher from '@/components/navigation/SceneSwitcher/SceneSwitcher';
 import { usePrototypeChrome } from '@/contexts/PrototypeChromeContext';
@@ -30,7 +31,7 @@ import JoiningScene from './scenes/JoiningScene';
 import ActiveCallScene from './scenes/ActiveCallScene';
 import ScreenShareViewScene from './scenes/ScreenShareViewScene';
 import MobileCallWidget from './components/MobileCallWidget/MobileCallWidget';
-import { ROSTER, DM_PEER_ID } from './mobileVideoCallsData';
+import { ROSTER, DM_PEER_ID, CLIPS } from './mobileVideoCallsData';
 import styles from './MobileVideoCalls.module.scss';
 
 function frameOuterSize(formFactor: 'phone' | 'tablet') {
@@ -192,6 +193,9 @@ export default function MobileVideoCalls() {
   const showCallOverlay =
     phase !== 'idle' && phase !== 'ongoing' && surface === 'full-screen';
   const showWidget = phase === 'active' && surface === 'minimized';
+
+  const { rendered: overlayRendered, exiting: overlayExiting } =
+    useExitAnimation(showCallOverlay, 300);
   const channelOpen = navScreen === 'channel';
 
   const dmPeer = ROSTER.find((p) => p.id === DM_PEER_ID);
@@ -255,8 +259,16 @@ export default function MobileVideoCalls() {
                 </div>
               </div>
 
-              {showCallOverlay && (
-                <div className={styles['mobile-video-calls__call-overlay']}>
+              {overlayRendered && (
+                <div
+                  className={[
+                    styles['mobile-video-calls__call-overlay'],
+                    overlayExiting &&
+                      styles['mobile-video-calls__call-overlay--exiting'],
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                >
                   <CallOverlayRouter phase={phase} sharing={sharing} />
                 </div>
               )}
@@ -268,6 +280,12 @@ export default function MobileVideoCalls() {
                   callStartedAt={callStartedAt}
                   remoteParticipantName={dmPeer?.name}
                   remoteAvatarSrc={dmPeer?.avatarSrc}
+                  remoteClipSrc={
+                    dmPeer?.clipId ? CLIPS[dmPeer.clipId]?.src : undefined
+                  }
+                  remoteClipPoster={
+                    dmPeer?.clipId ? CLIPS[dmPeer.clipId]?.poster : undefined
+                  }
                   onExpand={() => actions.setSurface('full-screen')}
                   onLeave={actions.leave}
                   onMicToggle={actions.toggleMic}

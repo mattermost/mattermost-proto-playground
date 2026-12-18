@@ -69,5 +69,33 @@
     z-index: 2;
     display: flex;
     flex-direction: column;
+    animation: mobile-call-overlay-in var(--duration-moderate, 300ms)
+      var(--ease-entrance, ease-out) both;
+
+    &--exiting {
+      animation: mobile-call-overlay-out var(--duration-moderate, 300ms)
+        var(--ease-exit, ease-in) both;
+    }
+  }
+}
+
+@keyframes mobile-call-overlay-in {
+  from {
+    opacity: 0;
+    transform: translateY(6%) scale(0.98);
+  }
+}
+
+@keyframes mobile-call-overlay-out {
+  to {
+    opacity: 0;
+    transform: translateY(6%) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-video-calls__call-overlay,
+  .mobile-video-calls__call-overlay--exiting {
+    animation: none;
   }
 }

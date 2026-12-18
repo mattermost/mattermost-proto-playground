@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import MobileModalStage from '@/components/layout/MobileModalStage';
 import { useCallTimer } from '../../video-calls/hooks/useCallTimer';
 import { useMobileVideoCall } from '../mobileVideoCallContext';
-import { ROSTER, SELF_ID, DM_PEER_ID } from '../mobileVideoCallsData';
+import { ROSTER, SELF_ID, DM_PEER_ID, CLIPS } from '../mobileVideoCallsData';
 import type { CallNoticeItem } from '../../video-calls/components/CallNotice';
 import MobileCallHeader from '../components/MobileCallHeader/MobileCallHeader';
 import MobileCallControlsBar from '../components/MobileCallControlsBar/MobileCallControlsBar';
@@ -177,7 +177,7 @@ export default function ActiveCallScene() {
         ) : (
           <MobileVideoStage
             participants={participants}
-            clips={{}}
+            clips={CLIPS}
             selfCamera={selfCamera.stream}
             view={view}
             sharing={isSharing}

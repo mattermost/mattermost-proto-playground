@@ -20,6 +20,9 @@ export interface MobileCallWidgetProps {
   callStartedAt: number | null;
   remoteParticipantName?: string;
   remoteAvatarSrc?: string;
+  /** Looping remote clip to show in the video widget background. */
+  remoteClipSrc?: string;
+  remoteClipPoster?: string;
   defaultCorner?: WidgetCorner;
   onExpand?: () => void;
   onLeave?: () => void;
@@ -37,6 +40,8 @@ export default function MobileCallWidget({
   callStartedAt,
   remoteParticipantName = 'Participant',
   remoteAvatarSrc,
+  remoteClipSrc,
+  remoteClipPoster,
   defaultCorner = 'bottom-right',
   onExpand,
   onLeave,
@@ -202,7 +207,20 @@ export default function MobileCallWidget({
         </div>
       ) : (
         <div className={styles['widget__video-content']}>
-          <div className={styles['widget__video-bg']} />
+          {remoteClipSrc ? (
+            <video
+              key={remoteClipSrc}
+              className={styles['widget__video-bg']}
+              src={remoteClipSrc}
+              poster={remoteClipPoster}
+              autoPlay
+              loop
+              muted
+              playsInline
+            />
+          ) : (
+            <div className={styles['widget__video-bg']} />
+          )}
           <div className={styles['widget__timer-overlay']}>{timer}</div>
         </div>
       )}

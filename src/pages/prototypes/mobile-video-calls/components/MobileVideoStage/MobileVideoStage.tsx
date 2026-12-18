@@ -1,6 +1,14 @@
-import { useState } from 'react';
+import { Component, useCallback, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { PaginationDots } from '@mattermost/compass-ui/components/pagination-dots';
 import { VideoStage } from '../../../video-calls/components/VideoStage';
+import {
+  measureBoxes,
+  playFlip,
+  readTiming,
+  prefersReducedMotion,
+} from '../../../video-calls/components/VideoStage/flip';
+import type { FlipBox } from '../../../video-calls/components/VideoStage/flip';
 import { useStageLayout } from '../../../video-calls/hooks/useStageLayout';
 import MobileVideoTile from '../MobileVideoTile/MobileVideoTile';
 import MobileSelfViewPip from '../MobileSelfViewPip/MobileSelfViewPip';
@@ -27,6 +35,49 @@ export interface MobileVideoStageProps {
   onTileAction?: (participantId: string) => void;
 }
 
+// ---------------------------------------------------------------------------
+// FLIP boundary (same pattern as desktop VideoStage → FlipBoundary)
+// ---------------------------------------------------------------------------
+
+interface PhoneFlipBoundaryProps {
+  flipKey: string;
+  nodes: ReadonlyMap<string, HTMLElement>;
+  rootRef: { current: HTMLElement | null };
+  children: ReactNode;
+}
+
+class PhoneFlipBoundary extends Component<PhoneFlipBoundaryProps> {
+  getSnapshotBeforeUpdate(
+    prev: PhoneFlipBoundaryProps,
+  ): Map<string, FlipBox> | null {
+    if (prev.flipKey === this.props.flipKey || prefersReducedMotion()) {
+      return null;
+    }
+    return measureBoxes(this.props.nodes);
+  }
+
+  componentDidUpdate(
+    _prev: PhoneFlipBoundaryProps,
+    _state: unknown,
+    first: Map<string, FlipBox> | null,
+  ) {
+    const root = this.props.rootRef.current;
+    if (!first || !root) return;
+    const scale = root.offsetWidth
+      ? root.getBoundingClientRect().width / root.offsetWidth
+      : 1;
+    playFlip(this.props.nodes, first, readTiming(root), scale || 1);
+  }
+
+  render() {
+    return this.props.children;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Phone grid stage
+// ---------------------------------------------------------------------------
+
 function PhoneGridStage({
   participants,
   clips,
@@ -44,74 +95,41 @@ function PhoneGridStage({
 
   const count = participants.length;
 
-  // 1:1 DM or speaker view: remote fullscreen + self PiP
-  if (count === 2 && view !== 'grid') {
-    const remote = participants.find((p) => !p.self);
-    const self = participants.find((p) => p.self);
-    return (
-      <div className={styles['stage__fullbleed']}>
-        {remote && (
-          <MobileVideoTile
-            participant={remote}
-            clips={clips}
-            pinnedId={pinnedId}
-            onTap={onTileAction}
-            className={styles['stage__fullbleed-tile']}
-          />
-        )}
-        {self && (
-          <MobileSelfViewPip
-            self={self}
-            clips={clips}
-            selfCamera={selfCamera}
-            defaultCorner="bottom-right"
-          />
-        )}
-      </div>
-    );
-  }
+  // FLIP infrastructure
+  const nodes = useRef(new Map<string, HTMLElement>());
+  const rootRef = useRef<HTMLDivElement>(null);
 
-  // 2-person grid view: vertical 50/50 split
-  if (count === 2 && view === 'grid') {
-    return (
-      <div className={styles['stage__split']}>
-        {participants.map((p) => (
-          <MobileVideoTile
-            key={p.id}
-            participant={p}
-            clips={clips}
-            selfCamera={p.self ? selfCamera : null}
-            pinnedId={pinnedId}
-            onTap={onTileAction}
-            className={styles['stage__split-tile']}
-          />
-        ))}
-      </div>
-    );
-  }
+  const register = useCallback((id: string, el: HTMLElement | null) => {
+    if (el) {
+      nodes.current.set(id, el);
+    } else {
+      nodes.current.delete(id);
+    }
+  }, []);
 
-  // Speaker view (3+ participants, no screen share)
-  if ((view === 'speaker' || view === 'speaker-side') && !sharing) {
-    const self = participants.find((p) => p.self);
-    const others = participants.filter((p) => !p.self);
-    const featured = pinnedId
-      ? (participants.find((p) => p.id === pinnedId) ?? others[0])
-      : (others.find((p) => p.talking) ?? others[0]);
-    // Self is shown as a draggable PiP in the featured area; keep it out of the strip.
-    const strip = participants.filter((p) => p !== featured && !p.self);
-    return (
-      <div className={styles['stage__speaker']}>
-        <div className={styles['stage__speaker-featured']}>
-          {featured && (
+  const flipKey = useMemo(
+    () => `${view}|${sharing ? 'share' : ''}|${count}|${activePage}`,
+    [view, sharing, count, activePage],
+  );
+
+  const content = (() => {
+    // 1:1 DM or speaker view: remote fullscreen + self PiP
+    if (count === 2 && view !== 'grid') {
+      const remote = participants.find((p) => !p.self);
+      const self = participants.find((p) => p.self);
+      return (
+        <div className={styles['stage__fullbleed']}>
+          {remote && (
             <MobileVideoTile
-              participant={featured}
+              participant={remote}
               clips={clips}
               pinnedId={pinnedId}
               onTap={onTileAction}
-              className={styles['stage__tile']}
+              nodeRef={(el) => register(remote.id, el)}
+              className={styles['stage__fullbleed-tile']}
             />
           )}
-          {self && featured !== self && (
+          {self && (
             <MobileSelfViewPip
               self={self}
               clips={clips}
@@ -120,115 +138,175 @@ function PhoneGridStage({
             />
           )}
         </div>
-        <div className={styles['stage__strip']}>
-          <div className={styles['stage__strip-inner']}>
-            {strip.map((p) =>
-              p.self ? (
-                <div key={p.id} className={styles['stage__strip-tile']}>
-                  <MobileVideoTile
-                    participant={p}
-                    clips={clips}
-                    selfCamera={selfCamera}
-                    size="compact"
-                    onTap={onTileAction}
-                  />
-                </div>
-              ) : (
-                <div key={p.id} className={styles['stage__strip-tile']}>
-                  <MobileVideoTile
-                    participant={p}
-                    clips={clips}
-                    size="compact"
-                    pinnedId={pinnedId}
-                    onTap={onTileAction}
-                  />
-                </div>
-              ),
-            )}
-          </div>
-        </div>
-      </div>
-    );
-  }
+      );
+    }
 
-  // Grid view — paged for 7+
-  const totalPages = Math.ceil(count / PHONE_PAGE_SIZE);
-  const pagedParticipants =
-    count > PHONE_PAGE_SIZE
-      ? participants.slice(
-          (activePage - 1) * PHONE_PAGE_SIZE,
-          activePage * PHONE_PAGE_SIZE,
-        )
-      : participants;
-
-  // 3-person: 2+1 layout (2 on top, 1 full-width on bottom)
-  if (pagedParticipants.length === 3) {
-    const [a, b, c] = pagedParticipants;
-    return (
-      <div className={styles['stage__grid-wrap']}>
-        <div className={styles['stage__grid-3']}>
-          <div className={styles['stage__grid-3-row']}>
-            <div className={styles['stage__grid-cell']}>
-              <MobileVideoTile
-                participant={a}
-                clips={clips}
-                selfCamera={a.self ? selfCamera : null}
-                pinnedId={pinnedId}
-                onTap={onTileAction}
-              />
-            </div>
-            <div className={styles['stage__grid-cell']}>
-              <MobileVideoTile
-                participant={b}
-                clips={clips}
-                selfCamera={b.self ? selfCamera : null}
-                pinnedId={pinnedId}
-                onTap={onTileAction}
-              />
-            </div>
-          </div>
-          <div className={styles['stage__grid-cell']}>
+    // 2-person grid view: vertical 50/50 split
+    if (count === 2 && view === 'grid') {
+      return (
+        <div className={styles['stage__split']}>
+          {participants.map((p) => (
             <MobileVideoTile
-              participant={c}
-              clips={clips}
-              selfCamera={c.self ? selfCamera : null}
-              pinnedId={pinnedId}
-              onTap={onTileAction}
-            />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  const cols = count <= 4 ? 2 : 2;
-  return (
-    <div className={styles['stage__grid-wrap']}>
-      <div
-        className={styles['stage__grid']}
-        style={{ '--cols': cols } as React.CSSProperties}
-      >
-        {pagedParticipants.map((p) => (
-          <div key={p.id} className={styles['stage__grid-cell']}>
-            <MobileVideoTile
+              key={p.id}
               participant={p}
               clips={clips}
               selfCamera={p.self ? selfCamera : null}
               pinnedId={pinnedId}
               onTap={onTileAction}
+              nodeRef={(el) => register(p.id, el)}
+              className={styles['stage__split-tile']}
             />
+          ))}
+        </div>
+      );
+    }
+
+    // Speaker view (3+ participants, no screen share)
+    if ((view === 'speaker' || view === 'speaker-side') && !sharing) {
+      const self = participants.find((p) => p.self);
+      const others = participants.filter((p) => !p.self);
+      const featured = pinnedId
+        ? (participants.find((p) => p.id === pinnedId) ?? others[0])
+        : (others.find((p) => p.talking) ?? others[0]);
+      const strip = participants.filter((p) => p !== featured && !p.self);
+      return (
+        <div className={styles['stage__speaker']}>
+          <div className={styles['stage__speaker-featured']}>
+            {featured && (
+              <MobileVideoTile
+                participant={featured}
+                clips={clips}
+                pinnedId={pinnedId}
+                onTap={onTileAction}
+                nodeRef={(el) => register(featured.id, el)}
+                className={styles['stage__tile']}
+              />
+            )}
+            {self && featured !== self && (
+              <MobileSelfViewPip
+                self={self}
+                clips={clips}
+                selfCamera={selfCamera}
+                defaultCorner="bottom-right"
+              />
+            )}
           </div>
-        ))}
+          <div className={styles['stage__strip']}>
+            <div className={styles['stage__strip-inner']}>
+              {strip.map((p) => (
+                <div key={p.id} className={styles['stage__strip-tile']}>
+                  <MobileVideoTile
+                    participant={p}
+                    clips={clips}
+                    selfCamera={p.self ? selfCamera : null}
+                    size="compact"
+                    pinnedId={pinnedId}
+                    onTap={onTileAction}
+                    nodeRef={(el) => register(p.id, el)}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // Grid view — paged for 7+
+    const totalPages = Math.ceil(count / PHONE_PAGE_SIZE);
+    const pagedParticipants =
+      count > PHONE_PAGE_SIZE
+        ? participants.slice(
+            (activePage - 1) * PHONE_PAGE_SIZE,
+            activePage * PHONE_PAGE_SIZE,
+          )
+        : participants;
+
+    // 3-person: 2+1 layout
+    if (pagedParticipants.length === 3) {
+      const [a, b, c] = pagedParticipants;
+      return (
+        <div className={styles['stage__grid-wrap']}>
+          <div className={styles['stage__grid-3']}>
+            <div className={styles['stage__grid-3-row']}>
+              <div className={styles['stage__grid-cell']}>
+                <MobileVideoTile
+                  participant={a}
+                  clips={clips}
+                  selfCamera={a.self ? selfCamera : null}
+                  pinnedId={pinnedId}
+                  onTap={onTileAction}
+                  nodeRef={(el) => register(a.id, el)}
+                />
+              </div>
+              <div className={styles['stage__grid-cell']}>
+                <MobileVideoTile
+                  participant={b}
+                  clips={clips}
+                  selfCamera={b.self ? selfCamera : null}
+                  pinnedId={pinnedId}
+                  onTap={onTileAction}
+                  nodeRef={(el) => register(b.id, el)}
+                />
+              </div>
+            </div>
+            <div className={styles['stage__grid-cell']}>
+              <MobileVideoTile
+                participant={c}
+                clips={clips}
+                selfCamera={c.self ? selfCamera : null}
+                pinnedId={pinnedId}
+                onTap={onTileAction}
+                nodeRef={(el) => register(c.id, el)}
+              />
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    const cols = 2;
+    return (
+      <div className={styles['stage__grid-wrap']}>
+        <div
+          className={styles['stage__grid']}
+          style={{ '--cols': cols } as React.CSSProperties}
+        >
+          {pagedParticipants.map((p) => (
+            <div key={p.id} className={styles['stage__grid-cell']}>
+              <MobileVideoTile
+                participant={p}
+                clips={clips}
+                selfCamera={p.self ? selfCamera : null}
+                pinnedId={pinnedId}
+                onTap={onTileAction}
+                nodeRef={(el) => register(p.id, el)}
+              />
+            </div>
+          ))}
+        </div>
+        {totalPages > 1 && (
+          <PaginationDots
+            pages={totalPages}
+            activePage={activePage}
+            onPageChange={setPage}
+            dotStyle="inverted"
+            className={styles['stage__dots']}
+          />
+        )}
       </div>
-      {totalPages > 1 && (
-        <PaginationDots
-          pages={totalPages}
-          activePage={activePage}
-          onPageChange={setPage}
-          dotStyle="inverted"
-          className={styles['stage__dots']}
-        />
-      )}
+    );
+  })();
+
+  return (
+    <div ref={rootRef} className={styles['stage__phone-root']}>
+      <PhoneFlipBoundary
+        flipKey={flipKey}
+        nodes={nodes.current}
+        rootRef={rootRef}
+      >
+        {content}
+      </PhoneFlipBoundary>
     </div>
   );
 }

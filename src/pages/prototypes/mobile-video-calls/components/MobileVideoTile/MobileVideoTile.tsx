@@ -13,6 +13,8 @@ export interface MobileVideoTileProps {
   paused?: boolean;
   pinnedId?: string | null;
   onTap?: (id: string) => void;
+  /** Callback to register this tile's outer element for FLIP animation. */
+  nodeRef?: (el: HTMLElement | null) => void;
   className?: string;
 }
 
@@ -24,12 +26,14 @@ export default function MobileVideoTile({
   paused = false,
   pinnedId,
   onTap,
+  nodeRef,
   className,
 }: MobileVideoTileProps) {
   const clip = p.clipId ? clips[p.clipId] : undefined;
   const useStream = !!p.self && !!selfCamera;
   return (
     <div
+      ref={nodeRef}
       className={[styles['mobile-tile'], className].filter(Boolean).join(' ')}
       onClick={onTap ? () => onTap(p.id) : undefined}
       role={onTap ? 'button' : undefined}
