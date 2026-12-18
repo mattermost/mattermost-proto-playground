@@ -9,9 +9,7 @@ import {
 } from '@mattermost/compass-proto';
 import { Button } from '@mattermost/compass-ui/components/button';
 import { Icon } from '@mattermost/compass-ui/components/icon';
-import { IconButton } from '@mattermost/compass-ui/components/icon-button';
 import { Scrollbar } from '@mattermost/compass-ui/components/scrollbar';
-import DotsHorizontalIcon from '@mattermost/compass-icons/components/dots-horizontal';
 import PhoneIcon from '@mattermost/compass-icons/components/phone';
 import { MessageSeparator } from '@mattermost/compass-ui/components/message-separator';
 import { avatars } from '@/fixtures/avatarRegistry';
@@ -279,24 +277,8 @@ export default function ConversationScene() {
         name={peerName}
         memberCount={memberCount}
         onBackClick={() => actions.setNavScreen('home')}
-        trailingActions={
-          <>
-            <IconButton
-              icon={<Icon glyph={<PhoneIcon />} />}
-              style="inverted"
-              size="medium"
-              aria-label="Start a call"
-              onClick={() => setStartCallOpen(true)}
-            />
-            <IconButton
-              icon={<Icon glyph={<DotsHorizontalIcon />} />}
-              style="inverted"
-              size="medium"
-              aria-label="More options"
-              onClick={() => setStartCallOpen(true)}
-            />
-          </>
-        }
+        onCallClick={() => setStartCallOpen(true)}
+        onMoreClick={() => setStartCallOpen(true)}
       />
 
       {/* Ongoing call banner */}

@@ -369,23 +369,19 @@ Reserve bottom space in the message list: `padding-bottom: calc(3.5rem + var(--d
 
 **`MobileMessage` owns its own horizontal padding — never add extra horizontal padding to the list container.** Each `MobileMessage` row uses `padding: var(--spacing-xs) var(--spacing-l)` internally to reach its design-spec edges. Wrapping the list in a padded container (e.g. `padding: var(--spacing-m)`) offsets every row inward and breaks edge-to-edge alignment. Use `padding-top` / `padding-bottom` only on the container.
 
-**`MobileNavigationBar` — use `trailingActions` to replace the default Search + ••• buttons.** Pass `trailingActions` as a `ReactNode` (one or more `<IconButton style="inverted" size="medium">` elements) to replace the default Search and More-options buttons with custom actions. Use this whenever a view needs a different right-side action set (e.g. a Call button):
+**`MobileNavigationBar` — use `onCallClick` for the built-in call button; `trailingActions` for a fully custom right area.** The default right area is a Phone button (`onCallClick`) + ••• (`onMoreClick`). For conversation screens, wire both:
 
 ```tsx
 <MobileNavigationBar
   variant="dm"
   name="Marco Rinaldi"
   onBackClick={...}
-  trailingActions={
-    <>
-      <IconButton icon={<Icon glyph={<PhoneIcon />} />} style="inverted" size="medium" aria-label="Start a call" onClick={...} />
-      <IconButton icon={<Icon glyph={<DotsHorizontalIcon />} />} style="inverted" size="medium" aria-label="More options" onClick={...} />
-    </>
-  }
+  onCallClick={() => setStartCallOpen(true)}
+  onMoreClick={() => setStartCallOpen(true)}
 />
 ```
 
-Never add a third button on top of the existing ones — that breaks the nav bar's proportions.
+Use `trailingActions` only when you need a completely different set of buttons (not Phone + •••). Never add a third button on top of the existing two — that breaks the nav bar's proportions.
 
 **Avatar registry — always use `createAvatarRegistry`, never import avatars one by one:** Create `src/fixtures/avatarRegistry.ts` once per prototype repo and import from it everywhere:
 
