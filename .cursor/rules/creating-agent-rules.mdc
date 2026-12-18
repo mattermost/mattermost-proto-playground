@@ -1,6 +1,6 @@
 ---
 description: How to add agent guidance — AGENTS.md tiers, dual styling rules, skills; avoid always-on bloat
-globs: "claude.md,.cursor/rules/**/*.mdc"
+globs: "**/AGENTS.md,.cursor/rules/**/*.mdc,.claude/rules/**/*.md"
 alwaysApply: false
 ---
 
@@ -8,12 +8,14 @@ alwaysApply: false
 
 Use when adding or changing project agent instructions. Prefer **conditional** context over always-on text.
 
+Put agent instructions in `AGENTS.md`, never `CLAUDE.md` (Claude Code reads `AGENTS.md` natively, and a `CLAUDE.md` in the repo suppresses `AGENTS.md` discovery).
+
 ## Three tiers
 
 | Tier | Where | What |
 | --- | --- | --- |
-| Universal (always on via `@AGENTS.md`) | Root [AGENTS.md](../../AGENTS.md) | Short must-dos, hooks, blurbs, **index** — no long examples/tables |
-| Area-nested | [src/pages/prototypes/AGENTS.md](../../src/pages/prototypes/AGENTS.md) (+ tiny `CLAUDE.md` with `@AGENTS.md`) | Prototype handbook |
+| Universal (always on) | Root [AGENTS.md](../../AGENTS.md) | Short must-dos, hooks, blurbs, **index** — no long examples/tables |
+| Area-nested | [src/pages/prototypes/AGENTS.md](../../src/pages/prototypes/AGENTS.md) | Prototype handbook |
 | Path-scoped styling | [.claude/rules/styling.md](../../.claude/rules/styling.md) **and** [.cursor/rules/styling.mdc](styling.mdc) | BEM, tokens, motion, opacity, Scrollbar — **keep both bodies in sync** |
 
 Procedural how-tos (multi-step workflows) → [.agents/skills/](../../.agents/skills/) (e.g. `scaffold-prototype`), not always-on AGENTS.
@@ -24,7 +26,6 @@ Guidelines, Storybook, and the `add-docs-topic` skill live in **compass-design**
 
 ## Efficiency
 
-- Do **not** `@import` large files from `CLAUDE.md` (only `@AGENTS.md`).
 - Do **not** set `alwaysApply: true` unless the rule must hit every turn (prefer `globs` / agent-requested `description`).
 - Put mapping tables and bad/good examples in the styling pair or nested AGENTS — not root AGENTS.
 - Never leave the only copy of a must-follow rule solely under `.cursor/rules` or solely under `.claude/rules` without the AGENTS / dual-file pattern.

@@ -1,6 +1,6 @@
 /**
  * Outbound-only (not for `main`): positions {@link ProfilePopover} from a
- * channel/DM anchor. See root CLAUDE.md (Profile popover + positioning).
+ * channel/DM anchor. See `src/pages/prototypes/AGENTS.md` (Overlay wiring).
  */
 import {
   useCallback,

@@ -5,8 +5,8 @@ export const POPOVER_TRANSITION_MS = 150;
 
 /**
  * Keeps a popover mounted for the duration of its exit animation so the close
- * transition can play before React unmounts the node. See CLAUDE.md:
- * "Animation: popover panel open/close".
+ * transition can play before React unmounts the node. See AGENTS.md /
+ * `src/pages/prototypes/AGENTS.md` (Overlay wiring).
  */
 export function usePopoverTransition(open: boolean) {
   const [mounted, setMounted] = useState(open);

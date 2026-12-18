@@ -1,6 +1,6 @@
 # Agent guidance (shared)
 
-Shared instructions for Cursor, Claude Code, and other agents. `CLAUDE.md` imports this file via `@AGENTS.md`.
+Shared instructions for Cursor, Claude Code, and other agents. Put agent instructions in `AGENTS.md`, never `CLAUDE.md` (Claude Code reads `AGENTS.md` natively, and a `CLAUDE.md` in the repo suppresses `AGENTS.md` discovery).
 
 ## Repositories
 
