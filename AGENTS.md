@@ -49,7 +49,7 @@ The Mattermost webapp consumes the same published packages (`@mattermost/compass
 
 ## Shared React hooks
 
-Check `src/hooks/` before duplicating logic. Key hooks: `useExitAnimation`, `useOutsideClose`.
+Check `src/hooks/` before duplicating logic. Key hooks: `useExitAnimation`, `useOutsideClose`, `useDraggableOverlay`.
 
 ## Overlays
 
