@@ -28,7 +28,7 @@ import ExitToAppIcon from '@mattermost/compass-icons/components/exit-to-app';
 import { avatars } from '@/fixtures/avatarRegistry';
 import avatarStaffTeam from '@/assets/avatars/Staff Team.png';
 import { useMobileVideoCall } from '../mobileVideoCallContext';
-import { SELF_ID, DM_PEER_ID } from '../mobileVideoCallsData';
+import { DM_PEER_ID } from '../mobileVideoCallsData';
 import styles from './HomeTabScene.module.scss';
 
 const bodyText = mobileMessageStyles['mobile-message__body-text'];
@@ -90,10 +90,9 @@ type TransitionDirection = 'forward' | 'back';
 
 export default function HomeTabScene() {
   const { state, actions } = useMobileVideoCall();
-  const { callContext, phase, callerId } = state;
+  const { callContext, phase } = state;
 
   const hasActiveCall = phase !== 'idle' && phase !== 'pre-join';
-  const myCall = hasActiveCall && callerId === SELF_ID;
 
   const [activeTeamId, setActiveTeamId] = useState('contributors');
   const [activeTab, setActiveTab] = useState<MobileTabBarTab>('home');
@@ -145,10 +144,9 @@ export default function HomeTabScene() {
         ? 'Aiko, Arjun, Danielle'
         : 'UX Design';
 
-  const model =
-    hasActiveCall && (myCall || callContext === 'dm')
-      ? withCallActive(modelWithDms, callActiveName)
-      : modelWithDms;
+  const model = hasActiveCall
+    ? withCallActive(modelWithDms, callActiveName)
+    : modelWithDms;
 
   const renderTab = (tab: MobileTabBarTab) => {
     switch (tab) {

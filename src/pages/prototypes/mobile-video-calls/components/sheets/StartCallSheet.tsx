@@ -39,7 +39,7 @@ export default function StartCallSheet({ open, onClose }: StartCallSheetProps) {
         label="Copy call link"
         leadingVisual={<Icon glyph={<LinkIcon />} size="20" />}
         onClick={onClose}
-        divider={callContext === 'dm' && features.phone}
+        divider={!(callContext === 'dm' && features.phone)}
       />
       {callContext === 'dm' && features.phone && (
         <MobileMenuItem
@@ -48,6 +48,7 @@ export default function StartCallSheet({ open, onClose }: StartCallSheetProps) {
           secondaryLabelPosition="below"
           leadingVisual={<Icon glyph={<CellphoneIcon />} size="20" />}
           onClick={() => start({ phone: true })}
+          divider
         />
       )}
       <MobileMenuItem

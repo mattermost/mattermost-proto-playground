@@ -1,43 +1,58 @@
-import { Button } from '@mattermost/compass-ui/components/button';
+import { UserAvatar } from '@mattermost/compass-ui/components/user-avatar';
 import { Icon } from '@mattermost/compass-ui/components/icon';
-import PhoneIcon from '@mattermost/compass-icons/components/phone';
-import { formatCallDuration } from '../../video-calls/hooks/useCallTimer';
+import CloseIcon from '@mattermost/compass-icons/components/close';
 import styles from './MobileChannelCallBanner.module.scss';
 
 interface MobileChannelCallBannerProps {
-  participantCount: number;
-  elapsedSeconds: number;
+  callerName: string;
+  callerAvatarSrc?: string;
   onJoin?: () => void;
   onDismiss?: () => void;
 }
 
 export default function MobileChannelCallBanner({
-  participantCount,
-  elapsedSeconds,
+  callerName,
+  callerAvatarSrc,
   onJoin,
   onDismiss,
 }: MobileChannelCallBannerProps) {
   return (
-    <div className={styles['call-banner']}>
-      <span className={styles['call-banner__icon']}>
-        <Icon glyph={<PhoneIcon />} size="16" />
-      </span>
+    <button
+      className={styles['call-banner']}
+      onClick={onJoin}
+      type="button"
+      aria-label={`${callerName} is inviting you to a call. Tap to join.`}
+    >
+      <UserAvatar
+        src={callerAvatarSrc}
+        alt={callerName}
+        size="24"
+        className={styles['call-banner__avatar']}
+      />
       <span className={styles['call-banner__text']}>
-        {participantCount} {participantCount === 1 ? 'person' : 'people'} in a
-        call · {formatCallDuration(elapsedSeconds)}
+        <strong className={styles['call-banner__caller']}>{callerName}</strong>
+        {' is inviting you to a call'}
       </span>
-      <div className={styles['call-banner__actions']}>
-        {onJoin && (
-          <Button emphasis="primary" size="x-small" onClick={onJoin}>
-            Join
-          </Button>
-        )}
-        {onDismiss && (
-          <Button emphasis="tertiary" size="x-small" onClick={onDismiss}>
-            Dismiss
-          </Button>
-        )}
-      </div>
-    </div>
+      {onDismiss && (
+        <span
+          className={styles['call-banner__dismiss']}
+          role="button"
+          tabIndex={0}
+          aria-label="Dismiss"
+          onClick={(e) => {
+            e.stopPropagation();
+            onDismiss();
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.stopPropagation();
+              onDismiss();
+            }
+          }}
+        >
+          <Icon glyph={<CloseIcon />} size="16" />
+        </span>
+      )}
+    </button>
   );
 }

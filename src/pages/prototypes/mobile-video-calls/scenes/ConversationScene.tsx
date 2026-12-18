@@ -245,10 +245,6 @@ export default function ConversationScene() {
   const [startCallOpen, setStartCallOpen] = useState(false);
   const callPost = useCallPost();
 
-  const { seconds: ongoingSeconds } = useCallTimer(
-    phase === 'ongoing' ? state.ongoingStartedAt : null,
-  );
-
   const peerName =
     callContext === 'dm'
       ? (ROSTER.find((p) => p.id === DM_PEER_ID)?.name ?? 'DM')
@@ -265,7 +261,7 @@ export default function ConversationScene() {
     callContext === 'gm' ? 4 : callContext === 'channel' ? 12 : undefined;
 
   const showBanner = phase === 'ongoing' && callContext !== 'dm';
-  const bannerCount = state.groupCount;
+  const bannerStarter = byId(state.callerId);
 
   const peer = byId(DM_PEER_ID);
   const sofia = byId('sofia-bauer');
@@ -284,9 +280,10 @@ export default function ConversationScene() {
       {/* Ongoing call banner */}
       {showBanner && (
         <MobileChannelCallBanner
-          participantCount={bannerCount}
-          elapsedSeconds={ongoingSeconds}
+          callerName={bannerStarter.name}
+          callerAvatarSrc={bannerStarter.avatarSrc}
           onJoin={() => actions.startCall()}
+          onDismiss={() => actions.setPhase('idle')}
         />
       )}
 

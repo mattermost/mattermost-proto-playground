@@ -560,7 +560,11 @@ export function useMobileVideoCallState() {
             };
           }
           const mode = mattermostModeFor(s.features);
-          const skip = s.phase !== 'ongoing' && s.skipPreJoin;
+          // Google Meet mobile pattern: 1:1 (DM) calls go directly to ringing
+          // with no pre-join screen. Channel/GM calls show a pre-join lobby
+          // first (unless skipPreJoin is explicitly enabled in the chrome).
+          const skip =
+            s.phase !== 'ongoing' && (s.callContext === 'dm' || s.skipPreJoin);
           const media =
             opts?.audioOnly || mode === 'audio'
               ? releaseCamera(s.media)

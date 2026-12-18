@@ -1,38 +1,49 @@
 .call-banner {
   display: flex;
   align-items: center;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-xs) var(--spacing-m);
-  background-color: rgba(
-    var(--online-indicator-rgb, var(--color-success-rgb)),
-    0.12
-  );
-  border-bottom: 1px solid
-    rgba(var(--online-indicator-rgb, var(--color-success-rgb)), 0.24);
+  gap: var(--spacing-s);
+  padding: var(--spacing-s) var(--spacing-m);
+  background-color: var(--color-success-600, #339970);
+  box-shadow: 0 4px 3px rgba(0, 0, 0, 0.12);
+  border-radius: 8px;
+  margin: var(--spacing-s) var(--spacing-m) 0;
   min-height: 44px;
   box-sizing: border-box;
+  cursor: pointer;
+  border: none;
+  width: calc(100% - var(--spacing-m) * 2);
+  text-align: left;
 
-  &__icon {
-    color: var(--online-indicator, var(--color-success));
+  &__avatar {
     flex-shrink: 0;
-    display: flex;
-    align-items: center;
   }
 
   &__text {
     flex: 1 1 auto;
     font-size: var(--font-size-75);
     line-height: var(--line-height-75);
-    color: var(--center-channel-color);
+    color: #fff;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  &__actions {
+  &__caller {
+    font-weight: var(--font-weight-semibold, 600);
+  }
+
+  &__dismiss {
     display: flex;
     align-items: center;
-    gap: var(--spacing-xs);
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.72);
     flex-shrink: 0;
+    cursor: pointer;
+    padding: 2px;
+    border-radius: 4px;
+
+    &:hover {
+      color: #fff;
+    }
   }
 }

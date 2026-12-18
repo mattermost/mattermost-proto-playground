@@ -4,6 +4,11 @@ import SceneSwitcher from '@/components/navigation/SceneSwitcher/SceneSwitcher';
 import { usePrototypeChrome } from '@/contexts/PrototypeChromeContext';
 import type { CallContext, CallPhase } from '@/types/videoCall';
 import ParticipantCountControl from '../video-calls/chrome/ParticipantCountControl';
+import {
+  playSound,
+  stopSound,
+  setSoundsEnabled,
+} from '../video-calls/callSounds';
 import FormFactorControl from './chrome/FormFactorControl';
 import { MobileVideoCallContext } from './mobileVideoCallContext';
 import {
@@ -74,6 +79,43 @@ export default function MobileVideoCalls() {
     state;
 
   const { wrapperRef, scale } = useScaleToFit(formFactor);
+
+  // Sync soundOn toggle with callSounds module
+  useEffect(() => {
+    setSoundsEnabled(state.soundOn);
+  }, [state.soundOn]);
+
+  // Play / stop sounds on phase transitions
+  const prevPhaseRef = useRef<CallPhase>(phase);
+  useEffect(() => {
+    const prev = prevPhaseRef.current;
+    prevPhaseRef.current = phase;
+    if (prev === phase) return;
+
+    switch (phase) {
+      case 'calling':
+        playSound('ring-outgoing', { loop: true });
+        break;
+      case 'incoming':
+        playSound('ring-incoming', { loop: true });
+        break;
+      case 'joining':
+        stopSound();
+        break;
+      case 'active':
+        stopSound();
+        playSound('join-self');
+        break;
+      case 'idle':
+      case 'ongoing':
+        if (prev === 'active') playSound('leave');
+        else stopSound();
+        break;
+      case 'pre-join':
+        stopSound();
+        break;
+    }
+  }, [phase]);
 
   // Start slot: form factor toggle
   useEffect(() => {
