@@ -15,13 +15,13 @@ export interface SamplePost {
 export const DM_POSTS: SamplePost[] = [
   // --- Monday ---
   {
-    authorId: 'leonard',
+    authorId: 'leonard-riley',
     day: 'Monday',
     time: '9:14 AM',
     text: 'Morning Marco. Did you get a chance to look at the research summary I shared on Friday?',
   },
   {
-    authorId: 'marco',
+    authorId: 'marco-rinaldi',
     day: 'Monday',
     time: '9:31 AM',
     text: [
@@ -30,33 +30,33 @@ export const DM_POSTS: SamplePost[] = [
     ],
   },
   {
-    authorId: 'leonard',
+    authorId: 'leonard-riley',
     day: 'Monday',
     time: '9:33 AM',
     text: 'Agreed. I will sketch a few options for the last screen today.',
   },
-  { authorId: 'marco', day: 'Monday', time: '9:34 AM', text: '🙌' },
+  { authorId: 'marco-rinaldi', day: 'Monday', time: '9:34 AM', text: '🙌' },
   {
-    authorId: 'marco',
+    authorId: 'marco-rinaldi',
     day: 'Monday',
     time: '2:05 PM',
     text: 'Also, are we still planning to demo this to the wider team on Thursday? I want to make sure I leave enough time to polish the transitions.',
   },
   {
-    authorId: 'leonard',
+    authorId: 'leonard-riley',
     day: 'Monday',
     time: '2:20 PM',
     text: 'Yes, Thursday afternoon. Let us aim to have the flow stable by Wednesday evening and use Thursday morning for polish only.',
   },
   // --- Tuesday ---
   {
-    authorId: 'leonard',
+    authorId: 'leonard-riley',
     day: 'Tuesday',
     time: '11:02 AM',
     text: 'Pushed three options for the last screen to the board. Option B is my favourite, the invite link finally gets some room.',
   },
   {
-    authorId: 'marco',
+    authorId: 'marco-rinaldi',
     day: 'Tuesday',
     time: '11:15 AM',
     text: [
@@ -65,32 +65,32 @@ export const DM_POSTS: SamplePost[] = [
     ],
   },
   {
-    authorId: 'leonard',
+    authorId: 'leonard-riley',
     day: 'Tuesday',
     time: '11:18 AM',
     text: 'Yes please, that would help a lot.',
   },
   {
-    authorId: 'marco',
+    authorId: 'marco-rinaldi',
     day: 'Tuesday',
     time: '3:40 PM',
     text: 'Done, it is in the same frame as option B, just to the right. I also fixed the focus order while I was in there since keyboard users were landing on the skip link first.',
   },
   {
-    authorId: 'leonard',
+    authorId: 'leonard-riley',
     day: 'Tuesday',
     time: '3:52 PM',
     text: 'Nice catch on the focus order. Merging it into the main flow.',
   },
   // --- Wednesday ---
   {
-    authorId: 'marco',
+    authorId: 'marco-rinaldi',
     day: 'Wednesday',
     time: '10:00 AM',
     text: 'Quick heads up, the dev build of the onboarding flow is up now. Please click through it on your machine when you have a minute and note anything that feels off.',
   },
   {
-    authorId: 'leonard',
+    authorId: 'leonard-riley',
     day: 'Wednesday',
     time: '10:41 AM',
     text: [
@@ -99,37 +99,37 @@ export const DM_POSTS: SamplePost[] = [
     ],
   },
   {
-    authorId: 'marco',
+    authorId: 'marco-rinaldi',
     day: 'Wednesday',
     time: '10:44 AM',
     text: 'Noted, I will take the progress indicator and the cropping today.',
   },
   {
-    authorId: 'leonard',
+    authorId: 'leonard-riley',
     day: 'Wednesday',
     time: '10:45 AM',
     text: 'Thanks! I will take the success screen.',
   },
   {
-    authorId: 'marco',
+    authorId: 'marco-rinaldi',
     day: 'Wednesday',
     time: '5:12 PM',
     text: 'Both fixes are merged. The progress indicator now keeps its width when the keyboard opens and the illustration has proper padding. See you tomorrow!',
   },
   {
-    authorId: 'marco',
+    authorId: 'marco-rinaldi',
     day: 'Yesterday',
     time: '4:48 PM',
     text: 'Hey, got a minute tomorrow to look at the onboarding flow?',
   },
   {
-    authorId: 'leonard',
+    authorId: 'leonard-riley',
     day: 'Yesterday',
     time: '4:52 PM',
     text: 'Sure. Morning works.',
   },
   {
-    authorId: 'marco',
+    authorId: 'marco-rinaldi',
     day: 'Yesterday',
     time: '4:53 PM',
     text: [
@@ -138,31 +138,31 @@ export const DM_POSTS: SamplePost[] = [
     ],
   },
   {
-    authorId: 'marco',
+    authorId: 'marco-rinaldi',
     day: 'Today',
     time: '10:12 AM',
     text: 'Morning! I updated the onboarding flow with your comments.',
   },
   {
-    authorId: 'leonard',
+    authorId: 'leonard-riley',
     day: 'Today',
     time: '10:15 AM',
     text: 'Thanks, looking now. The new empty state is much clearer.',
   },
   {
-    authorId: 'leonard',
+    authorId: 'leonard-riley',
     day: 'Today',
     time: '10:15 AM',
     text: 'One question: should step two still be skippable?',
   },
   {
-    authorId: 'marco',
+    authorId: 'marco-rinaldi',
     day: 'Today',
     time: '10:16 AM',
     text: 'Good catch, yes. Skipping keeps the defaults and we show a gentle nudge on the home screen afterwards. I added a note in the spec so engineering has the exact behaviour.',
   },
   {
-    authorId: 'marco',
+    authorId: 'marco-rinaldi',
     day: 'Today',
     time: '10:16 AM',
     text: 'Great. Can we go through step three together? Easier to show than to type.',
@@ -185,7 +185,7 @@ export const GROUP_POSTS: SamplePost[] = [
     text: 'Thanks Darius 👍',
   },
   {
-    authorId: 'sofia',
+    authorId: 'sofia-bauer',
     day: 'Monday',
     time: '9:45 AM',
     text: [
@@ -225,14 +225,14 @@ export const GROUP_POSTS: SamplePost[] = [
     text: 'I updated the avatar group spec so the overflow chip matches the new call card. Screens attached.',
   },
   {
-    authorId: 'sofia',
+    authorId: 'sofia-bauer',
     day: 'Tuesday',
     time: '9:48 AM',
     text: 'These look great, thank you Danielle. One small thing: the overflow chip text should not drop below the minimum contrast we agreed on, so let us use the darker neutral.',
   },
   { authorId: 'danielle', day: 'Tuesday', time: '9:50 AM', text: 'Will do.' },
   {
-    authorId: 'marco',
+    authorId: 'marco-rinaldi',
     day: 'Tuesday',
     time: '1:15 PM',
     text: [
@@ -248,7 +248,7 @@ export const GROUP_POSTS: SamplePost[] = [
   },
   { authorId: 'arjun', day: 'Tuesday', time: '1:25 PM', text: '+1' },
   {
-    authorId: 'leonard',
+    authorId: 'leonard-riley',
     day: 'Tuesday',
     time: '2:02 PM',
     text: 'I will write that up in the sounds section of the spec so we have it in one place.',
@@ -282,7 +282,7 @@ export const GROUP_POSTS: SamplePost[] = [
     text: 'Thanks for the reminder!',
   },
   {
-    authorId: 'sofia',
+    authorId: 'sofia-bauer',
     day: 'Wednesday',
     time: '3:30 PM',
     text: 'Spent the afternoon with the research notes from last week. The biggest takeaway for calls: people want to know they are muted before they start talking, not after.',
@@ -336,21 +336,21 @@ export const GROUP_POSTS: SamplePost[] = [
     ],
   },
   {
-    authorId: 'sofia',
+    authorId: 'sofia-bauer',
     day: 'Today',
     time: '10:02 AM',
     text: 'Starting the weekly design critique now. Hop in if you want to walk through the new onboarding screens.',
     callPostAfter: true,
   },
   {
-    authorId: 'marco',
+    authorId: 'marco-rinaldi',
     day: 'Today',
     time: '10:04 AM',
     text: 'I have the latest prototype open, sharing in a minute.',
   },
   { authorId: 'aiko', day: 'Today', time: '10:05 AM', text: 'Joining!' },
   {
-    authorId: 'leonard',
+    authorId: 'leonard-riley',
     day: 'Today',
     time: '10:06 AM',
     text: 'Finishing something up, I will join shortly.',

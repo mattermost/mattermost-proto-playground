@@ -1,0 +1,89 @@
+@keyframes conv-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.conversation-scene {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background-color: var(--center-channel-bg);
+}
+
+.message-list {
+  flex: 1 1 auto;
+  min-height: 0;
+
+  > * {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  // Simplebar wraps children in .simplebar-content; make it stretch so
+  // justify-content: flex-end on the inner div actually anchors to the bottom.
+  :global(.simplebar-content) {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.message-list__inner {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  justify-content: flex-end;
+  /* MobileMessage owns its own horizontal padding — no extra wrapper padding needed */
+  padding-top: var(--spacing-xs);
+  /* Reserve space for the composer overlay + safe-bottom inset */
+  padding-bottom: calc(3.5rem + var(--device-safe-bottom, 34px));
+  box-sizing: border-box;
+}
+
+.message-list__placeholder {
+  color: rgba(var(--center-channel-color-rgb), 0.72);
+  font-size: var(--font-size-200);
+  line-height: var(--line-height-200);
+  padding: var(--spacing-m) 0;
+  text-align: center;
+  animation: conv-fade-in var(--duration-quick) var(--ease-entrance);
+}
+
+.call-card-wrap {
+  margin: var(--spacing-xs) 0;
+}
+
+// Composer grid overlay — mirrors mobile-home-channel ChannelScene pattern so
+// MobileMessageInput renders at intrinsic height instead of flexing to fill.
+.composer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  pointer-events: none;
+}
+
+.composer-spacer {
+  min-height: 0;
+  pointer-events: none;
+}
+
+.composer-sheet {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  pointer-events: auto;
+  padding-bottom: var(--device-safe-bottom, 34px);
+  box-sizing: border-box;
+
+  > * {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+}

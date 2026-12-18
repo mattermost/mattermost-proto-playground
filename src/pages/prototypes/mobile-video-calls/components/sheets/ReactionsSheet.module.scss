@@ -1,0 +1,37 @@
+.reactions {
+  padding: var(--spacing-s) var(--spacing-m) var(--spacing-m);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-m);
+
+  &__emoji-row {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--spacing-xs);
+  }
+
+  &__emoji-btn {
+    font-size: 32px;
+    line-height: 1;
+    border: none;
+    background: var(--center-channel-color-8, rgba(63, 67, 80, 0.08));
+    border-radius: 12px;
+    width: 52px;
+    height: 52px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform var(--duration-quick);
+
+    &:hover,
+    &:focus-visible {
+      transform: scale(1.15);
+    }
+  }
+
+  &__hand {
+    display: flex;
+    justify-content: center;
+  }
+}

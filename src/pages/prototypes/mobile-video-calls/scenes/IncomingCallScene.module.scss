@@ -1,0 +1,140 @@
+@keyframes incoming-pulse {
+  0% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+.incoming {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background-color: var(--calls-bg);
+  color: #fff;
+  overflow: hidden;
+}
+
+.incoming__topbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Push content below the Dynamic Island / status bar */
+  padding: calc(var(--device-safe-top, 62px) + var(--spacing-s))
+    var(--spacing-l) var(--spacing-s);
+  flex-shrink: 0;
+}
+
+.incoming__call-type {
+  font-size: var(--font-size-200);
+  line-height: var(--line-height-200);
+  color: rgba(255, 255, 255, 0.72);
+  letter-spacing: 0.04em;
+}
+
+.incoming__body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xl);
+  padding: var(--spacing-xl) var(--spacing-xxl);
+  min-height: 0;
+}
+
+.incoming__avatar-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 96px;
+}
+
+.incoming__pulse-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.15);
+  animation: incoming-pulse 2.4s ease-out infinite;
+  pointer-events: none;
+
+  &:nth-child(2) {
+    animation-delay: 0.8s;
+    background-color: rgba(255, 255, 255, 0.08);
+  }
+}
+
+.incoming__avatar-img {
+  position: relative;
+  z-index: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.incoming__info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.incoming__name {
+  font-size: var(--font-size-800);
+  line-height: var(--line-height-800);
+  font-weight: var(--font-weight-semibold);
+  color: #fff;
+  text-align: center;
+}
+
+.incoming__subtitle {
+  font-size: var(--font-size-200);
+  line-height: var(--line-height-200);
+  color: rgba(255, 255, 255, 0.72);
+  text-align: center;
+}
+
+.incoming__footer {
+  display: flex;
+  gap: var(--spacing-m);
+  padding: var(--spacing-l) var(--spacing-xl) var(--spacing-xxxl);
+  flex-shrink: 0;
+}
+
+/* Full-width pill action buttons — matches the Figma DM calls board */
+.incoming__btn {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  min-height: 56px;
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-200);
+  line-height: var(--line-height-200);
+  font-weight: var(--font-weight-semibold);
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  transition: opacity var(--duration-quick) var(--ease-transition);
+
+  &:hover {
+    opacity: 0.85;
+  }
+
+  &--decline {
+    background-color: rgb(var(--color-danger-rgb));
+  }
+
+  &--accept {
+    background-color: rgb(
+      var(--online-indicator-rgb, var(--color-success-rgb))
+    );
+  }
+}

@@ -30,6 +30,7 @@
     font-weight: var(--font-weight-semibold);
     padding: var(--spacing-xxxs) var(--spacing-m);
     border-radius: var(--radius-pill);
+    white-space: nowrap;
     cursor: pointer;
     transition:
       background-color var(--duration-quick) var(--ease-transition),

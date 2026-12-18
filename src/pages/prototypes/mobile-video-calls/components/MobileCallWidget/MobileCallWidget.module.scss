@@ -1,0 +1,171 @@
+.widget {
+  position: absolute;
+  z-index: 100;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #1a1a1a;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  touch-action: none;
+  user-select: none;
+  color: #fff;
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  &--top-left {
+    top: 0;
+    left: 0;
+  }
+
+  &--top-right {
+    top: 0;
+    right: 0;
+  }
+
+  &--bottom-left {
+    bottom: 0;
+    left: 0;
+  }
+
+  &--bottom-right {
+    bottom: 0;
+    right: 0;
+  }
+
+  &--snapping {
+    transition: transform 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  &--audio {
+    width: 220px;
+    padding: var(--spacing-s);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+  }
+
+  &--video {
+    width: 120px;
+    aspect-ratio: 9 / 16;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__expand {
+    position: absolute;
+    inset: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    z-index: 1;
+  }
+
+  &__audio-content {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-s);
+    pointer-events: none;
+  }
+
+  &__avatar {
+    flex-shrink: 0;
+  }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__name {
+    font-size: var(--font-size-75);
+    font-weight: var(--font-weight-semibold, 600);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__timer {
+    font-size: var(--font-size-50, 11px);
+    color: rgba(255, 255, 255, 0.72);
+  }
+
+  &__video-content {
+    flex: 1;
+    position: relative;
+  }
+
+  &__video-bg {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #2a2a3a 0%, #1a2a3a 100%);
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__timer-overlay {
+    position: absolute;
+    top: var(--spacing-xs);
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: var(--font-size-50, 11px);
+    background: rgba(0, 0, 0, 0.5);
+    padding: 2px 6px;
+    border-radius: 10px;
+    white-space: nowrap;
+  }
+
+  &__controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-xs);
+    z-index: 2;
+    position: relative;
+    background: rgba(0, 0, 0, 0.3);
+  }
+
+  &__ctrl-btn {
+    color: #fff !important;
+    background: rgba(255, 255, 255, 0.12) !important;
+    border-radius: 50% !important;
+  }
+
+  &__leave-btn {
+    background: #d24b4e !important;
+  }
+
+  // Visible tab sticking out from the screen edge when the widget is stashed.
+  &__stash-handle {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 48px;
+    background: rgba(255, 255, 255, 0.12);
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.8);
+    cursor: pointer;
+    z-index: 10;
+    pointer-events: auto;
+
+    &--left {
+      right: 0;
+    }
+
+    &--right {
+      left: 0;
+    }
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+  }
+}
