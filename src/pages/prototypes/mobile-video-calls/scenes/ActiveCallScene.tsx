@@ -27,7 +27,7 @@ const REACTION_MS = 2500;
 const byId = (id: string) => ROSTER.find((p) => p.id === id) ?? ROSTER[0];
 
 export default function ActiveCallScene() {
-  const { state, participants, actions } = useMobileVideoCall();
+  const { state, participants, actions, selfCamera } = useMobileVideoCall();
   const {
     mode,
     callContext,
@@ -156,6 +156,8 @@ export default function ActiveCallScene() {
             recording={recording}
             cameraOn={media.cameraOn}
             mode={mode}
+            view={view === 'grid' ? 'grid' : 'speaker'}
+            showViewToggle={!isAudioOnly && participants.length >= 2}
             onMinimize={() => actions.setSurface('minimized')}
             onFlipCamera={() =>
               actions.setCameraFacing(
@@ -163,6 +165,9 @@ export default function ActiveCallScene() {
               )
             }
             onStopRecording={() => actions.setRecording(false)}
+            onViewToggle={() =>
+              actions.setView(view === 'grid' ? 'speaker' : 'grid')
+            }
           />
         </div>
 
@@ -173,6 +178,7 @@ export default function ActiveCallScene() {
           <MobileVideoStage
             participants={participants}
             clips={{}}
+            selfCamera={selfCamera.stream}
             view={view}
             sharing={isSharing}
             pinnedId={pinnedId}
@@ -212,7 +218,7 @@ export default function ActiveCallScene() {
             mode={mode}
             handRaised={handRaised}
             onMicToggle={actions.toggleMic}
-            onCameraToggle={actions.toggleCamera}
+            onCameraToggle={selfCamera.toggle}
             onReactions={() => actions.setActiveSheet('reactions')}
             onMore={() => actions.setActiveSheet('more')}
             onParticipants={() => actions.setActiveSheet('participants')}
@@ -248,6 +254,7 @@ export default function ActiveCallScene() {
           audioRoute={audioRoute}
           cameraFacing={cameraFacing}
           cameraOn={media.cameraOn}
+          micOn={media.micOn}
           mode={mode}
           onClose={closeSheet}
           onAudioRoute={actions.setAudioRoute}

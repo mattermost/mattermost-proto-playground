@@ -4,11 +4,13 @@ import type {
   MobileVideoCallActions,
   MobileVideoCallState,
 } from './useMobileVideoCallState';
+import type { MobileSelfCamera } from './useMobileSelfCamera';
 
 export interface MobileVideoCallContextValue {
   state: MobileVideoCallState;
   participants: VideoParticipant[];
   actions: MobileVideoCallActions;
+  selfCamera: MobileSelfCamera;
 }
 
 export const MobileVideoCallContext =

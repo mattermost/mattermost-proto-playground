@@ -450,12 +450,31 @@ export function useMobileVideoCallState() {
           media: { ...s.media, micOn: !s.media.micOn },
         })),
 
+      setMedia: (next: Partial<MediaPrefs>) =>
+        setState((s) => ({
+          ...s,
+          media: {
+            ...s.media,
+            ...next,
+            ...(s.mode === 'video'
+              ? {}
+              : { cameraOn: false, useWebcam: false }),
+          },
+        })),
+
       toggleCamera: () =>
-        setState((s) =>
-          s.mode === 'video'
-            ? { ...s, media: { ...s.media, cameraOn: !s.media.cameraOn } }
-            : s,
-        ),
+        setState((s) => {
+          if (s.mode !== 'video') return s;
+          const cameraOn = !s.media.cameraOn;
+          return {
+            ...s,
+            media: {
+              ...s.media,
+              cameraOn,
+              useWebcam: cameraOn ? true : s.media.useWebcam,
+            },
+          };
+        }),
 
       toggleHand: () => setState((s) => ({ ...s, handRaised: !s.handRaised })),
 

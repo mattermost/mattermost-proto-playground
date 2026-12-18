@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Button } from '@mattermost/compass-ui/components/button';
 import { Icon } from '@mattermost/compass-ui/components/icon';
 import { UserAvatar } from '@mattermost/compass-ui/components/user-avatar';
@@ -23,14 +23,56 @@ const byId = (id: string) => ROSTER.find((p) => p.id === id) ?? ROSTER[0];
 /** Demo auto-answer after 6 s — simulates the callee picking up. */
 const AUTO_ANSWER_MS = 6000;
 
+function SelfPreview({
+  stream,
+  cameraOn,
+  name,
+  avatarSrc,
+}: {
+  stream: MediaStream | null;
+  cameraOn: boolean;
+  name: string;
+  avatarSrc?: string;
+}) {
+  const videoRef = useRef<HTMLVideoElement | undefined>(undefined);
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    el.srcObject = stream;
+    return () => {
+      el.srcObject = null;
+    };
+  }, [stream]);
+
+  const firstName = name.split(' ')[0];
+  return (
+    <div className={styles['calling__video-box']}>
+      {cameraOn && stream ? (
+        <video
+          ref={(el) => {
+            videoRef.current = el ?? undefined;
+          }}
+          autoPlay
+          playsInline
+          muted
+          className={styles['calling__video-stream']}
+        />
+      ) : (
+        <div className={styles['calling__video-placeholder']}>
+          <UserAvatar src={avatarSrc} alt={name} size="80" />
+        </div>
+      )}
+      <div className={styles['calling__video-name']}>{firstName}</div>
+    </div>
+  );
+}
+
 export default function CallingScene() {
-  const { state, actions } = useMobileVideoCall();
+  const { state, actions, selfCamera } = useMobileVideoCall();
   const { mode, callContext, media } = state;
 
   const peer = byId(DM_PEER_ID);
   const self = byId(SELF_ID);
-  const selfFirstName = self.name.split(' ')[0];
-
   const calleeName =
     callContext === 'dm'
       ? peer.name
@@ -86,12 +128,12 @@ export default function CallingScene() {
         </div>
 
         {/* Self-view box */}
-        <div className={styles['calling__video-box']}>
-          <div className={styles['calling__video-placeholder']}>
-            <UserAvatar src={self.avatarSrc} alt={self.name} size="80" />
-          </div>
-          <div className={styles['calling__video-name']}>{selfFirstName}</div>
-        </div>
+        <SelfPreview
+          stream={selfCamera.stream}
+          cameraOn={mode === 'video' && media.cameraOn}
+          name={self.name}
+          avatarSrc={self.avatarSrc}
+        />
 
         {/* Quick controls: Mic + Camera */}
         <div className={styles['calling__quick-controls']}>
@@ -134,7 +176,7 @@ export default function CallingScene() {
                 aria-label={
                   media.cameraOn ? 'Turn camera off' : 'Turn camera on'
                 }
-                onClick={actions.toggleCamera}
+                onClick={selfCamera.toggle}
               >
                 <Icon
                   glyph={

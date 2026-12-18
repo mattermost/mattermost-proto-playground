@@ -93,6 +93,15 @@
   justify-content: center;
 }
 
+.calling__video-stream {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1); // mirror self-view
+}
+
 .calling__video-name {
   position: absolute;
   bottom: 0;

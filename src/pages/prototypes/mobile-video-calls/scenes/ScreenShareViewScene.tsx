@@ -13,7 +13,7 @@ import styles from './ScreenShareViewScene.module.scss';
 const FILMSTRIP_MAX = 4;
 
 export default function ScreenShareViewScene() {
-  const { state, participants, actions } = useMobileVideoCall();
+  const { state, participants, actions, selfCamera } = useMobileVideoCall();
   const { mode, media, handRaised, sharing } = state;
 
   const [fit, setFit] = useState<'fit' | 'fill'>('fit');
@@ -127,7 +127,7 @@ export default function ScreenShareViewScene() {
         mode={mode}
         handRaised={handRaised}
         onMicToggle={actions.toggleMic}
-        onCameraToggle={actions.toggleCamera}
+        onCameraToggle={selfCamera.toggle}
         onReactions={() => actions.setActiveSheet('reactions')}
         onMore={() => actions.setActiveSheet('more')}
         onParticipants={() => actions.setActiveSheet('participants')}

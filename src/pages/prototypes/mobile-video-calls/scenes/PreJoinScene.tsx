@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Button } from '@mattermost/compass-ui/components/button';
 import { Icon } from '@mattermost/compass-ui/components/icon';
 import { UserAvatar } from '@mattermost/compass-ui/components/user-avatar';
@@ -20,14 +21,57 @@ import styles from './PreJoinScene.module.scss';
 
 const byId = (id: string) => ROSTER.find((p) => p.id === id) ?? ROSTER[0];
 
+function SelfPreview({
+  stream,
+  cameraOn,
+  name,
+  avatarSrc,
+}: {
+  stream: MediaStream | null;
+  cameraOn: boolean;
+  name: string;
+  avatarSrc?: string;
+}) {
+  const videoRef = useRef<HTMLVideoElement | undefined>(undefined);
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    el.srcObject = stream;
+    return () => {
+      el.srcObject = null;
+    };
+  }, [stream]);
+
+  const firstName = name.split(' ')[0];
+  return (
+    <div className={styles['pre-join__video-box']}>
+      {cameraOn && stream ? (
+        <video
+          ref={(el) => {
+            videoRef.current = el ?? undefined;
+          }}
+          autoPlay
+          playsInline
+          muted
+          className={styles['pre-join__video-stream']}
+        />
+      ) : (
+        <div className={styles['pre-join__video-placeholder']}>
+          <UserAvatar src={avatarSrc} alt={name} size="80" />
+        </div>
+      )}
+      <div className={styles['pre-join__video-name']}>{firstName}</div>
+    </div>
+  );
+}
+
 export default function PreJoinScene() {
-  const { state, actions } = useMobileVideoCall();
+  const { state, actions, selfCamera } = useMobileVideoCall();
   const { formFactor, mode, media, joinMode, callContext } = state;
   const isTablet = formFactor === 'tablet';
 
   const peer = byId(DM_PEER_ID);
   const self = byId(SELF_ID);
-  const selfFirstName = self.name.split(' ')[0];
 
   const title =
     joinMode === 'join-group'
@@ -55,12 +99,12 @@ export default function PreJoinScene() {
   );
 
   const videoBox = (
-    <div className={styles['pre-join__video-box']}>
-      <div className={styles['pre-join__video-placeholder']}>
-        <UserAvatar src={self.avatarSrc} alt={self.name} size="80" />
-      </div>
-      <div className={styles['pre-join__video-name']}>{selfFirstName}</div>
-    </div>
+    <SelfPreview
+      stream={selfCamera.stream}
+      cameraOn={mode === 'video' && media.cameraOn}
+      name={self.name}
+      avatarSrc={self.avatarSrc}
+    />
   );
 
   const quickControls = (
@@ -102,7 +146,7 @@ export default function PreJoinScene() {
               .filter(Boolean)
               .join(' ')}
             aria-label={media.cameraOn ? 'Turn camera off' : 'Turn camera on'}
-            onClick={actions.toggleCamera}
+            onClick={selfCamera.toggle}
           >
             <Icon
               glyph={

@@ -20,6 +20,7 @@ import {
   type MobileSurface,
 } from './mobileVideoCalls.scenes';
 import { useMobileVideoCallState } from './useMobileVideoCallState';
+import { useMobileSelfCamera } from './useMobileSelfCamera';
 import HomeTabScene from './scenes/HomeTabScene';
 import ConversationScene from './scenes/ConversationScene';
 import PreJoinScene from './scenes/PreJoinScene';
@@ -79,6 +80,7 @@ function useScaleToFit(formFactor: 'phone' | 'tablet') {
 export default function MobileVideoCalls() {
   const { setCenterSlot, setStartSlot } = usePrototypeChrome();
   const { state, participants, actions } = useMobileVideoCallState();
+  const selfCamera = useMobileSelfCamera(state.media, actions);
   const {
     callContext,
     phase,
@@ -184,8 +186,8 @@ export default function MobileVideoCalls() {
   }, [callContext, phase, surface, count, mode, actions, setCenterSlot]);
 
   const ctxValue = useMemo(
-    () => ({ state, participants, actions }),
-    [state, participants, actions],
+    () => ({ state, participants, actions, selfCamera }),
+    [state, participants, actions, selfCamera],
   );
 
   const showCallOverlay =

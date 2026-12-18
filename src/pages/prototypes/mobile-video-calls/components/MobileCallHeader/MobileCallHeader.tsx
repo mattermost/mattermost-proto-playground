@@ -2,6 +2,8 @@ import { Icon } from '@mattermost/compass-ui/components/icon';
 import { IconButton } from '@mattermost/compass-ui/components/icon-button';
 import ChevronDownIcon from '@mattermost/compass-icons/components/chevron-down';
 import SwapHorizontalIcon from '@mattermost/compass-icons/components/swap-horizontal';
+import ViewGridPlusOutlineIcon from '@mattermost/compass-icons/components/view-grid-plus-outline';
+import FormatListBulletedIcon from '@mattermost/compass-icons/components/format-list-bulleted';
 import { RecordingIndicator } from '@mattermost/compass-proto';
 import styles from './MobileCallHeader.module.scss';
 
@@ -11,9 +13,12 @@ export interface MobileCallHeaderProps {
   recording?: boolean;
   cameraOn: boolean;
   mode: 'video' | 'audio' | 'phone';
+  view?: 'speaker' | 'grid';
+  showViewToggle?: boolean;
   onMinimize?: () => void;
   onFlipCamera?: () => void;
   onStopRecording?: () => void;
+  onViewToggle?: () => void;
 }
 
 export default function MobileCallHeader({
@@ -22,9 +27,12 @@ export default function MobileCallHeader({
   recording,
   cameraOn,
   mode,
+  view = 'speaker',
+  showViewToggle = false,
   onMinimize,
   onFlipCamera,
   onStopRecording,
+  onViewToggle,
 }: MobileCallHeaderProps) {
   return (
     <div className={styles['call-header']}>
@@ -47,8 +55,28 @@ export default function MobileCallHeader({
         <span className={styles['call-header__title']}>{title}</span>
       </div>
 
-      {/* Right: flip camera + minimize (64 % opacity) */}
+      {/* Right: view toggle + flip camera + minimize */}
       <div className={styles['call-header__right']}>
+        {showViewToggle && (
+          <IconButton
+            icon={
+              <Icon
+                glyph={
+                  view === 'grid' ? (
+                    <FormatListBulletedIcon />
+                  ) : (
+                    <ViewGridPlusOutlineIcon />
+                  )
+                }
+                size="20"
+              />
+            }
+            onClick={onViewToggle}
+            aria-label={view === 'grid' ? 'Speaker view' : 'Grid view'}
+            size="small"
+            className={styles['call-header__icon-btn']}
+          />
+        )}
         {mode === 'video' && cameraOn && (
           <IconButton
             icon={<Icon glyph={<SwapHorizontalIcon />} size="20" />}
