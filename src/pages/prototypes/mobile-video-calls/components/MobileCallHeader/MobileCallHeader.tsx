@@ -86,7 +86,7 @@ export default function MobileCallHeader({
         <span className={styles['call-header__title']}>{title}</span>
       </div>
 
-      {/* Right: view toggle + flip camera + minimize */}
+      {/* Right: view toggle + flip camera */}
       <div className={styles['call-header__right']}>
         {showViewToggle && (
           <IconButton

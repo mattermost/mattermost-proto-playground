@@ -101,11 +101,12 @@ export default function ActiveCallScene() {
     return () => ro.disconnect();
   }, []);
 
-  // Canvas tap: interactive element → no-op; empty stage area → toggle HUD
+  // Canvas tap: interactive element or PiP → no-op; empty stage area → toggle HUD
   const handleCanvasClick = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
       const target = e.target as HTMLElement;
       if (target.closest('button, [role="button"], a')) return;
+      if (target.closest('[data-pip-no-hud]')) return;
       setHudVisible((v) => !v);
     },
     [],

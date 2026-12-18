@@ -140,8 +140,9 @@ function PhoneGridStage({
             />
           )}
           {self && (
-            // Stop click/drag on the PiP from bubbling to the HUD-toggle handler.
-            <div onClick={(e) => e.stopPropagation()}>
+            // data-pip-no-hud: tells ActiveCallScene.handleCanvasClick to skip
+            // HUD toggle when the tap lands on or inside the PiP.
+            <div data-pip-no-hud>
               <MobileSelfViewPip
                 self={self}
                 clips={clips}
@@ -196,7 +197,7 @@ function PhoneGridStage({
               />
             )}
             {self && featured !== self && (
-              <div onClick={(e) => e.stopPropagation()}>
+              <div data-pip-no-hud>
                 <MobileSelfViewPip
                   self={self}
                   clips={clips}
