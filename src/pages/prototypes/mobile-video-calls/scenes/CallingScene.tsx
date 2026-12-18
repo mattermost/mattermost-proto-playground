@@ -123,7 +123,7 @@ export default function CallingScene() {
             Calling {calleeName}&hellip;
           </h1>
           <p className={styles['calling__subtitle']}>
-            Waiting for them to answer
+            Waiting for them to answer.
           </p>
         </div>
 

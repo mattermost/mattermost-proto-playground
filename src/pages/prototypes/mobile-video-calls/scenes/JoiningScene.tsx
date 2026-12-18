@@ -51,7 +51,7 @@ export default function JoiningScene() {
         size={isTablet ? '96' : '80'}
       />
       <Spinner size="32" />
-      <span>Joining call…</span>
+      <span>Joining call with {caller.name}…</span>
       <span
         style={{
           opacity: 0.72,
@@ -59,7 +59,7 @@ export default function JoiningScene() {
           lineHeight: 'var(--line-height-75)',
         }}
       >
-        Connecting to {caller.name}
+        Connecting…
       </span>
       <Button
         emphasis="tertiary"

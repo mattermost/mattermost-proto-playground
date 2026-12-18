@@ -6,7 +6,7 @@ import ChevronLeftIcon from '@mattermost/compass-icons/components/chevron-left';
 import DotsHorizontalIcon from '@mattermost/compass-icons/components/dots-horizontal';
 import MicrophoneIcon from '@mattermost/compass-icons/components/microphone';
 import MicrophoneOffIcon from '@mattermost/compass-icons/components/microphone-off';
-import PhoneOutlineIcon from '@mattermost/compass-icons/components/phone-outline';
+import PhoneIcon from '@mattermost/compass-icons/components/phone';
 import VideoOutlineIcon from '@mattermost/compass-icons/components/video-outline';
 import VideoOffOutlineIcon from '@mattermost/compass-icons/components/video-off-outline';
 import CloseIcon from '@mattermost/compass-icons/components/close';
@@ -73,14 +73,19 @@ export default function PreJoinScene() {
   const peer = byId(DM_PEER_ID);
   const self = byId(SELF_ID);
 
+  // Conversation name: peer name for DM, channel name for channel/group.
+  // Matches the desktop prototype's useConversationName() / titleFor() pattern.
+  const conversationName =
+    callContext === 'dm'
+      ? peer.name
+      : callContext === 'channel'
+        ? CHANNEL_NAME
+        : peer.name; // group: use first peer's name as placeholder
+
   const title =
     joinMode === 'join-group'
-      ? 'Join call'
-      : callContext === 'dm'
-        ? `Call ${peer.name}`
-        : callContext === 'channel'
-          ? `Start call in #${CHANNEL_NAME}`
-          : 'Start group call';
+      ? `Join call with ${conversationName}`
+      : `Call ${conversationName}`;
 
   const ctaLabel = joinMode === 'join-group' ? 'Join call' : 'Start call';
 
@@ -177,14 +182,16 @@ export default function PreJoinScene() {
             {peerAvatar}
             <span className={styles['pre-join__title']}>{title}</span>
             <span className={styles['pre-join__subtitle']}>
-              Check your camera and microphone first.
+              {mode === 'video'
+                ? 'Check your camera and microphone first.'
+                : 'Check your microphone first.'}
             </span>
           </div>
           {quickControls}
           <Button
             emphasis="primary"
             size="large"
-            leadingIcon={<Icon glyph={<PhoneOutlineIcon />} size="20" />}
+            leadingIcon={<Icon glyph={<PhoneIcon />} size="20" />}
             className={styles['pre-join__join-btn']}
             onClick={handleStart}
           >
@@ -230,7 +237,9 @@ export default function PreJoinScene() {
           {peerAvatar}
           <h1 className={styles['pre-join__title']}>{title}</h1>
           <p className={styles['pre-join__subtitle']}>
-            Check your camera and microphone first.
+            {mode === 'video'
+              ? 'Check your camera and microphone first.'
+              : 'Check your microphone first.'}
           </p>
         </div>
 
@@ -243,7 +252,7 @@ export default function PreJoinScene() {
         <Button
           emphasis="primary"
           size="large"
-          leadingIcon={<Icon glyph={<PhoneOutlineIcon />} size="20" />}
+          leadingIcon={<Icon glyph={<PhoneIcon />} size="20" />}
           className={styles['pre-join__join-btn']}
           onClick={handleStart}
         >

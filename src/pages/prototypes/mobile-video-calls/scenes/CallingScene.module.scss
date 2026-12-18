@@ -44,9 +44,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  // Content sits high on the screen (Figma 4078:59296), not vertically centred.
+  justify-content: flex-start;
   gap: var(--spacing-xl);
-  padding: var(--spacing-xl) var(--spacing-l) var(--spacing-xl);
+  padding: var(--spacing-l) var(--spacing-l) var(--spacing-m);
   overflow-y: auto;
 }
 
