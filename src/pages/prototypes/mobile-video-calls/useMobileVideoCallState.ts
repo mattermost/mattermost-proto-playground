@@ -534,6 +534,11 @@ export function useMobileVideoCallState() {
       setExternalEnabled: (externalEnabled: boolean) =>
         setState((s) => ({ ...s, externalEnabled })),
 
+      setSelfSpeaking: (selfSpeaking: boolean) =>
+        setState((s) => ({ ...s, selfSpeaking })),
+
+      setSharing: (sharing: boolean) => setState((s) => ({ ...s, sharing })),
+
       removeParticipant: (id: string) =>
         setState((s) => ({
           ...s,

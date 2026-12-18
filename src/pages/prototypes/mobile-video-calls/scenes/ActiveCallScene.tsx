@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { useVoiceActivity } from '../../video-calls/hooks/useVoiceActivity';
 import MobileModalStage from '@/components/layout/MobileModalStage';
 import { useCallTimer } from '../../video-calls/hooks/useCallTimer';
 import { useMobileVideoCall } from '../mobileVideoCallContext';
@@ -33,6 +34,20 @@ const REACTION_MS = 2500;
 // Tiles never extend behind the OS status bar or home indicator.
 const SAFE_TOP = 62;
 const SAFE_BOTTOM = 34;
+// Extra breathing room below the last tile (--spacing-m = 16px).
+const STAGE_BOTTOM_PAD = 16;
+
+/** Listens to the mic stream and updates self-speaking state in real time. */
+function SelfVoiceActivity() {
+  const { state, actions, selfCamera } = useMobileVideoCall();
+  const enabled = state.phase === 'active' && state.media.micOn;
+  useVoiceActivity({
+    stream: selfCamera.stream,
+    enabled: enabled && !!selfCamera.stream,
+    onChange: actions.setSelfSpeaking,
+  });
+  return null;
+}
 
 const byId = (id: string) => ROSTER.find((p) => p.id === id) ?? ROSTER[0];
 
@@ -168,6 +183,7 @@ export default function ActiveCallScene() {
 
   return (
     <MobileModalStage open={settingsOpen} modal={settingsModal}>
+      <SelfVoiceActivity />
       {/* Outer: position:relative container; click on empty area toggles HUD */}
       <div
         className={styles['active-call']}
@@ -181,7 +197,8 @@ export default function ActiveCallScene() {
           className={styles['active-call__stage']}
           style={{
             paddingTop: hudVisible ? insets.top : SAFE_TOP,
-            paddingBottom: hudVisible ? insets.bottom : SAFE_BOTTOM,
+            paddingBottom:
+              (hudVisible ? insets.bottom : SAFE_BOTTOM) + STAGE_BOTTOM_PAD,
           }}
         >
           {isAudioOnly ? (
@@ -222,7 +239,6 @@ export default function ActiveCallScene() {
             view={view === 'grid' ? 'grid' : 'speaker'}
             showViewToggle={!isAudioOnly && participants.length >= 2}
             onBack={() => actions.setSurface('minimized')}
-            onMinimize={() => actions.setSurface('minimized')}
             onFlipCamera={() =>
               actions.setCameraFacing(
                 cameraFacing === 'front' ? 'back' : 'front',
@@ -235,15 +251,20 @@ export default function ActiveCallScene() {
           />
         </div>
 
-        {/* Reaction burst */}
+        {/* Reaction burst — bounded to the tile area, above controls */}
         {burst && (
-          <MobileReactionBurst emoji={burst.emoji} burstKey={burst.key} />
+          <MobileReactionBurst
+            emoji={burst.emoji}
+            burstKey={burst.key}
+            bottomOffset={hudVisible ? insets.bottom : SAFE_BOTTOM}
+          />
         )}
 
-        {/* Notices */}
+        {/* Notices — positioned above the controls bar, slide with HUD */}
         <MobileCallNotices
           notices={noticeItems}
           onDismiss={actions.dismissNotice}
+          bottomOffset={hudVisible ? insets.bottom : SAFE_BOTTOM}
         />
 
         {/* HUD controls — absolute overlay, slides down on hide */}
@@ -315,6 +336,10 @@ export default function ActiveCallScene() {
           onToggleHand={actions.toggleHand}
           onToggleRecording={() => actions.setRecording(!recording)}
           onOpenChat={() => actions.setActiveSheet('chat')}
+          onShareScreen={() => {
+            actions.setSharing(true);
+            closeSheet();
+          }}
           onOpenInfo={() => actions.setActiveSheet('info')}
           onOpenSettings={() => {
             closeSheet();

@@ -1,17 +1,20 @@
 .call-notices {
   position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  padding: var(--spacing-xs) var(--spacing-s);
+  bottom: 0; // overridden via inline style from parent
+  left: var(--spacing-m, 16px);
+  right: var(--spacing-m, 16px);
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xs);
   align-items: flex-start;
   pointer-events: none;
   z-index: 5;
 
   > * {
     pointer-events: auto;
+  }
+
+  // Slide with the controls bar when HUD hides/shows.
+  @media (prefers-reduced-motion: no-preference) {
+    transition: bottom 300ms cubic-bezier(0.25, 0, 0, 1);
   }
 }

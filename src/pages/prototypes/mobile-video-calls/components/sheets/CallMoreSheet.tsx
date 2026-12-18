@@ -29,6 +29,7 @@ interface CallMoreSheetProps {
   onToggleHand: () => void;
   onToggleRecording: () => void;
   onOpenChat: () => void;
+  onShareScreen: () => void;
   onOpenInfo: () => void;
   onOpenSettings: () => void;
   onExternalEnabledChange: (v: boolean) => void;
@@ -46,6 +47,7 @@ export default function CallMoreSheet({
   onToggleHand,
   onToggleRecording,
   onOpenChat,
+  onShareScreen,
   onOpenInfo,
   onOpenSettings,
   onExternalEnabledChange,
@@ -98,10 +100,11 @@ export default function CallMoreSheet({
       />
       <MobileMenuItem
         label="Share screen"
-        secondaryLabel="Not available on mobile"
-        secondaryLabelPosition="below"
         leadingVisual={<Icon glyph={<MonitorShareIcon />} size="20" />}
-        disabled
+        onClick={() => {
+          onShareScreen();
+          onClose();
+        }}
       />
       <MobileMenuItem
         label="Call info"

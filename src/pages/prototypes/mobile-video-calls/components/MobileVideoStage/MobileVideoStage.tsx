@@ -140,12 +140,15 @@ function PhoneGridStage({
             />
           )}
           {self && (
-            <MobileSelfViewPip
-              self={self}
-              clips={clips}
-              selfCamera={selfCamera}
-              defaultCorner="bottom-right"
-            />
+            // Stop click/drag on the PiP from bubbling to the HUD-toggle handler.
+            <div onClick={(e) => e.stopPropagation()}>
+              <MobileSelfViewPip
+                self={self}
+                clips={clips}
+                selfCamera={selfCamera}
+                defaultCorner="bottom-right"
+              />
+            </div>
           )}
         </div>
       );
@@ -193,12 +196,14 @@ function PhoneGridStage({
               />
             )}
             {self && featured !== self && (
-              <MobileSelfViewPip
-                self={self}
-                clips={clips}
-                selfCamera={selfCamera}
-                defaultCorner="bottom-right"
-              />
+              <div onClick={(e) => e.stopPropagation()}>
+                <MobileSelfViewPip
+                  self={self}
+                  clips={clips}
+                  selfCamera={selfCamera}
+                  defaultCorner="bottom-right"
+                />
+              </div>
             )}
           </div>
           <div className={styles['stage__strip']}>

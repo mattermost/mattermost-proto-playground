@@ -138,4 +138,34 @@
   &__leave-btn {
     background: #d24b4e !important;
   }
+
+  // Visible tab sticking out from the screen edge when the widget is stashed.
+  &__stash-handle {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 48px;
+    background: rgba(255, 255, 255, 0.12);
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.8);
+    cursor: pointer;
+    z-index: 10;
+    pointer-events: auto;
+
+    &--left {
+      right: 0;
+    }
+
+    &--right {
+      left: 0;
+    }
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+  }
 }

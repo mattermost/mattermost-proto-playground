@@ -1,6 +1,8 @@
 import { useCallback, useRef, useState } from 'react';
 import { Icon } from '@mattermost/compass-ui/components/icon';
 import { IconButton } from '@mattermost/compass-ui/components/icon-button';
+import ChevronLeftIcon from '@mattermost/compass-icons/components/chevron-left';
+import ChevronRightIcon from '@mattermost/compass-icons/components/chevron-right';
 import PhoneHangupIcon from '@mattermost/compass-icons/components/phone-hangup';
 import MicrophoneIcon from '@mattermost/compass-icons/components/microphone';
 import MicrophoneOffIcon from '@mattermost/compass-icons/components/microphone-off';
@@ -20,7 +22,6 @@ export interface MobileCallWidgetProps {
   callStartedAt: number | null;
   remoteParticipantName?: string;
   remoteAvatarSrc?: string;
-  /** Looping remote clip to show in the video widget background. */
   remoteClipSrc?: string;
   remoteClipPoster?: string;
   defaultCorner?: WidgetCorner;
@@ -32,6 +33,10 @@ export interface MobileCallWidgetProps {
 
 const DRAG_THRESHOLD = 8;
 const SNAP_GAP = 12;
+/** Width of the visible tab when the widget is stashed off-screen. */
+const STASH_TAB = 32;
+/** How far past the edge the widget's center must travel to trigger a stash. */
+const STASH_TRIGGER_RATIO = 0.25;
 
 export default function MobileCallWidget({
   mode,
@@ -52,6 +57,8 @@ export default function MobileCallWidget({
   const [corner, setCorner] = useState<WidgetCorner>(defaultCorner);
   const [translate, setTranslate] = useState({ x: 0, y: 0 });
   const [snapping, setSnapping] = useState(false);
+  const [stashed, setStashed] = useState(false);
+  const [stashSide, setStashSide] = useState<'left' | 'right' | null>(null);
 
   const ref = useRef<HTMLDivElement>(null);
   const drag = useRef({
@@ -61,13 +68,15 @@ export default function MobileCallWidget({
     startX: 0,
     startY: 0,
   });
+  // Set true when a real drag completes; suppresses the stray click on the
+  // expand button that the browser fires after pointerup.
+  const suppressExpand = useRef(false);
 
   const handlePointerDown = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
-      // Don't start drag tracking when clicking a control
-      if ((e.target as HTMLElement).closest(`.${styles['widget__controls']}`)) {
-        return;
-      }
+      const target = e.target as HTMLElement;
+      if (target.closest(`.${styles['widget__controls']}`)) return;
+      if (target.closest(`.${styles['widget__stash-handle']}`)) return;
       drag.current = {
         active: true,
         dx: 0,
@@ -102,9 +111,15 @@ export default function MobileCallWidget({
 
     if (dist < DRAG_THRESHOLD) {
       setTranslate({ x: 0, y: 0 });
-      onExpand?.();
+      // Tap — let the expand button's onClick handle it; do not call onExpand here.
       return;
     }
+
+    // Real drag: suppress the stray click that fires on the expand button.
+    suppressExpand.current = true;
+    setTimeout(() => {
+      suppressExpand.current = false;
+    }, 0);
 
     const el = ref.current;
     const container = el?.closest(
@@ -123,21 +138,60 @@ export default function MobileCallWidget({
     const cW = cRect.width;
     const cH = cRect.height;
 
-    // Current top-left in container coords (accounting for active translate)
     const currentLeft = elRect.left - cRect.left;
     const currentTop = elRect.top - cRect.top;
+    const centerX = currentLeft + wW / 2;
 
-    // Center determines nearest corner
-    const isLeft = currentLeft + wW / 2 < cW / 2;
+    // Check if the widget's center has gone past either edge → stash.
+    const stashOffset = wW * STASH_TRIGGER_RATIO;
+    if (centerX < -stashOffset) {
+      // Stash left: slide all but STASH_TAB px off the left edge.
+      const isTop = currentTop + wH / 2 < cH / 2;
+      const newCorner: WidgetCorner = isTop ? 'top-left' : 'bottom-left';
+      const compensateX = currentLeft - SNAP_GAP;
+      const compensateY = currentTop - (isTop ? SNAP_GAP : cH - wH - SNAP_GAP);
+      setSnapping(false);
+      setStashed(true);
+      setStashSide('left');
+      setCorner(newCorner);
+      setTranslate({ x: compensateX, y: compensateY });
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setSnapping(true);
+          setTranslate({ x: -(wW - STASH_TAB + SNAP_GAP), y: 0 });
+        });
+      });
+      return;
+    }
+
+    if (centerX > cW + stashOffset) {
+      // Stash right: slide all but STASH_TAB px off the right edge.
+      const isTop = currentTop + wH / 2 < cH / 2;
+      const newCorner: WidgetCorner = isTop ? 'top-right' : 'bottom-right';
+      const compensateX = currentLeft - (cW - wW - SNAP_GAP);
+      const compensateY = currentTop - (isTop ? SNAP_GAP : cH - wH - SNAP_GAP);
+      setSnapping(false);
+      setStashed(true);
+      setStashSide('right');
+      setCorner(newCorner);
+      setTranslate({ x: compensateX, y: compensateY });
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setSnapping(true);
+          setTranslate({ x: wW - STASH_TAB + SNAP_GAP, y: 0 });
+        });
+      });
+      return;
+    }
+
+    // Normal corner snap.
+    const isLeft = centerX < cW / 2;
     const isTop = currentTop + wH / 2 < cH / 2;
     const newCorner =
       `${isTop ? 'top' : 'bottom'}-${isLeft ? 'left' : 'right'}` as WidgetCorner;
 
-    // Widget top-left position at target corner
     const targetLeft = isLeft ? SNAP_GAP : cW - wW - SNAP_GAP;
     const targetTop = isTop ? SNAP_GAP : cH - wH - SNAP_GAP;
-
-    // Set corner (jumps position) with compensation translate to keep widget in place
     const compensateX = currentLeft - targetLeft;
     const compensateY = currentTop - targetTop;
 
@@ -145,18 +199,29 @@ export default function MobileCallWidget({
     setCorner(newCorner);
     setTranslate({ x: compensateX, y: compensateY });
 
-    // Next frame: enable transition, animate translate to 0
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         setSnapping(true);
         setTranslate({ x: 0, y: 0 });
       });
     });
-  }, [onExpand]);
+  }, []);
 
   const handlePointerCancel = useCallback(() => {
     drag.current.active = false;
     setTranslate({ x: 0, y: 0 });
+  }, []);
+
+  const unstash = useCallback(() => {
+    // translate is currently at stash offset; spring back to the corner (0,0).
+    setStashed(false);
+    setStashSide(null);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        setSnapping(true);
+        setTranslate({ x: 0, y: 0 });
+      });
+    });
   }, []);
 
   const isAudio = mode === 'audio' || mode === 'phone';
@@ -186,7 +251,10 @@ export default function MobileCallWidget({
       <button
         type="button"
         className={styles['widget__expand']}
-        onClick={onExpand}
+        onClick={() => {
+          if (suppressExpand.current) return;
+          onExpand?.();
+        }}
         aria-label="Expand call"
       />
 
@@ -272,6 +340,29 @@ export default function MobileCallWidget({
           ].join(' ')}
         />
       </div>
+
+      {/* Edge stash handle — tap to restore */}
+      {stashed && stashSide && (
+        <button
+          type="button"
+          className={[
+            styles['widget__stash-handle'],
+            styles[`widget__stash-handle--${stashSide}`],
+          ].join(' ')}
+          onClick={(e) => {
+            e.stopPropagation();
+            unstash();
+          }}
+          aria-label="Restore call widget"
+        >
+          <Icon
+            glyph={
+              stashSide === 'left' ? <ChevronRightIcon /> : <ChevronLeftIcon />
+            }
+            size="16"
+          />
+        </button>
+      )}
     </div>
   );
 }
