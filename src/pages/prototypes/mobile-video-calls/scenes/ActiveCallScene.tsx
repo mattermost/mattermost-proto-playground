@@ -154,19 +154,13 @@ export default function ActiveCallScene() {
             title={conversationName}
             elapsedLabel={elapsedLabel}
             recording={recording}
-            audioRoute={audioRoute}
             cameraOn={media.cameraOn}
             mode={mode}
-            view={view}
             onMinimize={() => actions.setSurface('minimized')}
             onFlipCamera={() =>
               actions.setCameraFacing(
                 cameraFacing === 'front' ? 'back' : 'front',
               )
-            }
-            onAudioRoute={() => actions.setActiveSheet('devices')}
-            onViewToggle={() =>
-              actions.setView(view === 'grid' ? 'speaker' : 'grid')
             }
             onStopRecording={() => actions.setRecording(false)}
           />
@@ -221,6 +215,7 @@ export default function ActiveCallScene() {
             onCameraToggle={actions.toggleCamera}
             onReactions={() => actions.setActiveSheet('reactions')}
             onMore={() => actions.setActiveSheet('more')}
+            onParticipants={() => actions.setActiveSheet('participants')}
             onLeave={handleLeave}
           />
         </div>

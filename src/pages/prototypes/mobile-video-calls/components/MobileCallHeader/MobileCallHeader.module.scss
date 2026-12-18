@@ -1,58 +1,70 @@
 .call-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: var(--spacing-xs) var(--spacing-s);
-  min-height: 56px;
+  height: 52px;
   box-sizing: border-box;
   flex-shrink: 0;
   position: relative;
   z-index: 2;
 
+  // Left: timer area (fixed 80px)
   &__left {
     display: flex;
     align-items: center;
-    gap: var(--spacing-xs);
-    min-width: 0;
+    gap: var(--spacing-xxs);
+    width: 80px;
+    flex-shrink: 0;
+    padding-left: var(--spacing-m);
   }
 
+  // Center: title (flex:1)
+  &__center {
+    flex: 1 1 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    padding: 0 var(--spacing-xs);
+  }
+
+  // Right: icon buttons (fixed 80px)
   &__right {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     gap: var(--spacing-xxs);
+    width: 80px;
     flex-shrink: 0;
+    padding-right: var(--spacing-xs);
   }
 
-  &__icon-btn {
-    color: rgba(255, 255, 255, 0.72);
-    flex-shrink: 0;
-
-    &:hover,
-    &:focus-visible {
-      color: #fff;
-    }
-  }
-
-  &__info {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
+  &__timer {
+    font-size: var(--font-size-200);
+    line-height: var(--line-height-200);
+    font-weight: var(--font-weight-semibold, 600);
+    color: var(--button-color, #fff);
+    white-space: nowrap;
   }
 
   &__title {
-    font-size: var(--font-size-100);
+    font-size: var(--font-size-200);
+    line-height: var(--line-height-200);
     font-weight: var(--font-weight-semibold, 600);
-    line-height: var(--line-height-100);
-    color: #fff;
+    color: var(--button-color, #fff);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  &__timer {
-    font-size: var(--font-size-75);
-    line-height: var(--line-height-75);
-    color: rgba(255, 255, 255, 0.72);
+  &__icon-btn {
+    opacity: 0.64;
+    color: var(--button-color, #fff);
+    flex-shrink: 0;
+
+    &:hover,
+    &:focus-visible {
+      opacity: 1;
+    }
   }
 
   &__recording {

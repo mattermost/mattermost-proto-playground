@@ -1,55 +1,71 @@
 .controls {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-evenly;
-  padding: var(--spacing-s) var(--spacing-xs) var(--spacing-m);
+  // Figma: rgba(255,255,255,0.08) tinted panel, rounded top corners
+  background: var(--button-color-8, rgba(255, 255, 255, 0.08));
+  border-radius: 20px 20px 0 0;
+  padding: var(--spacing-s) var(--spacing-xs)
+    calc(var(--device-safe-bottom, 34px) + var(--spacing-s));
   flex-shrink: 0;
   position: relative;
   z-index: 2;
 
-  &__btn {
+  &__item {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 4px;
-    min-width: 56px;
-    min-height: 56px;
-    padding: var(--spacing-xs) var(--spacing-s);
-    border: none;
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.12);
-    color: #fff;
-    cursor: pointer;
+    gap: var(--spacing-xs);
     flex: 1;
     max-width: 72px;
-    transition: background var(--duration-quick);
-    box-sizing: border-box;
+  }
+
+  // The circle button itself (icon only)
+  &__btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: filter var(--duration-quick);
 
     &:hover,
     &:focus-visible {
-      background: rgba(255, 255, 255, 0.2);
+      filter: brightness(1.15);
       outline: none;
     }
 
-    &--active {
-      background: rgba(255, 255, 255, 0.24);
+    &--default {
+      background: var(--button-color-12, rgba(255, 255, 255, 0.12));
+      color: #fff;
+    }
+
+    &--mic-on {
+      background: rgba(61, 184, 135, 0.24);
+      color: var(--online-indicator, #3db887);
+    }
+
+    &--cam-on {
+      background: rgba(61, 184, 135, 0.16);
+      color: var(--online-indicator, #3db887);
     }
 
     &--danger {
-      background: var(--error-text, #d24b4e);
-
-      &:hover,
-      &:focus-visible {
-        background: color-mix(in srgb, var(--error-text, #d24b4e) 85%, #fff);
-      }
+      background: var(--dnd-indicator, #d24b4e);
+      color: var(--center-channel-bg, #fff);
     }
   }
 
   &__label {
-    font-size: 11px;
-    line-height: 14px;
-    font-weight: 500;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: var(--font-weight-semibold, 600);
+    color: rgba(255, 255, 255, 0.72);
     white-space: nowrap;
+    text-align: center;
   }
 }

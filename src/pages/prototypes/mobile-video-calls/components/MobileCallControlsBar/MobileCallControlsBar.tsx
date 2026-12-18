@@ -1,9 +1,9 @@
 import { Icon } from '@mattermost/compass-ui/components/icon';
+import AccountMultipleOutlineIcon from '@mattermost/compass-icons/components/account-multiple-outline';
 import CameraIcon from '@mattermost/compass-icons/components/camera-outline';
 import CameraOffIcon from '@mattermost/compass-icons/components/video-off-outline';
 import DotsHorizontalIcon from '@mattermost/compass-icons/components/dots-horizontal';
 import EmoticonHappyOutlineIcon from '@mattermost/compass-icons/components/emoticon-happy-outline';
-import HandRightOutlineIcon from '@mattermost/compass-icons/components/hand-right-outline';
 import MicrophoneIcon from '@mattermost/compass-icons/components/microphone';
 import MicrophoneOffIcon from '@mattermost/compass-icons/components/microphone-off';
 import PhoneHangupIcon from '@mattermost/compass-icons/components/phone-hangup';
@@ -18,38 +18,42 @@ export interface MobileCallControlsBarProps {
   onCameraToggle?: () => void;
   onReactions: () => void;
   onMore: () => void;
+  onParticipants: () => void;
   onLeave: () => void;
 }
 
-function ControlBtn({
-  label,
-  active,
-  danger,
+type BtnVariant = 'default' | 'mic-on' | 'cam-on' | 'danger';
+
+function CtrlBtn({
+  ariaLabel,
+  labelText,
+  variant = 'default',
   onClick,
-  children,
+  icon,
 }: {
-  label: string;
-  active?: boolean;
-  danger?: boolean;
+  ariaLabel: string;
+  labelText: string;
+  variant?: BtnVariant;
   onClick: () => void;
-  children: React.ReactNode;
+  icon: React.ReactNode;
 }) {
   return (
-    <button
-      type="button"
-      className={[
-        styles['controls__btn'],
-        active && styles['controls__btn--active'],
-        danger && styles['controls__btn--danger'],
-      ]
-        .filter(Boolean)
-        .join(' ')}
-      aria-label={label}
-      aria-pressed={active}
-      onClick={onClick}
-    >
-      {children}
-    </button>
+    <div className={styles['controls__item']}>
+      <button
+        type="button"
+        className={[
+          styles['controls__btn'],
+          styles[`controls__btn--${variant}`],
+        ]
+          .filter(Boolean)
+          .join(' ')}
+        aria-label={ariaLabel}
+        onClick={onClick}
+      >
+        {icon}
+      </button>
+      <span className={styles['controls__label']}>{labelText}</span>
+    </div>
   );
 }
 
@@ -62,65 +66,67 @@ export default function MobileCallControlsBar({
   onCameraToggle,
   onReactions,
   onMore,
+  onParticipants,
   onLeave,
 }: MobileCallControlsBarProps) {
   return (
     <div className={styles['controls']}>
-      <ControlBtn
-        label={micOn ? 'Mute' : 'Unmute'}
-        active={!micOn}
+      <CtrlBtn
+        ariaLabel="Leave call"
+        labelText="Leave"
+        variant="danger"
+        onClick={onLeave}
+        icon={<Icon glyph={<PhoneHangupIcon />} size="28" />}
+      />
+
+      <CtrlBtn
+        ariaLabel={micOn ? 'Mute' : 'Unmute'}
+        labelText={micOn ? 'Mute' : 'Unmute'}
+        variant={micOn ? 'mic-on' : 'default'}
         onClick={onMicToggle}
-      >
-        <Icon
-          glyph={micOn ? <MicrophoneIcon /> : <MicrophoneOffIcon />}
-          size="24"
-        />
-        <span className={styles['controls__label']}>
-          {micOn ? 'Mute' : 'Unmute'}
-        </span>
-      </ControlBtn>
+        icon={
+          <Icon
+            glyph={micOn ? <MicrophoneIcon /> : <MicrophoneOffIcon />}
+            size="28"
+          />
+        }
+      />
 
       {mode === 'video' && (
-        <ControlBtn
-          label={cameraOn ? 'Stop camera' : 'Start camera'}
-          active={!cameraOn}
+        <CtrlBtn
+          ariaLabel={cameraOn ? 'Stop camera' : 'Start camera'}
+          labelText={cameraOn ? 'Stop Video' : 'Start Video'}
+          variant={cameraOn ? 'cam-on' : 'default'}
           onClick={onCameraToggle ?? (() => {})}
-        >
-          <Icon
-            glyph={cameraOn ? <CameraIcon /> : <CameraOffIcon />}
-            size="24"
-          />
-          <span className={styles['controls__label']}>
-            {cameraOn ? 'Camera' : 'Camera'}
-          </span>
-        </ControlBtn>
+          icon={
+            <Icon
+              glyph={cameraOn ? <CameraIcon /> : <CameraOffIcon />}
+              size="28"
+            />
+          }
+        />
       )}
 
-      <ControlBtn
-        label={handRaised ? 'Lower hand' : 'Reactions'}
-        active={handRaised}
+      <CtrlBtn
+        ariaLabel={handRaised ? 'Lower hand' : 'React'}
+        labelText="React"
         onClick={onReactions}
-      >
-        <Icon
-          glyph={
-            handRaised ? <HandRightOutlineIcon /> : <EmoticonHappyOutlineIcon />
-          }
-          size="24"
-        />
-        <span className={styles['controls__label']}>
-          {handRaised ? 'Lower' : 'React'}
-        </span>
-      </ControlBtn>
+        icon={<Icon glyph={<EmoticonHappyOutlineIcon />} size="28" />}
+      />
 
-      <ControlBtn label="More options" onClick={onMore}>
-        <Icon glyph={<DotsHorizontalIcon />} size="24" />
-        <span className={styles['controls__label']}>More</span>
-      </ControlBtn>
+      <CtrlBtn
+        ariaLabel="Participants"
+        labelText="People"
+        onClick={onParticipants}
+        icon={<Icon glyph={<AccountMultipleOutlineIcon />} size="28" />}
+      />
 
-      <ControlBtn label="Leave call" danger onClick={onLeave}>
-        <Icon glyph={<PhoneHangupIcon />} size="24" />
-        <span className={styles['controls__label']}>Leave</span>
-      </ControlBtn>
+      <CtrlBtn
+        ariaLabel="More options"
+        labelText="More"
+        onClick={onMore}
+        icon={<Icon glyph={<DotsHorizontalIcon />} size="28" />}
+      />
     </div>
   );
 }

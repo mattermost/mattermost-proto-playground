@@ -130,6 +130,7 @@ export default function ScreenShareViewScene() {
         onCameraToggle={actions.toggleCamera}
         onReactions={() => actions.setActiveSheet('reactions')}
         onMore={() => actions.setActiveSheet('more')}
+        onParticipants={() => actions.setActiveSheet('participants')}
         onLeave={() => actions.leave()}
       />
     </div>

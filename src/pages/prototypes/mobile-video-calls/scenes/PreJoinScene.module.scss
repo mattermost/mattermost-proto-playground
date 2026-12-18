@@ -3,117 +3,178 @@
   flex-direction: column;
   height: 100%;
   min-height: 0;
-  background-color: var(--calls-bg);
+  background-color: var(--calls-bg, #14213e);
   color: #fff;
   overflow: hidden;
 }
 
-// ---- Phone layout (single column) ----
+// ---- Phone layout ----
 
 .pre-join__topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  /* Push below Dynamic Island / status bar */
-  padding: calc(var(--device-safe-top, 62px) + var(--spacing-xxs))
-    var(--spacing-s) var(--spacing-xs);
+  padding: calc(var(--device-safe-top, 62px) + 2px) var(--spacing-xs) 0;
+  height: 44px;
+  box-sizing: content-box;
   flex-shrink: 0;
 }
 
-.pre-join__title {
-  font-size: var(--font-size-200);
-  line-height: var(--line-height-200);
-  font-weight: var(--font-weight-semibold);
-  color: #fff;
-  text-align: center;
-  flex: 1;
-}
-
-.pre-join__preview {
-  flex: 1 1 auto;
-  min-height: 0;
-  position: relative;
-  background-color: rgba(var(--calls-bg-rgb), 0.6);
+.pre-join__nav-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+  width: 40px;
+  height: 40px;
+  padding: var(--spacing-xs);
+  border: none;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+  border-radius: var(--radius-s);
+
+  &:hover,
+  &:focus-visible {
+    background: rgba(255, 255, 255, 0.12);
+    outline: none;
+  }
 }
 
-.pre-join__preview-avatar {
+.pre-join__content {
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-s);
-  opacity: 0.8;
-}
-
-.pre-join__preview-label {
-  font-size: var(--font-size-75);
-  line-height: var(--line-height-75);
-  color: rgba(255, 255, 255, 0.72);
-}
-
-.pre-join__controls {
-  display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--spacing-xl);
-  padding: var(--spacing-m) var(--spacing-l);
-  flex-shrink: 0;
+  padding: var(--spacing-xl) var(--spacing-l) var(--spacing-xl);
+  overflow-y: auto;
 }
 
-.pre-join__control-btn {
+.pre-join__info {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--spacing-xxs);
-  min-width: 56px;
+  gap: var(--spacing-xs);
 }
 
-.pre-join__control-icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
+.pre-join__title {
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: var(--font-weight-semibold, 600);
+  color: #fff;
+  text-align: center;
+  margin: 0;
+}
+
+.pre-join__subtitle {
+  font-size: var(--font-size-200);
+  line-height: var(--line-height-200);
+  color: rgba(255, 255, 255, 0.72);
+  text-align: center;
+  margin: 0;
+}
+
+// Portrait self-view box
+.pre-join__video-box {
+  position: relative;
+  width: 54%;
+  aspect-ratio: 221 / 358;
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
+.pre-join__video-placeholder {
+  position: absolute;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.pre-join__video-name {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  padding: 4px 6px;
+  background: rgba(0, 0, 0, 0.8);
+  border-radius: 0 4px 0 4px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: var(--font-weight-semibold, 600);
   color: #fff;
-  cursor: pointer;
+  white-space: nowrap;
+}
+
+// Quick controls: Mic + Camera circles
+.pre-join__quick-controls {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--spacing-xl);
+  flex-shrink: 0;
+}
+
+.pre-join__quick-control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.pre-join__circle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
   border: none;
-  transition: background-color var(--duration-quick) var(--ease-transition);
+  cursor: pointer;
+  transition: filter var(--duration-quick);
 
-  &:hover {
-    background-color: rgba(255, 255, 255, 0.2);
+  &:hover,
+  &:focus-visible {
+    filter: brightness(1.15);
+    outline: none;
   }
 
-  &--active {
-    background-color: #fff;
-    color: var(--calls-bg);
+  // Mic ON: green 24% tint
+  &--mic-on {
+    background: rgba(61, 184, 135, 0.24);
+    color: var(--online-indicator, #3db887);
   }
 
-  &--muted {
-    background-color: rgba(
-      var(--error-text-color-rgb, var(--color-danger-rgb)),
-      0.72
-    );
+  // Camera ON: green 16% tint
+  &--cam-on {
+    background: rgba(61, 184, 135, 0.16);
+    color: var(--online-indicator, #3db887);
+  }
+
+  // OFF state (muted / camera off)
+  &--off {
+    background: rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.72);
   }
 }
 
-.pre-join__control-label {
-  font-size: var(--font-size-50);
-  line-height: var(--line-height-50);
+.pre-join__quick-label {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: var(--font-weight-semibold, 600);
   color: rgba(255, 255, 255, 0.72);
   white-space: nowrap;
 }
 
-.pre-join__footer {
+.pre-join__cta {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--spacing-s);
-  padding: var(--spacing-m) var(--spacing-l) var(--spacing-xl);
+  padding: var(--spacing-xs) var(--spacing-l)
+    calc(var(--device-safe-bottom, 34px) + var(--spacing-s));
   flex-shrink: 0;
 }
 
@@ -130,11 +191,10 @@
 
 .pre-join__tablet-preview {
   flex: 1 1 auto;
-  position: relative;
-  background-color: rgba(var(--calls-bg-rgb), 0.6);
   display: flex;
   align-items: center;
   justify-content: center;
+  background: rgba(0, 0, 0, 0.3);
 }
 
 .pre-join__tablet-sidebar {
@@ -145,10 +205,20 @@
   padding: var(--spacing-xl) var(--spacing-l);
   gap: var(--spacing-m);
   overflow-y: auto;
+}
+
+.pre-join__tablet-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
 
   .pre-join__title {
     text-align: left;
     font-size: var(--font-size-400);
     line-height: var(--line-height-400);
+  }
+
+  .pre-join__subtitle {
+    text-align: left;
   }
 }

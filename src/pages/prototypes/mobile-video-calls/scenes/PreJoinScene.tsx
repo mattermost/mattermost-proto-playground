@@ -1,71 +1,78 @@
 import { Button } from '@mattermost/compass-ui/components/button';
 import { Icon } from '@mattermost/compass-ui/components/icon';
 import { UserAvatar } from '@mattermost/compass-ui/components/user-avatar';
+import ChevronLeftIcon from '@mattermost/compass-icons/components/chevron-left';
+import DotsHorizontalIcon from '@mattermost/compass-icons/components/dots-horizontal';
 import MicrophoneIcon from '@mattermost/compass-icons/components/microphone';
 import MicrophoneOffIcon from '@mattermost/compass-icons/components/microphone-off';
-import CameraOutlineIcon from '@mattermost/compass-icons/components/camera-outline';
+import PhoneOutlineIcon from '@mattermost/compass-icons/components/phone-outline';
 import VideoOutlineIcon from '@mattermost/compass-icons/components/video-outline';
 import VideoOffOutlineIcon from '@mattermost/compass-icons/components/video-off-outline';
-import HeadphonesIcon from '@mattermost/compass-icons/components/headphones';
 import CloseIcon from '@mattermost/compass-icons/components/close';
 import { useMobileVideoCall } from '../mobileVideoCallContext';
-import { CHANNEL_NAME, DM_PEER_ID, ROSTER } from '../mobileVideoCallsData';
+import {
+  CHANNEL_NAME,
+  DM_PEER_ID,
+  ROSTER,
+  SELF_ID,
+} from '../mobileVideoCallsData';
 import styles from './PreJoinScene.module.scss';
 
 const byId = (id: string) => ROSTER.find((p) => p.id === id) ?? ROSTER[0];
 
 export default function PreJoinScene() {
   const { state, actions } = useMobileVideoCall();
-  const { formFactor, mode, media, joinMode, callContext, audioRoute } = state;
+  const { formFactor, mode, media, joinMode, callContext } = state;
   const isTablet = formFactor === 'tablet';
 
   const peer = byId(DM_PEER_ID);
+  const self = byId(SELF_ID);
+  const selfFirstName = self.name.split(' ')[0];
+
   const title =
     joinMode === 'join-group'
-      ? `Join call`
+      ? 'Join call'
       : callContext === 'dm'
         ? `Call ${peer.name}`
         : callContext === 'channel'
           ? `Start call in #${CHANNEL_NAME}`
-          : `Start group call`;
+          : 'Start group call';
 
   const ctaLabel = joinMode === 'join-group' ? 'Join call' : 'Start call';
 
   function handleStart() {
-    if (joinMode === 'join-group') {
-      actions.startCall();
-    } else if (callContext === 'dm') {
-      actions.startCall({ audioOnly: mode !== 'video' });
-    } else {
-      actions.startCall({ audioOnly: mode !== 'video' });
-    }
+    actions.startCall({ audioOnly: mode !== 'video' });
   }
 
-  const audioRouteLabel: Record<string, string> = {
-    speaker: 'Speaker',
-    earpiece: 'iPhone',
-    bluetooth: 'AirPods',
-    headset: 'Headset',
-  };
+  // ---- Shared sub-elements ----
 
-  const previewContent = (
-    <div className={styles['pre-join__preview-avatar']}>
-      <UserAvatar alt="Leonard Riley" size={isTablet ? '96' : '80'} />
-      <span className={styles['pre-join__preview-label']}>
-        {media.cameraOn && mode === 'video' ? 'Camera on' : 'Camera off'}
-      </span>
+  const peerAvatar = (
+    <UserAvatar
+      src={callContext === 'dm' ? peer.avatarSrc : undefined}
+      alt={callContext === 'dm' ? peer.name : 'Group'}
+      size="48"
+    />
+  );
+
+  const videoBox = (
+    <div className={styles['pre-join__video-box']}>
+      <div className={styles['pre-join__video-placeholder']}>
+        <UserAvatar src={self.avatarSrc} alt={self.name} size="80" />
+      </div>
+      <div className={styles['pre-join__video-name']}>{selfFirstName}</div>
     </div>
   );
 
-  const controlRow = (
-    <div className={styles['pre-join__controls']}>
-      {/* Mic */}
-      <div className={styles['pre-join__control-btn']}>
+  const quickControls = (
+    <div className={styles['pre-join__quick-controls']}>
+      <div className={styles['pre-join__quick-control']}>
         <button
           type="button"
           className={[
-            styles['pre-join__control-icon'],
-            !media.micOn && styles['pre-join__control-icon--muted'],
+            styles['pre-join__circle-btn'],
+            media.micOn
+              ? styles['pre-join__circle-btn--mic-on']
+              : styles['pre-join__circle-btn--off'],
           ]
             .filter(Boolean)
             .join(' ')}
@@ -74,22 +81,23 @@ export default function PreJoinScene() {
         >
           <Icon
             glyph={media.micOn ? <MicrophoneIcon /> : <MicrophoneOffIcon />}
-            size="24"
+            size="28"
           />
         </button>
-        <span className={styles['pre-join__control-label']}>
-          {media.micOn ? 'Mic on' : 'Muted'}
+        <span className={styles['pre-join__quick-label']}>
+          {media.micOn ? 'Mute' : 'Unmute'}
         </span>
       </div>
 
-      {/* Camera (video mode only) */}
       {mode === 'video' && (
-        <div className={styles['pre-join__control-btn']}>
+        <div className={styles['pre-join__quick-control']}>
           <button
             type="button"
             className={[
-              styles['pre-join__control-icon'],
-              media.cameraOn && styles['pre-join__control-icon--active'],
+              styles['pre-join__circle-btn'],
+              media.cameraOn
+                ? styles['pre-join__circle-btn--cam-on']
+                : styles['pre-join__circle-btn--off'],
             ]
               .filter(Boolean)
               .join(' ')}
@@ -100,47 +108,18 @@ export default function PreJoinScene() {
               glyph={
                 media.cameraOn ? <VideoOutlineIcon /> : <VideoOffOutlineIcon />
               }
-              size="24"
+              size="28"
             />
           </button>
-          <span className={styles['pre-join__control-label']}>
-            {media.cameraOn ? 'Camera on' : 'Camera off'}
+          <span className={styles['pre-join__quick-label']}>
+            {media.cameraOn ? 'Stop Video' : 'Start Video'}
           </span>
         </div>
       )}
-
-      {/* Audio route */}
-      <div className={styles['pre-join__control-btn']}>
-        <button
-          type="button"
-          className={styles['pre-join__control-icon']}
-          aria-label="Audio output"
-          onClick={() =>
-            actions.setAudioRoute(
-              audioRoute === 'speaker' ? 'earpiece' : 'speaker',
-            )
-          }
-        >
-          <Icon
-            glyph={
-              audioRoute === 'bluetooth' ? (
-                <HeadphonesIcon />
-              ) : audioRoute === 'earpiece' ? (
-                <CameraOutlineIcon />
-              ) : (
-                <HeadphonesIcon />
-              )
-            }
-            size="24"
-          />
-        </button>
-        <span className={styles['pre-join__control-label']}>
-          {audioRouteLabel[audioRoute] ?? 'Speaker'}
-        </span>
-      </div>
     </div>
   );
 
+  // ---- Tablet layout ----
   if (isTablet) {
     return (
       <div
@@ -148,15 +127,20 @@ export default function PreJoinScene() {
           .filter(Boolean)
           .join(' ')}
       >
-        <div className={styles['pre-join__tablet-preview']}>
-          {previewContent}
-        </div>
+        <div className={styles['pre-join__tablet-preview']}>{videoBox}</div>
         <div className={styles['pre-join__tablet-sidebar']}>
-          <span className={styles['pre-join__title']}>{title}</span>
-          {controlRow}
+          <div className={styles['pre-join__tablet-info']}>
+            {peerAvatar}
+            <span className={styles['pre-join__title']}>{title}</span>
+            <span className={styles['pre-join__subtitle']}>
+              Check your camera and microphone first.
+            </span>
+          </div>
+          {quickControls}
           <Button
             emphasis="primary"
             size="large"
+            leadingIcon={<Icon glyph={<PhoneOutlineIcon />} size="20" />}
             className={styles['pre-join__join-btn']}
             onClick={handleStart}
           >
@@ -165,6 +149,7 @@ export default function PreJoinScene() {
           <Button
             emphasis="tertiary"
             size="medium"
+            leadingIcon={<Icon glyph={<CloseIcon />} size="16" />}
             onClick={actions.cancelCall}
           >
             Cancel
@@ -174,30 +159,47 @@ export default function PreJoinScene() {
     );
   }
 
+  // ---- Phone layout ----
   return (
     <div className={styles['pre-join']}>
       <div className={styles['pre-join__topbar']}>
-        <Button
-          emphasis="tertiary"
-          size="small"
-          leadingIcon={<Icon glyph={<CloseIcon />} />}
-          style={{ color: '#fff' } as React.CSSProperties}
+        <button
+          type="button"
+          className={styles['pre-join__nav-btn']}
+          aria-label="Go back"
           onClick={actions.cancelCall}
         >
-          Cancel
-        </Button>
-        <span className={styles['pre-join__title']}>{title}</span>
-        <div style={{ width: 72 }} />
+          <Icon glyph={<ChevronLeftIcon />} size="24" />
+        </button>
+        <button
+          type="button"
+          className={styles['pre-join__nav-btn']}
+          aria-label="More options"
+          onClick={() => actions.setSettingsOpen(true)}
+        >
+          <Icon glyph={<DotsHorizontalIcon />} size="24" />
+        </button>
       </div>
 
-      <div className={styles['pre-join__preview']}>{previewContent}</div>
+      <div className={styles['pre-join__content']}>
+        <div className={styles['pre-join__info']}>
+          {peerAvatar}
+          <h1 className={styles['pre-join__title']}>{title}</h1>
+          <p className={styles['pre-join__subtitle']}>
+            Check your camera and microphone first.
+          </p>
+        </div>
 
-      {controlRow}
+        {videoBox}
 
-      <div className={styles['pre-join__footer']}>
+        {quickControls}
+      </div>
+
+      <div className={styles['pre-join__cta']}>
         <Button
           emphasis="primary"
           size="large"
+          leadingIcon={<Icon glyph={<PhoneOutlineIcon />} size="20" />}
           className={styles['pre-join__join-btn']}
           onClick={handleStart}
         >
