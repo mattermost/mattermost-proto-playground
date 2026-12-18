@@ -51,7 +51,11 @@ export default function MobileChannelCallBanner({
       <div className={styles['call-banner__right']}>
         {participants.length > 0 && (
           <UserAvatarGroup
-            avatars={participants.map((p) => ({ name: p.name, src: p.src }))}
+            avatars={participants.map((p) => ({
+              key: p.name,
+              name: p.name,
+              src: p.src,
+            }))}
             size="24"
             max={3}
             className={styles['call-banner__avatars']}

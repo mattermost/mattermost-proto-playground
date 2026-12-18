@@ -426,6 +426,9 @@ export function useMobileVideoCallState() {
       setFormFactor: (formFactor: DeviceFormFactor) =>
         setState((s) => ({ ...s, formFactor })),
 
+      setTileActionTarget: (tileActionTargetId: string | null) =>
+        setState((s) => ({ ...s, tileActionTargetId })),
+
       setActiveSheet: (activeSheet: MobileSheet) =>
         setState((s) => ({ ...s, activeSheet })),
 
@@ -501,6 +504,33 @@ export function useMobileVideoCallState() {
 
       setPinned: (pinnedId: string | null) =>
         setState((s) => (s.pinnedId === pinnedId ? s : { ...s, pinnedId })),
+
+      setRecording: (recording: boolean) =>
+        setState((s) => ({
+          ...s,
+          recording,
+          recordingsMade: recording ? s.recordingsMade : s.recordingsMade,
+        })),
+
+      setExternalEnabled: (externalEnabled: boolean) =>
+        setState((s) => ({ ...s, externalEnabled })),
+
+      removeParticipant: (id: string) =>
+        setState((s) => ({
+          ...s,
+          removedIds: s.removedIds.includes(id)
+            ? s.removedIds
+            : [...s.removedIds, id],
+        })),
+
+      muteParticipant: (id: string) =>
+        setState((s) => ({
+          ...s,
+          overrides: {
+            ...s.overrides,
+            [id]: { ...s.overrides[id], muted: true },
+          },
+        })),
 
       setRemoteScreenShare: (remoteScreenShare: boolean) =>
         setState((s) => ({ ...s, remoteScreenShare })),

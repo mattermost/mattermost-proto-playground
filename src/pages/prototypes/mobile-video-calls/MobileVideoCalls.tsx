@@ -27,6 +27,10 @@ import CallingScene from './scenes/CallingScene';
 import IncomingCallScene from './scenes/IncomingCallScene';
 import JoiningScene from './scenes/JoiningScene';
 import ActiveCallScene from './scenes/ActiveCallScene';
+import ScreenShareViewScene from './scenes/ScreenShareViewScene';
+import MobileCallWidget from './components/MobileCallWidget/MobileCallWidget';
+import MobileCrossAppPip from './components/MobileCrossAppPip/MobileCrossAppPip';
+import { ROSTER, DM_PEER_ID } from './mobileVideoCallsData';
 import styles from './MobileVideoCalls.module.scss';
 
 function frameOuterSize(formFactor: 'phone' | 'tablet') {
@@ -75,8 +79,18 @@ function useScaleToFit(formFactor: 'phone' | 'tablet') {
 export default function MobileVideoCalls() {
   const { setCenterSlot, setStartSlot } = usePrototypeChrome();
   const { state, participants, actions } = useMobileVideoCallState();
-  const { callContext, phase, surface, count, mode, formFactor, navScreen } =
-    state;
+  const {
+    callContext,
+    phase,
+    surface,
+    count,
+    mode,
+    formFactor,
+    navScreen,
+    sharing,
+    media,
+    callStartedAt,
+  } = state;
 
   const { wrapperRef, scale } = useScaleToFit(formFactor);
 
@@ -176,7 +190,11 @@ export default function MobileVideoCalls() {
 
   const showCallOverlay =
     phase !== 'idle' && phase !== 'ongoing' && surface === 'full-screen';
+  const showWidget = phase === 'active' && surface === 'minimized';
+  const showCrossAppPip = phase === 'active' && surface === 'cross-app-pip';
   const channelOpen = navScreen === 'channel';
+
+  const dmPeer = ROSTER.find((p) => p.id === DM_PEER_ID);
   const isTablet = formFactor === 'tablet';
 
   const { w: outerW, h: outerH } = frameOuterSize(formFactor);
@@ -238,8 +256,34 @@ export default function MobileVideoCalls() {
 
               {showCallOverlay && (
                 <div className={styles['mobile-video-calls__call-overlay']}>
-                  <CallOverlayRouter phase={phase} />
+                  <CallOverlayRouter phase={phase} sharing={sharing} />
                 </div>
+              )}
+              {showWidget && (
+                <MobileCallWidget
+                  mode={mode}
+                  micOn={media.micOn}
+                  cameraOn={media.cameraOn}
+                  callStartedAt={callStartedAt}
+                  remoteParticipantName={dmPeer?.name}
+                  remoteAvatarSrc={dmPeer?.avatarSrc}
+                  onExpand={() => actions.setSurface('full-screen')}
+                  onLeave={actions.leave}
+                  onMicToggle={actions.toggleMic}
+                  onCameraToggle={actions.toggleCamera}
+                />
+              )}
+              {showCrossAppPip && (
+                <MobileCrossAppPip
+                  platform="ios"
+                  mode={mode}
+                  micOn={media.micOn}
+                  callStartedAt={callStartedAt}
+                  remoteParticipantName={dmPeer?.name}
+                  onReturnToApp={() => actions.setSurface('full-screen')}
+                  onLeave={actions.leave}
+                  onMicToggle={actions.toggleMic}
+                />
               )}
             </div>
           </DeviceFrame>
@@ -249,7 +293,13 @@ export default function MobileVideoCalls() {
   );
 }
 
-function CallOverlayRouter({ phase }: { phase: CallPhase }) {
+function CallOverlayRouter({
+  phase,
+  sharing,
+}: {
+  phase: CallPhase;
+  sharing: boolean;
+}) {
   switch (phase) {
     case 'pre-join':
       return <PreJoinScene />;
@@ -260,7 +310,7 @@ function CallOverlayRouter({ phase }: { phase: CallPhase }) {
     case 'joining':
       return <JoiningScene />;
     case 'active':
-      return <ActiveCallScene />;
+      return sharing ? <ScreenShareViewScene /> : <ActiveCallScene />;
     default:
       return null;
   }

@@ -1,35 +1,325 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import MobileModalStage from '@/components/layout/MobileModalStage';
+import { useCallTimer } from '../../video-calls/hooks/useCallTimer';
 import { useMobileVideoCall } from '../mobileVideoCallContext';
+import { ROSTER, SELF_ID, DM_PEER_ID } from '../mobileVideoCallsData';
+import type { CallNoticeItem } from '../../video-calls/components/CallNotice';
+import MobileCallHeader from '../components/MobileCallHeader/MobileCallHeader';
+import MobileCallControlsBar from '../components/MobileCallControlsBar/MobileCallControlsBar';
+import MobileVideoStage from '../components/MobileVideoStage/MobileVideoStage';
+import MobileAudioRoom from '../components/MobileAudioRoom/MobileAudioRoom';
+import MobileReactionBurst from '../components/MobileReactionBurst/MobileReactionBurst';
+import MobileCallNotices from '../components/MobileCallNotices/MobileCallNotices';
+import IncomingWhileInCallCard from '../components/sheets/IncomingWhileInCallCard';
+import LeaveHostSheet from '../components/sheets/LeaveHostSheet';
+import TileActionSheet from '../components/sheets/TileActionSheet';
+import ReactionsSheet from '../components/sheets/ReactionsSheet';
+import DevicePickerSheet from '../components/sheets/DevicePickerSheet';
+import CallMoreSheet from '../components/sheets/CallMoreSheet';
+import ParticipantsSheet from '../components/sheets/ParticipantsSheet';
+import CallChatSheet from '../components/sheets/CallChatSheet';
+import MobileCallSettingsModal from '../components/sheets/MobileCallSettingsModal';
+import styles from './ActiveCallScene.module.scss';
+
+const AUTO_HIDE_MS = 4000;
+const REACTION_MS = 2500;
+
+const byId = (id: string) => ROSTER.find((p) => p.id === id) ?? ROSTER[0];
 
 export default function ActiveCallScene() {
-  const { state, participants } = useMobileVideoCall();
-  const isTablet = state.formFactor === 'tablet';
+  const { state, participants, actions } = useMobileVideoCall();
+  const {
+    mode,
+    callContext,
+    view,
+    sharing: isSharing,
+    pinnedId,
+    recording,
+    externalEnabled,
+    handRaised,
+    media,
+    audioRoute,
+    cameraFacing,
+    formFactor,
+    activeSheet,
+    settingsOpen,
+    tileActionTargetId,
+    incomingWhileInCall,
+    gridPage,
+    notices,
+    callStartedAt,
+    skipPreJoin,
+    soundOn,
+  } = state;
+
+  const { label: elapsedLabel } = useCallTimer(callStartedAt);
+
+  // HUD auto-hide on tap
+  const [hudVisible, setHudVisible] = useState(true);
+  const hideTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
+  const resetHideTimer = useCallback(() => {
+    clearTimeout(hideTimerRef.current);
+    setHudVisible(true);
+    hideTimerRef.current = setTimeout(() => setHudVisible(false), AUTO_HIDE_MS);
+  }, []);
+  useEffect(() => {
+    resetHideTimer();
+    return () => clearTimeout(hideTimerRef.current);
+  }, [resetHideTimer]);
+
+  // Reaction burst
+  const [burst, setBurst] = useState<{ emoji: string; key: number } | null>(
+    null,
+  );
+  const reactionTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
+  const triggerReaction = useCallback(
+    (emoji: string) => {
+      clearTimeout(reactionTimer.current);
+      setBurst((prev) => ({ emoji, key: (prev?.key ?? 0) + 1 }));
+      actions.pushNotice({ kind: 'reaction', text: emoji, emoji });
+      reactionTimer.current = setTimeout(() => setBurst(null), REACTION_MS);
+    },
+    [actions],
+  );
+
+  // Notices bridge from state
+  const noticeItems: CallNoticeItem[] = notices.map((n) => ({
+    id: n.id,
+    kind: n.kind as CallNoticeItem['kind'],
+    text: n.text,
+    emoji: n.kind === 'reaction' ? n.text : undefined,
+  }));
+
+  const conversationName =
+    callContext === 'dm'
+      ? byId(DM_PEER_ID).name
+      : callContext === 'channel'
+        ? 'UX Design'
+        : ROSTER.slice(1, 3)
+            .map((p) => p.name.split(' ')[0])
+            .join(', ');
+
+  const tileTarget = tileActionTargetId
+    ? ROSTER.find((p) => p.id === tileActionTargetId)
+    : null;
+
+  const incomingCaller = byId(DM_PEER_ID);
+  const isHost = state.callerId === SELF_ID;
+
+  const handleLeave = () => {
+    if (isHost && callContext !== 'dm') {
+      actions.setActiveSheet('leave-host');
+    } else {
+      actions.leave();
+    }
+  };
+
+  const closeSheet = () => actions.setActiveSheet(null);
+
+  const isAudioOnly = mode === 'audio' || mode === 'phone';
+
+  const settingsModal = settingsOpen ? (
+    <MobileCallSettingsModal
+      skipPreJoin={skipPreJoin}
+      cameraOn={media.cameraOn}
+      soundOn={soundOn}
+      onSkipPreJoinChange={actions.setSkipPreJoin}
+      onSoundOnChange={actions.setSoundOn}
+      onClose={() => actions.setSettingsOpen(false)}
+    />
+  ) : null;
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 'var(--spacing-m)',
-        height: '100%',
-        padding: 'var(--spacing-xxl)',
-        boxSizing: 'border-box',
-        backgroundColor: '#1e1e1e',
-        color: '#fff',
-        fontSize: isTablet ? 'var(--font-size-300)' : 'var(--font-size-200)',
-        lineHeight: isTablet
-          ? 'var(--line-height-300)'
-          : 'var(--line-height-200)',
-      }}
-    >
-      <span>Active call — {participants.length} participants</span>
-      <span style={{ opacity: 0.72 }}>
-        {state.mode} mode · {state.view} view
-      </span>
-      <span style={{ opacity: 0.56, fontSize: 'var(--font-size-75)' }}>
-        Full scene built in Phase 2
-      </span>
-    </div>
+    <MobileModalStage open={settingsOpen} modal={settingsModal}>
+      <div
+        className={styles['active-call']}
+        style={{ backgroundColor: '#1a1a1a' }}
+        onClick={resetHideTimer}
+        role="presentation"
+      >
+        {/* HUD: header */}
+        <div
+          className={[
+            styles['active-call__hud'],
+            !hudVisible && styles['active-call__hud--hidden'],
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        >
+          <MobileCallHeader
+            title={conversationName}
+            elapsedLabel={elapsedLabel}
+            recording={recording}
+            audioRoute={audioRoute}
+            cameraOn={media.cameraOn}
+            mode={mode}
+            view={view}
+            onMinimize={() => actions.setSurface('minimized')}
+            onFlipCamera={() =>
+              actions.setCameraFacing(
+                cameraFacing === 'front' ? 'back' : 'front',
+              )
+            }
+            onAudioRoute={() => actions.setActiveSheet('devices')}
+            onViewToggle={() =>
+              actions.setView(view === 'grid' ? 'speaker' : 'grid')
+            }
+            onStopRecording={() => actions.setRecording(false)}
+          />
+        </div>
+
+        {/* Stage */}
+        {isAudioOnly ? (
+          <MobileAudioRoom participants={participants} />
+        ) : (
+          <MobileVideoStage
+            participants={participants}
+            clips={{}}
+            view={view}
+            sharing={isSharing}
+            pinnedId={pinnedId}
+            formFactor={formFactor}
+            page={gridPage}
+            onPageChange={actions.setGridPage}
+            onTileAction={(id) => {
+              actions.setTileActionTarget(id);
+              actions.setActiveSheet('tile-actions');
+            }}
+          />
+        )}
+
+        {/* Reaction burst */}
+        {burst && (
+          <MobileReactionBurst emoji={burst.emoji} burstKey={burst.key} />
+        )}
+
+        {/* Notices */}
+        <MobileCallNotices
+          notices={noticeItems}
+          onDismiss={actions.dismissNotice}
+        />
+
+        {/* HUD: controls */}
+        <div
+          className={[
+            styles['active-call__controls-hud'],
+            !hudVisible && styles['active-call__hud--hidden'],
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        >
+          <MobileCallControlsBar
+            micOn={media.micOn}
+            cameraOn={media.cameraOn}
+            mode={mode}
+            handRaised={handRaised}
+            onMicToggle={actions.toggleMic}
+            onCameraToggle={actions.toggleCamera}
+            onReactions={() => actions.setActiveSheet('reactions')}
+            onMore={() => actions.setActiveSheet('more')}
+            onLeave={handleLeave}
+          />
+        </div>
+
+        {/* Incoming while in call */}
+        {incomingWhileInCall && (
+          <IncomingWhileInCallCard
+            callerName={incomingCaller.name}
+            callerAvatarSrc={incomingCaller.avatarSrc}
+            onDecline={() => actions.setIncomingWhileInCall(false)}
+            onEndAndAccept={() => {
+              actions.setIncomingWhileInCall(false);
+              actions.leave();
+              actions.accept();
+            }}
+          />
+        )}
+
+        {/* Sheets */}
+        <ReactionsSheet
+          open={activeSheet === 'reactions'}
+          handRaised={handRaised}
+          onClose={closeSheet}
+          onReact={triggerReaction}
+          onToggleHand={actions.toggleHand}
+        />
+
+        <DevicePickerSheet
+          open={activeSheet === 'devices'}
+          audioRoute={audioRoute}
+          cameraFacing={cameraFacing}
+          cameraOn={media.cameraOn}
+          mode={mode}
+          onClose={closeSheet}
+          onAudioRoute={actions.setAudioRoute}
+          onCameraFacing={actions.setCameraFacing}
+        />
+
+        <CallMoreSheet
+          open={activeSheet === 'more'}
+          handRaised={handRaised}
+          recording={recording}
+          externalEnabled={externalEnabled}
+          callContext={callContext}
+          onClose={closeSheet}
+          onToggleHand={actions.toggleHand}
+          onToggleRecording={() => actions.setRecording(!recording)}
+          onOpenChat={() => actions.setActiveSheet('chat')}
+          onOpenInfo={() => actions.setActiveSheet('info')}
+          onOpenSettings={() => {
+            closeSheet();
+            actions.setSettingsOpen(true);
+          }}
+          onExternalEnabledChange={actions.setExternalEnabled}
+        />
+
+        <ParticipantsSheet
+          open={activeSheet === 'participants'}
+          participants={participants}
+          selfId={SELF_ID}
+          onClose={closeSheet}
+          onTapParticipant={(id) => {
+            actions.setTileActionTarget(id);
+            closeSheet();
+            actions.setActiveSheet('tile-actions');
+          }}
+        />
+
+        <CallChatSheet
+          open={activeSheet === 'chat'}
+          callStartedAt={callStartedAt}
+          onClose={closeSheet}
+        />
+
+        <TileActionSheet
+          open={activeSheet === 'tile-actions'}
+          participantName={tileTarget?.name ?? ''}
+          isPinned={!!pinnedId && tileTarget?.id === pinnedId}
+          isSelf={tileTarget?.id === SELF_ID}
+          onClose={closeSheet}
+          onPin={() => {
+            actions.setPinned(
+              pinnedId === tileTarget?.id ? null : (tileTarget?.id ?? null),
+            );
+          }}
+          onMute={() => tileTarget && actions.muteParticipant(tileTarget.id)}
+          onMakeHost={() => {}}
+          onRemove={() =>
+            tileTarget && actions.removeParticipant(tileTarget.id)
+          }
+        />
+
+        <LeaveHostSheet
+          open={activeSheet === 'leave-host'}
+          onClose={closeSheet}
+          onEndForEveryone={actions.leave}
+          onLeave={actions.leave}
+        />
+      </div>
+    </MobileModalStage>
   );
 }

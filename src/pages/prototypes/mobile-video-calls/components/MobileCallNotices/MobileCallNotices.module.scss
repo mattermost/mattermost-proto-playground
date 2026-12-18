@@ -1,0 +1,17 @@
+.call-notices {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: var(--spacing-xs) var(--spacing-s);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  align-items: flex-start;
+  pointer-events: none;
+  z-index: 5;
+
+  > * {
+    pointer-events: auto;
+  }
+}

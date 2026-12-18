@@ -1,0 +1,55 @@
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  padding: var(--spacing-s) var(--spacing-xs) var(--spacing-m);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+
+  &__btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 56px;
+    min-height: 56px;
+    padding: var(--spacing-xs) var(--spacing-s);
+    border: none;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    cursor: pointer;
+    flex: 1;
+    max-width: 72px;
+    transition: background var(--duration-quick);
+    box-sizing: border-box;
+
+    &:hover,
+    &:focus-visible {
+      background: rgba(255, 255, 255, 0.2);
+      outline: none;
+    }
+
+    &--active {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    &--danger {
+      background: var(--error-text, #d24b4e);
+
+      &:hover,
+      &:focus-visible {
+        background: color-mix(in srgb, var(--error-text, #d24b4e) 85%, #fff);
+      }
+    }
+  }
+
+  &__label {
+    font-size: 11px;
+    line-height: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+}
