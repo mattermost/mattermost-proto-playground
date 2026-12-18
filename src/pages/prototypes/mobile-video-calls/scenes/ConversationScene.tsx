@@ -7,10 +7,7 @@ import {
   mobileMessageStyles,
   type CallCardProps,
 } from '@mattermost/compass-proto';
-import { Button } from '@mattermost/compass-ui/components/button';
-import { Icon } from '@mattermost/compass-ui/components/icon';
 import { Scrollbar } from '@mattermost/compass-ui/components/scrollbar';
-import PhoneIcon from '@mattermost/compass-icons/components/phone';
 import { MessageSeparator } from '@mattermost/compass-ui/components/message-separator';
 import { avatars } from '@/fixtures/avatarRegistry';
 import { useCallTimer } from '../../video-calls/hooks/useCallTimer';
@@ -143,7 +140,7 @@ function useCallPost(): CallPostModel | null {
       card: {
         state: 'joined',
         title: 'Call started',
-        meta: `just now by ${caller.name}`,
+        meta: 'just now',
         onLeave: actions.leave,
       },
     };
@@ -171,17 +168,7 @@ function useCallPost(): CallPostModel | null {
       card: {
         state: 'ended',
         title: 'Call ended',
-        meta: 'Call declined',
-        trailing: (
-          <Button
-            emphasis="tertiary"
-            size="small"
-            leadingIcon={<Icon glyph={<PhoneIcon />} />}
-            onClick={() => actions.startCall()}
-          >
-            Call back
-          </Button>
-        ),
+        meta: 'No answer',
       },
     };
   }
@@ -206,16 +193,6 @@ function useCallPost(): CallPostModel | null {
         state: 'ended',
         title: 'Call ended',
         meta: 'Missed call',
-        trailing: (
-          <Button
-            emphasis="tertiary"
-            size="small"
-            leadingIcon={<Icon glyph={<PhoneIcon />} />}
-            onClick={() => actions.startCall()}
-          >
-            Call back
-          </Button>
-        ),
       },
     };
   }
