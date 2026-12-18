@@ -84,6 +84,7 @@ function useCallPost(): CallPostModel | null {
           meta: `${when} by ${starter.name}`,
           participants: people(false),
           onJoin: phase === 'ongoing' ? () => actions.startCall() : undefined,
+          joinLabel: 'Join',
         },
       };
     }
@@ -145,7 +146,6 @@ function useCallPost(): CallPostModel | null {
         state: 'joined',
         title: 'Call started',
         meta: `just now by ${caller.name}`,
-        participants: people(true),
         onLeave: actions.leave,
       },
     };
@@ -160,8 +160,8 @@ function useCallPost(): CallPostModel | null {
         title:
           phase === 'incoming' ? 'Incoming call\u2026' : 'Joining call\u2026',
         meta: phase === 'joining' ? 'Connecting\u2026' : undefined,
-        participants: people(false),
         onJoin: phase === 'incoming' ? () => actions.accept() : undefined,
+        joinLabel: 'Join',
       },
     };
   }
