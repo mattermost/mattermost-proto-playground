@@ -16,6 +16,7 @@ import {
   DM_PEER_ID,
   ROSTER,
   SELF_ID,
+  groupChatName,
 } from '../mobileVideoCallsData';
 import styles from './CallingScene.module.scss';
 
@@ -70,18 +71,16 @@ function SelfPreview({
 
 export default function CallingScene() {
   const { state, actions, selfCamera } = useMobileVideoCall();
-  const { mode, callContext, media } = state;
+  const { mode, callContext, media, count } = state;
 
   const peer = byId(DM_PEER_ID);
   const self = byId(SELF_ID);
   const calleeName =
     callContext === 'dm'
       ? peer.name
-      : callContext === 'channel'
-        ? `#${CHANNEL_NAME}`
-        : ROSTER.slice(1, 4)
-            .map((p) => p.name.split(' ')[0])
-            .join(', ');
+      : callContext === 'gm'
+        ? groupChatName(count)
+        : CHANNEL_NAME;
 
   // 6 s demo auto-answer
   useEffect(() => {
@@ -115,11 +114,9 @@ export default function CallingScene() {
       <div className={styles['calling__content']}>
         {/* Peer info */}
         <div className={styles['calling__info']}>
-          <UserAvatar
-            src={callContext === 'dm' ? peer.avatarSrc : undefined}
-            alt={calleeName}
-            size="48"
-          />
+          {callContext === 'dm' && (
+            <UserAvatar src={peer.avatarSrc} alt={peer.name} size="48" />
+          )}
           <h1 className={styles['calling__title']}>
             Calling {calleeName}&hellip;
           </h1>

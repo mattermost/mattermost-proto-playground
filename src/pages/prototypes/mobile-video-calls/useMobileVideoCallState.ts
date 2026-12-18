@@ -660,6 +660,24 @@ export function useMobileVideoCallState() {
           };
         }),
 
+      /**
+       * Confirm the pre-join lobby and advance to the calling / joining phase.
+       * DM: phase → 'calling' (rings the peer).
+       * GM / Channel: phase → 'joining' (brief connecting screen → active).
+       * No-op when not in pre-join.
+       */
+      confirmPreJoin: () =>
+        setState((s) => {
+          if (s.phase !== 'pre-join') return s;
+          const dm = s.callContext === 'dm';
+          return {
+            ...s,
+            ...PER_CALL_RESET,
+            phase: dm ? 'calling' : 'joining',
+            callStartedAt: dm ? null : Date.now(),
+          };
+        }),
+
       /** Accept incoming ring — skips pre-join (open decision: pre-join kept for join-ongoing). */
       accept: (opts?: { audioOnly?: boolean }) =>
         setState((s) => ({

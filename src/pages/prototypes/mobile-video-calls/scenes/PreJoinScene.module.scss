@@ -182,6 +182,9 @@
 
 .pre-join__join-btn {
   width: 100%;
+  // Always green regardless of theme; hover/pressed darken via color-mix (Compass default).
+  --button-bg: var(--online-indicator, #3db887);
+  --button-color: #fff;
 }
 
 // ---- Tablet layout (two columns) ----

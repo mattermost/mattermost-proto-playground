@@ -16,6 +16,7 @@ import {
   DM_PEER_ID,
   ROSTER,
   SELF_ID,
+  groupChatName,
 } from '../mobileVideoCallsData';
 import styles from './PreJoinScene.module.scss';
 
@@ -67,20 +68,19 @@ function SelfPreview({
 
 export default function PreJoinScene() {
   const { state, actions, selfCamera } = useMobileVideoCall();
-  const { formFactor, mode, media, joinMode, callContext } = state;
+  const { formFactor, mode, media, joinMode, callContext, count } = state;
   const isTablet = formFactor === 'tablet';
 
   const peer = byId(DM_PEER_ID);
   const self = byId(SELF_ID);
 
-  // Conversation name: peer name for DM, channel name for channel/group.
-  // Matches the desktop prototype's useConversationName() / titleFor() pattern.
+  // Conversation name: matches desktop useConversationName() / titleFor() pattern.
   const conversationName =
     callContext === 'dm'
       ? peer.name
-      : callContext === 'channel'
-        ? CHANNEL_NAME
-        : peer.name; // group: use first peer's name as placeholder
+      : callContext === 'gm'
+        ? groupChatName(count)
+        : CHANNEL_NAME; // channel
 
   const title =
     joinMode === 'join-group'
@@ -90,18 +90,16 @@ export default function PreJoinScene() {
   const ctaLabel = joinMode === 'join-group' ? 'Join call' : 'Start call';
 
   function handleStart() {
-    actions.startCall({ audioOnly: mode !== 'video' });
+    actions.confirmPreJoin();
   }
 
   // ---- Shared sub-elements ----
 
-  const peerAvatar = (
-    <UserAvatar
-      src={callContext === 'dm' ? peer.avatarSrc : undefined}
-      alt={callContext === 'dm' ? peer.name : 'Group'}
-      size="48"
-    />
-  );
+  // Avatar only shown for 1:1 DM calls (Figma 4078:56432 — GM/Channel have no avatar).
+  const peerAvatar =
+    callContext === 'dm' ? (
+      <UserAvatar src={peer.avatarSrc} alt={peer.name} size="48" />
+    ) : null;
 
   const videoBox = (
     <SelfPreview
