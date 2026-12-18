@@ -238,7 +238,21 @@ export default function ConversationScene() {
     callContext === 'gm' ? 4 : callContext === 'channel' ? 12 : undefined;
 
   const showBanner = phase === 'ongoing' && callContext !== 'dm';
-  const bannerStarter = byId(state.callerId);
+
+  // Use the ongoing call timer for "X mins ago" label
+  const { seconds: bannerElapsedSecs } = useCallTimer(
+    showBanner ? state.ongoingStartedAt : null,
+  );
+  const bannerElapsedMins = Math.floor(bannerElapsedSecs / 60);
+  const bannerElapsedLabel =
+    bannerElapsedMins < 1
+      ? 'just started'
+      : `${bannerElapsedMins} ${bannerElapsedMins === 1 ? 'min' : 'mins'} ago`;
+
+  // First 3 roster members (skipping self) as banner participants
+  const bannerParticipants = ROSTER.filter((p) => p.id !== SELF_ID)
+    .slice(0, 3)
+    .map((p) => ({ name: p.name, src: p.avatarSrc }));
 
   const peer = byId(DM_PEER_ID);
   const sofia = byId('sofia-bauer');
@@ -257,8 +271,8 @@ export default function ConversationScene() {
       {/* Ongoing call banner */}
       {showBanner && (
         <MobileChannelCallBanner
-          callerName={bannerStarter.name}
-          callerAvatarSrc={bannerStarter.avatarSrc}
+          elapsedLabel={bannerElapsedLabel}
+          participants={bannerParticipants}
           onJoin={() => actions.startCall()}
           onDismiss={() => actions.setPhase('idle')}
         />
