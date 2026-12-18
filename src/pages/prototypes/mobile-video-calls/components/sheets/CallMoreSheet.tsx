@@ -1,8 +1,5 @@
-import {
-  MobileBottomSheet,
-  MobileMenuItem,
-  CallInfoPanel,
-} from '@mattermost/compass-proto';
+import { MobileMenuItem, CallInfoPanel } from '@mattermost/compass-proto';
+import CallSheet from './CallSheet';
 import { Icon } from '@mattermost/compass-ui/components/icon';
 import ChatOutlineIcon from '@mattermost/compass-icons/components/message-outline';
 import CogOutlineIcon from '@mattermost/compass-icons/components/cog-outline';
@@ -21,6 +18,7 @@ import styles from './CallMoreSheet.module.scss';
 
 interface CallMoreSheetProps {
   open: boolean;
+  formFactor?: 'phone' | 'tablet';
   handRaised: boolean;
   recording: boolean;
   externalEnabled: boolean;
@@ -36,6 +34,7 @@ interface CallMoreSheetProps {
 
 export default function CallMoreSheet({
   open,
+  formFactor,
   handRaised,
   recording,
   externalEnabled,
@@ -49,7 +48,12 @@ export default function CallMoreSheet({
   onExternalEnabledChange,
 }: CallMoreSheetProps) {
   return (
-    <MobileBottomSheet open={open} onClose={onClose} title="More options">
+    <CallSheet
+      open={open}
+      onClose={onClose}
+      title="More options"
+      formFactor={formFactor}
+    >
       <MobileMenuItem
         label={handRaised ? 'Lower hand' : 'Raise hand'}
         leadingVisual={
@@ -115,6 +119,6 @@ export default function CallMoreSheet({
           />
         </div>
       )}
-    </MobileBottomSheet>
+    </CallSheet>
   );
 }

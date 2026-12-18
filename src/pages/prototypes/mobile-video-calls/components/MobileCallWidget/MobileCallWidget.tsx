@@ -2,12 +2,10 @@ import { useCallback, useRef, useState } from 'react';
 import { Icon } from '@mattermost/compass-ui/components/icon';
 import { IconButton } from '@mattermost/compass-ui/components/icon-button';
 import PhoneHangupIcon from '@mattermost/compass-icons/components/phone-hangup';
-import PhoneInTalkIcon from '@mattermost/compass-icons/components/phone-in-talk';
 import MicrophoneIcon from '@mattermost/compass-icons/components/microphone';
 import MicrophoneOffIcon from '@mattermost/compass-icons/components/microphone-off';
-import CameraIcon from '@mattermost/compass-icons/components/camera-outline';
-import CameraOffIcon from '@mattermost/compass-icons/components/video-off-outline';
-import ChevronRightIcon from '@mattermost/compass-icons/components/chevron-right';
+import VideoOnIcon from '@mattermost/compass-icons/components/video-outline';
+import VideoOffIcon from '@mattermost/compass-icons/components/video-off-outline';
 import { UserAvatar } from '@mattermost/compass-ui/components/user-avatar';
 import { useCallTimer } from '../../../video-calls/hooks/useCallTimer';
 import styles from './MobileCallWidget.module.scss';
@@ -29,8 +27,8 @@ export interface MobileCallWidgetProps {
   onCameraToggle?: () => void;
 }
 
-const SWIPE_THRESHOLD = 60;
-const SNAP_MARGIN = 16;
+const DRAG_THRESHOLD = 8;
+const SNAP_GAP = 12;
 
 export default function MobileCallWidget({
   mode,
@@ -47,109 +45,139 @@ export default function MobileCallWidget({
 }: MobileCallWidgetProps) {
   const { label: timer } = useCallTimer(callStartedAt);
   const [corner, setCorner] = useState<WidgetCorner>(defaultCorner);
-  const [dismissed, setDismissed] = useState(false);
-  const [showPullTab, setShowPullTab] = useState(false);
+  const [translate, setTranslate] = useState({ x: 0, y: 0 });
+  const [snapping, setSnapping] = useState(false);
 
-  const dragRef = useRef({ startX: 0, startY: 0, dragging: false });
-
-  const snapToCorner = useCallback(
-    (x: number, y: number, containerW: number, containerH: number) => {
-      const isLeft = x < containerW / 2;
-      const isTop = y < containerH / 2;
-      setCorner(
-        `${isTop ? 'top' : 'bottom'}-${isLeft ? 'left' : 'right'}` as WidgetCorner,
-      );
-    },
-    [],
-  );
+  const ref = useRef<HTMLDivElement>(null);
+  const drag = useRef({
+    active: false,
+    dx: 0,
+    dy: 0,
+    startX: 0,
+    startY: 0,
+  });
 
   const handlePointerDown = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
-      dragRef.current = {
+      // Don't start drag tracking when clicking a control
+      if ((e.target as HTMLElement).closest(`.${styles['widget__controls']}`)) {
+        return;
+      }
+      drag.current = {
+        active: true,
+        dx: 0,
+        dy: 0,
         startX: e.clientX,
         startY: e.clientY,
-        dragging: true,
       };
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+      setSnapping(false);
     },
     [],
   );
 
-  const handlePointerUp = useCallback(
+  const handlePointerMove = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
-      if (!dragRef.current.dragging) return;
-      dragRef.current.dragging = false;
-      const dx = e.clientX - dragRef.current.startX;
-      const dy = e.clientY - dragRef.current.startY;
-
-      if (Math.abs(dx) > SWIPE_THRESHOLD || Math.abs(dy) > SWIPE_THRESHOLD) {
-        // Swipe off → show pull tab
-        setDismissed(true);
-        setShowPullTab(true);
-        return;
-      }
-
-      const container = (e.currentTarget as HTMLElement).closest(
-        '[data-widget-container]',
-      ) as HTMLElement | null;
-      if (!container) return;
-      const rect = container.getBoundingClientRect();
-      snapToCorner(
-        e.clientX - rect.left,
-        e.clientY - rect.top,
-        rect.width,
-        rect.height,
-      );
+      if (!drag.current.active) return;
+      const dx = e.clientX - drag.current.startX;
+      const dy = e.clientY - drag.current.startY;
+      drag.current.dx = dx;
+      drag.current.dy = dy;
+      setTranslate({ x: dx, y: dy });
     },
-    [snapToCorner],
+    [],
   );
 
-  if (dismissed) {
-    if (!showPullTab) return null;
-    // Pull tab at the right edge
-    const isTop = corner.startsWith('top');
-    return (
-      <div
-        className={[
-          styles['pull-tab'],
-          isTop ? styles['pull-tab--top'] : styles['pull-tab--bottom'],
-        ].join(' ')}
-        style={{
-          top: isTop ? SNAP_MARGIN : undefined,
-          bottom: isTop ? undefined : SNAP_MARGIN,
-        }}
-      >
-        <button
-          type="button"
-          className={styles['pull-tab__btn']}
-          onClick={() => {
-            setDismissed(false);
-            setShowPullTab(false);
-          }}
-          aria-label="Restore call widget"
-        >
-          <Icon glyph={<ChevronRightIcon />} size="20" />
-          <Icon glyph={<PhoneInTalkIcon />} size="20" />
-        </button>
-      </div>
-    );
-  }
+  const handlePointerUp = useCallback(() => {
+    if (!drag.current.active) return;
+    drag.current.active = false;
+
+    const { dx, dy } = drag.current;
+    const dist = Math.hypot(dx, dy);
+
+    if (dist < DRAG_THRESHOLD) {
+      setTranslate({ x: 0, y: 0 });
+      onExpand?.();
+      return;
+    }
+
+    const el = ref.current;
+    const container = el?.closest(
+      '[data-widget-container]',
+    ) as HTMLElement | null;
+
+    if (!el || !container) {
+      setTranslate({ x: 0, y: 0 });
+      return;
+    }
+
+    const elRect = el.getBoundingClientRect();
+    const cRect = container.getBoundingClientRect();
+    const wW = elRect.width;
+    const wH = elRect.height;
+    const cW = cRect.width;
+    const cH = cRect.height;
+
+    // Current top-left in container coords (accounting for active translate)
+    const currentLeft = elRect.left - cRect.left;
+    const currentTop = elRect.top - cRect.top;
+
+    // Center determines nearest corner
+    const isLeft = currentLeft + wW / 2 < cW / 2;
+    const isTop = currentTop + wH / 2 < cH / 2;
+    const newCorner =
+      `${isTop ? 'top' : 'bottom'}-${isLeft ? 'left' : 'right'}` as WidgetCorner;
+
+    // Widget top-left position at target corner
+    const targetLeft = isLeft ? SNAP_GAP : cW - wW - SNAP_GAP;
+    const targetTop = isTop ? SNAP_GAP : cH - wH - SNAP_GAP;
+
+    // Set corner (jumps position) with compensation translate to keep widget in place
+    const compensateX = currentLeft - targetLeft;
+    const compensateY = currentTop - targetTop;
+
+    setSnapping(false);
+    setCorner(newCorner);
+    setTranslate({ x: compensateX, y: compensateY });
+
+    // Next frame: enable transition, animate translate to 0
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        setSnapping(true);
+        setTranslate({ x: 0, y: 0 });
+      });
+    });
+  }, [onExpand]);
+
+  const handlePointerCancel = useCallback(() => {
+    drag.current.active = false;
+    setTranslate({ x: 0, y: 0 });
+  }, []);
 
   const isAudio = mode === 'audio' || mode === 'phone';
 
   return (
     <div
+      ref={ref}
       className={[
         styles['widget'],
         styles[`widget--${corner}`],
         isAudio ? styles['widget--audio'] : styles['widget--video'],
-      ].join(' ')}
-      data-widget-corner={corner}
+        snapping ? styles['widget--snapping'] : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      style={{
+        transform: `translate(${translate.x}px, ${translate.y}px)`,
+        margin: SNAP_GAP,
+      }}
       onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
-      style={{ margin: SNAP_MARGIN }}
+      onPointerCancel={handlePointerCancel}
+      onTransitionEnd={() => setSnapping(false)}
     >
-      {/* Expand tap target */}
+      {/* Transparent expand tap target behind controls */}
       <button
         type="button"
         className={styles['widget__expand']}
@@ -157,7 +185,6 @@ export default function MobileCallWidget({
         aria-label="Expand call"
       />
 
-      {/* Content */}
       {isAudio ? (
         <div className={styles['widget__audio-content']}>
           <UserAvatar
@@ -175,13 +202,11 @@ export default function MobileCallWidget({
         </div>
       ) : (
         <div className={styles['widget__video-content']}>
-          {/* Remote video placeholder */}
           <div className={styles['widget__video-bg']} />
           <div className={styles['widget__timer-overlay']}>{timer}</div>
         </div>
       )}
 
-      {/* Controls */}
       <div className={styles['widget__controls']}>
         <IconButton
           icon={
@@ -202,7 +227,7 @@ export default function MobileCallWidget({
           <IconButton
             icon={
               <Icon
-                glyph={cameraOn ? <CameraIcon /> : <CameraOffIcon />}
+                glyph={cameraOn ? <VideoOnIcon /> : <VideoOffIcon />}
                 size="20"
               />
             }

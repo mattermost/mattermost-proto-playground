@@ -30,7 +30,6 @@ import JoiningScene from './scenes/JoiningScene';
 import ActiveCallScene from './scenes/ActiveCallScene';
 import ScreenShareViewScene from './scenes/ScreenShareViewScene';
 import MobileCallWidget from './components/MobileCallWidget/MobileCallWidget';
-import MobileCrossAppPip from './components/MobileCrossAppPip/MobileCrossAppPip';
 import { ROSTER, DM_PEER_ID } from './mobileVideoCallsData';
 import styles from './MobileVideoCalls.module.scss';
 
@@ -193,7 +192,6 @@ export default function MobileVideoCalls() {
   const showCallOverlay =
     phase !== 'idle' && phase !== 'ongoing' && surface === 'full-screen';
   const showWidget = phase === 'active' && surface === 'minimized';
-  const showCrossAppPip = phase === 'active' && surface === 'cross-app-pip';
   const channelOpen = navScreen === 'channel';
 
   const dmPeer = ROSTER.find((p) => p.id === DM_PEER_ID);
@@ -221,6 +219,7 @@ export default function MobileVideoCalls() {
           >
             <div
               className={styles['mobile-video-calls__app-layer']}
+              data-widget-container
               style={
                 isTablet
                   ? { flexDirection: 'row' }
@@ -273,18 +272,6 @@ export default function MobileVideoCalls() {
                   onLeave={actions.leave}
                   onMicToggle={actions.toggleMic}
                   onCameraToggle={actions.toggleCamera}
-                />
-              )}
-              {showCrossAppPip && (
-                <MobileCrossAppPip
-                  platform="ios"
-                  mode={mode}
-                  micOn={media.micOn}
-                  callStartedAt={callStartedAt}
-                  remoteParticipantName={dmPeer?.name}
-                  onReturnToApp={() => actions.setSurface('full-screen')}
-                  onLeave={actions.leave}
-                  onMicToggle={actions.toggleMic}
                 />
               )}
             </div>

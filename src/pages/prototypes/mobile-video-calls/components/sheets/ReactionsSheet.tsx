@@ -1,4 +1,4 @@
-import { MobileBottomSheet } from '@mattermost/compass-proto';
+import CallSheet from './CallSheet';
 import { Button } from '@mattermost/compass-ui/components/button';
 import { Icon } from '@mattermost/compass-ui/components/icon';
 import HandRightIcon from '@mattermost/compass-icons/components/hand-right';
@@ -8,6 +8,7 @@ import styles from './ReactionsSheet.module.scss';
 
 interface ReactionsSheetProps {
   open: boolean;
+  formFactor?: 'phone' | 'tablet';
   handRaised: boolean;
   onClose: () => void;
   onReact: (emoji: string) => void;
@@ -16,13 +17,19 @@ interface ReactionsSheetProps {
 
 export default function ReactionsSheet({
   open,
+  formFactor,
   handRaised,
   onClose,
   onReact,
   onToggleHand,
 }: ReactionsSheetProps) {
   return (
-    <MobileBottomSheet open={open} onClose={onClose} title="Reactions">
+    <CallSheet
+      open={open}
+      onClose={onClose}
+      title="Reactions"
+      formFactor={formFactor}
+    >
       <div className={styles['reactions']}>
         <div className={styles['reactions__emoji-row']}>
           {REACTIONS.map((emoji) => (
@@ -61,6 +68,6 @@ export default function ReactionsSheet({
           </Button>
         </div>
       </div>
-    </MobileBottomSheet>
+    </CallSheet>
   );
 }

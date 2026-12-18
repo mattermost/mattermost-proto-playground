@@ -1,4 +1,5 @@
-import { MobileBottomSheet, MobileMenuItem } from '@mattermost/compass-proto';
+import { MobileMenuItem } from '@mattermost/compass-proto';
+import CallSheet from './CallSheet';
 import { Icon } from '@mattermost/compass-ui/components/icon';
 import VideoOutlineIcon from '@mattermost/compass-icons/components/video-outline';
 import MicrophoneIcon from '@mattermost/compass-icons/components/microphone';
@@ -9,10 +10,15 @@ import { useMobileVideoCall } from '../../mobileVideoCallContext';
 
 interface StartCallSheetProps {
   open: boolean;
+  formFactor?: 'phone' | 'tablet';
   onClose: () => void;
 }
 
-export default function StartCallSheet({ open, onClose }: StartCallSheetProps) {
+export default function StartCallSheet({
+  open,
+  formFactor,
+  onClose,
+}: StartCallSheetProps) {
   const { state, actions } = useMobileVideoCall();
   const { features, callContext } = state;
 
@@ -22,7 +28,12 @@ export default function StartCallSheet({ open, onClose }: StartCallSheetProps) {
   }
 
   return (
-    <MobileBottomSheet open={open} onClose={onClose} title="Start a call">
+    <CallSheet
+      open={open}
+      onClose={onClose}
+      title="Start a call"
+      formFactor={formFactor}
+    >
       {features.video && (
         <MobileMenuItem
           label="Start video call"
@@ -56,6 +67,6 @@ export default function StartCallSheet({ open, onClose }: StartCallSheetProps) {
         leadingVisual={<Icon glyph={<CogIcon />} size="20" />}
         onClick={onClose}
       />
-    </MobileBottomSheet>
+    </CallSheet>
   );
 }

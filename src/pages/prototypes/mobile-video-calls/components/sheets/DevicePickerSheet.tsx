@@ -1,4 +1,5 @@
-import { MobileBottomSheet, MobileMenuItem } from '@mattermost/compass-proto';
+import { MobileMenuItem } from '@mattermost/compass-proto';
+import CallSheet from './CallSheet';
 import { Icon } from '@mattermost/compass-ui/components/icon';
 import BluetoothIcon from '@mattermost/compass-icons/components/bluetooth';
 import CameraIcon from '@mattermost/compass-icons/components/camera-outline';
@@ -34,6 +35,7 @@ function MicLevelBar({ micOn }: { micOn: boolean }) {
 
 interface DevicePickerSheetProps {
   open: boolean;
+  formFactor?: 'phone' | 'tablet';
   audioRoute: AudioRoute;
   cameraFacing: CameraFacing;
   cameraOn: boolean;
@@ -46,6 +48,7 @@ interface DevicePickerSheetProps {
 
 export default function DevicePickerSheet({
   open,
+  formFactor,
   audioRoute,
   cameraFacing,
   cameraOn,
@@ -56,7 +59,12 @@ export default function DevicePickerSheet({
   onCameraFacing,
 }: DevicePickerSheetProps) {
   return (
-    <MobileBottomSheet open={open} onClose={onClose} title="Audio & video">
+    <CallSheet
+      open={open}
+      onClose={onClose}
+      title="Audio & video"
+      formFactor={formFactor}
+    >
       {/* Mic level indicator */}
       {mode !== 'phone' && (
         <div className={styles['mic-level-row']}>
@@ -98,6 +106,6 @@ export default function DevicePickerSheet({
           ))}
         </>
       )}
-    </MobileBottomSheet>
+    </CallSheet>
   );
 }

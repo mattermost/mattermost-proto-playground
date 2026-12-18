@@ -243,6 +243,7 @@ export default function ActiveCallScene() {
         {/* Sheets */}
         <ReactionsSheet
           open={activeSheet === 'reactions'}
+          formFactor={formFactor}
           handRaised={handRaised}
           onClose={closeSheet}
           onReact={triggerReaction}
@@ -251,6 +252,7 @@ export default function ActiveCallScene() {
 
         <DevicePickerSheet
           open={activeSheet === 'devices'}
+          formFactor={formFactor}
           audioRoute={audioRoute}
           cameraFacing={cameraFacing}
           cameraOn={media.cameraOn}
@@ -263,6 +265,7 @@ export default function ActiveCallScene() {
 
         <CallMoreSheet
           open={activeSheet === 'more'}
+          formFactor={formFactor}
           handRaised={handRaised}
           recording={recording}
           externalEnabled={externalEnabled}
@@ -281,6 +284,7 @@ export default function ActiveCallScene() {
 
         <ParticipantsSheet
           open={activeSheet === 'participants'}
+          formFactor={formFactor}
           participants={participants}
           selfId={SELF_ID}
           onClose={closeSheet}
@@ -293,12 +297,14 @@ export default function ActiveCallScene() {
 
         <CallChatSheet
           open={activeSheet === 'chat'}
+          formFactor={formFactor}
           callStartedAt={callStartedAt}
           onClose={closeSheet}
         />
 
         <TileActionSheet
           open={activeSheet === 'tile-actions'}
+          formFactor={formFactor}
           participantName={tileTarget?.name ?? ''}
           isPinned={!!pinnedId && tileTarget?.id === pinnedId}
           isSelf={tileTarget?.id === SELF_ID}
@@ -317,6 +323,7 @@ export default function ActiveCallScene() {
 
         <LeaveHostSheet
           open={activeSheet === 'leave-host'}
+          formFactor={formFactor}
           onClose={closeSheet}
           onEndForEveryone={actions.leave}
           onLeave={actions.leave}

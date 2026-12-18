@@ -1,4 +1,5 @@
-import { MobileBottomSheet, MobileMenuItem } from '@mattermost/compass-proto';
+import { MobileMenuItem } from '@mattermost/compass-proto';
+import CallSheet from './CallSheet';
 import { UserAvatar } from '@mattermost/compass-ui/components/user-avatar';
 import { Icon } from '@mattermost/compass-ui/components/icon';
 import HandRightOutlineIcon from '@mattermost/compass-icons/components/hand-right-outline';
@@ -7,6 +8,7 @@ import type { VideoParticipant } from '@/types/videoCall';
 
 interface ParticipantsSheetProps {
   open: boolean;
+  formFactor?: 'phone' | 'tablet';
   participants: readonly VideoParticipant[];
   selfId: string;
   onClose: () => void;
@@ -15,6 +17,7 @@ interface ParticipantsSheetProps {
 
 export default function ParticipantsSheet({
   open,
+  formFactor,
   participants,
   selfId,
   onClose,
@@ -47,13 +50,14 @@ export default function ParticipantsSheet({
   );
 
   return (
-    <MobileBottomSheet
+    <CallSheet
       open={open}
       onClose={onClose}
       title={`Participants (${participants.length})`}
+      formFactor={formFactor}
     >
       {raisedHands.length > 0 && raisedHands.map(renderParticipant)}
       {others.map(renderParticipant)}
-    </MobileBottomSheet>
+    </CallSheet>
   );
 }

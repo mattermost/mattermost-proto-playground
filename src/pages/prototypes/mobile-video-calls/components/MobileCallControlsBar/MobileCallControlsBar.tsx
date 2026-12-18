@@ -1,7 +1,7 @@
 import { Icon } from '@mattermost/compass-ui/components/icon';
 import AccountMultipleOutlineIcon from '@mattermost/compass-icons/components/account-multiple-outline';
-import CameraIcon from '@mattermost/compass-icons/components/camera-outline';
-import CameraOffIcon from '@mattermost/compass-icons/components/video-off-outline';
+import VideoOnIcon from '@mattermost/compass-icons/components/video-outline';
+import VideoOffIcon from '@mattermost/compass-icons/components/video-off-outline';
 import DotsHorizontalIcon from '@mattermost/compass-icons/components/dots-horizontal';
 import EmoticonHappyOutlineIcon from '@mattermost/compass-icons/components/emoticon-happy-outline';
 import MicrophoneIcon from '@mattermost/compass-icons/components/microphone';
@@ -100,7 +100,7 @@ export default function MobileCallControlsBar({
           onClick={onCameraToggle ?? (() => {})}
           icon={
             <Icon
-              glyph={cameraOn ? <CameraIcon /> : <CameraOffIcon />}
+              glyph={cameraOn ? <VideoOnIcon /> : <VideoOffIcon />}
               size="28"
             />
           }

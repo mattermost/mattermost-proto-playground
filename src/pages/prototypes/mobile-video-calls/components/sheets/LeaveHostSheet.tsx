@@ -1,10 +1,12 @@
-import { MobileBottomSheet, MobileMenuItem } from '@mattermost/compass-proto';
+import { MobileMenuItem } from '@mattermost/compass-proto';
+import CallSheet from './CallSheet';
 import { Icon } from '@mattermost/compass-ui/components/icon';
 import ExitToAppIcon from '@mattermost/compass-icons/components/exit-to-app';
 import PhoneHangupIcon from '@mattermost/compass-icons/components/phone-hangup';
 
 interface LeaveHostSheetProps {
   open: boolean;
+  formFactor?: 'phone' | 'tablet';
   onClose: () => void;
   onEndForEveryone: () => void;
   onLeave: () => void;
@@ -12,12 +14,18 @@ interface LeaveHostSheetProps {
 
 export default function LeaveHostSheet({
   open,
+  formFactor,
   onClose,
   onEndForEveryone,
   onLeave,
 }: LeaveHostSheetProps) {
   return (
-    <MobileBottomSheet open={open} onClose={onClose} title="Leave call">
+    <CallSheet
+      open={open}
+      onClose={onClose}
+      title="Leave call"
+      formFactor={formFactor}
+    >
       <MobileMenuItem
         label="End call for everyone"
         secondaryLabel="This will end the call for all participants"
@@ -39,6 +47,6 @@ export default function LeaveHostSheet({
           onClose();
         }}
       />
-    </MobileBottomSheet>
+    </CallSheet>
   );
 }

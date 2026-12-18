@@ -3,10 +3,9 @@ import type { CallContext, CallMode, CallPhase } from '@/types/videoCall';
 /**
  * Mobile surfaces replace the desktop widget/window split:
  * - `full-screen`: full-screen dark call experience (equivalent to desktop window)
- * - `minimized`: persistent in-app widget while browsing (Phase 2)
- * - `cross-app-pip`: simulated backgrounded PiP over mock OS (Phase 3)
+ * - `minimized`: persistent in-app call widget while browsing
  */
-export type MobileSurface = 'full-screen' | 'minimized' | 'cross-app-pip';
+export type MobileSurface = 'full-screen' | 'minimized';
 
 export const CONTEXTS: { id: CallContext; label: string }[] = [
   { id: 'dm', label: 'DM' },
@@ -27,7 +26,6 @@ export const PHASES: { id: CallPhase; label: string }[] = [
 export const SURFACES: { id: MobileSurface; label: string }[] = [
   { id: 'full-screen', label: 'Full' },
   { id: 'minimized', label: 'Widget' },
-  { id: 'cross-app-pip', label: 'PiP' },
 ];
 
 export function phaseAvailable(context: CallContext, phase: CallPhase) {
@@ -66,7 +64,8 @@ export function surfaceAvailable(
   ) {
     return surface === 'full-screen';
   }
-  return true;
+  if (surface === 'minimized') return phase === 'active';
+  return surface === 'full-screen';
 }
 
 export function mattermostModeFor(features: {

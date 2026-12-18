@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { MobileBottomSheet } from '@mattermost/compass-proto';
+import CallSheet from './CallSheet';
 import { MobileMessage, MobileMessageInput } from '@mattermost/compass-proto';
 import { avatars } from '@/fixtures/avatarRegistry';
 import {
@@ -11,6 +11,7 @@ import styles from './CallChatSheet.module.scss';
 
 interface CallChatSheetProps {
   open: boolean;
+  formFactor?: 'phone' | 'tablet';
   callStartedAt: number | null;
   selfName?: string;
   onClose: () => void;
@@ -18,6 +19,7 @@ interface CallChatSheetProps {
 
 export default function CallChatSheet({
   open,
+  formFactor,
   callStartedAt,
   selfName = 'Leonard Riley',
   onClose,
@@ -52,7 +54,12 @@ export default function CallChatSheet({
   };
 
   return (
-    <MobileBottomSheet open={open} onClose={onClose} title="Call chat">
+    <CallSheet
+      open={open}
+      onClose={onClose}
+      title="Call chat"
+      formFactor={formFactor}
+    >
       <div className={styles['chat']}>
         <div className={styles['chat__messages']}>
           {messages.map((m) => (
@@ -78,6 +85,6 @@ export default function CallChatSheet({
           />
         </div>
       </div>
-    </MobileBottomSheet>
+    </CallSheet>
   );
 }

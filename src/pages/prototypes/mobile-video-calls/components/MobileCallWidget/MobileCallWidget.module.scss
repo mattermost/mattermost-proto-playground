@@ -8,6 +8,11 @@
   touch-action: none;
   user-select: none;
   color: #fff;
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
 
   &--top-left {
     top: 0;
@@ -27,6 +32,10 @@
   &--bottom-right {
     bottom: 0;
     right: 0;
+  }
+
+  &--snapping {
+    transition: transform 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
   }
 
   &--audio {
@@ -125,37 +134,5 @@
 
   &__leave-btn {
     background: #d24b4e !important;
-  }
-}
-
-.pull-tab {
-  position: absolute;
-  right: 0;
-  z-index: 100;
-
-  &--top {
-    top: 16px;
-  }
-
-  &--bottom {
-    bottom: 16px;
-  }
-
-  &__btn {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    background: #1a1a1a;
-    border: none;
-    border-radius: 8px 0 0 8px;
-    padding: var(--spacing-xs) var(--spacing-s) var(--spacing-xs)
-      var(--spacing-xs);
-    color: #fff;
-    cursor: pointer;
-    box-shadow: -4px 0 12px rgba(0, 0, 0, 0.4);
-
-    &:hover {
-      background: #2a2a2a;
-    }
   }
 }

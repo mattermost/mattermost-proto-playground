@@ -1,6 +1,6 @@
 # Mobile Video Calls Prototype — UX Specification
 
-**Status:** Phase 3 complete (active stage, sheets, widget, cross-app PiP)
+**Status:** Phase 2 complete (active stage, sheets, draggable corner-snap widget)
 **Prototype route:** `/prototypes/mobile-video-calls`
 **Branch:** `cursor/mobile-video-calls-phase1-699f` → PR #142
 
@@ -8,7 +8,7 @@
 
 ## 1. Overview and Scope
 
-This prototype demonstrates the full mobile video-call lifecycle on iPhone (portrait, 393×852) and iPad (landscape, 1024×768), carrying forward all Desktop `video-calls` functionality: three conversation types (DM, GM, Channel), all call phases, Video / Audio / Phone modes, up to 10 participants, recording, host controls, reactions, chat, participants list, call info, call settings, and the persistent widget and cross-app PiP surfaces introduced in Confluence Phase 2 and Phase 3.
+This prototype demonstrates the full mobile video-call lifecycle on iPhone (portrait, 393×852) and iPad (landscape, 1024×768), carrying forward all Desktop `video-calls` functionality: three conversation types (DM, GM, Channel), all call phases, Video / Audio / Phone modes, up to 10 participants, recording, host controls, reactions, chat, participants list, call info, call settings, and the persistent in-app call widget introduced in Confluence Phase 2.
 
 **Figma references:**
 
@@ -21,7 +21,6 @@ This prototype demonstrates the full mobile video-call lifecycle on iPhone (port
 
 - [Phase 1: Mobile Call Answer Intent](https://mattermost.atlassian.net/wiki/spaces/DES/pages/4828626953)
 - [Phase 2: Mobile Persistent Call Widget](https://mattermost.atlassian.net/wiki/spaces/DES/pages/4850253826)
-- [Phase 3: Cross-app PiP (strawman)](https://mattermost.atlassian.net/wiki/spaces/DES/pages/4845731841)
 - [Calls UX Improvements for DM Calls](https://mattermost.atlassian.net/wiki/spaces/DES/pages/4653645825)
 
 ---
@@ -31,13 +30,12 @@ This prototype demonstrates the full mobile video-call lifecycle on iPhone (port
 | Slot   | Controls                                                                                                                                                                                                          |
 | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Start  | **FormFactorControl** — Phone / Tablet toggle                                                                                                                                                                     |
-| Center | **Conversation** (DM / GM / Channel) · **Phase** (No call / Ongoing / Pre-join / Calling / Incoming / Joining / In call) · **Surface** (Full / Widget / PiP) · **ParticipantCountControl** (2–10; disabled on DM) |
+| Center | **Conversation** (DM / GM / Channel) · **Phase** (No call / Ongoing / Pre-join / Calling / Incoming / Joining / In call) · **Surface** (Full / Widget) · **ParticipantCountControl** (2–10; disabled on DM) |
 
 Surface availability rules:
 
 - `full-screen` — available for all phases
 - `minimized` (Widget) — only when `phase === 'active'`
-- `cross-app-pip` (PiP) — only when `phase === 'active'`
 
 ---
 
@@ -73,7 +71,7 @@ An `IconButton` is injected into the `MobileNavigationBar` right area via a `:gl
 
 ### StartCallSheet
 
-Opens as a `MobileBottomSheet` with `MobileMenuItem` rows:
+Opens as a `CallSheet` (bottom sheet on phone, modal on tablet) with `MobileMenuItem` rows:
 
 - **Mattermost call:** Start video call, Start audio call
 - Copy call link (DM+phone only: divider below; otherwise: no divider)
@@ -175,7 +173,7 @@ Tablet: multi-row grid delegating to desktop `VideoStage` with `useStageLayout`.
 
 ## 7. MobileCallHeader
 
-Meet-style dark top bar (56 px min-height):
+Meet-style dark top bar (56 px min-height). The HUD wrapper it lives in adds `padding-top: var(--device-safe-top)` so it always clears the OS status bar on both phone (62 px) and tablet (24 px).
 
 - **Left:** ChevronDown (minimize to widget) · title + elapsed timer · `RecordingIndicator` (when recording)
 - **Right:** SwapHorizontal (flip camera; video+cameraOn only) · `AudioRouteIcon` (opens `DevicePickerSheet`) · DotsHorizontal (view toggle; video only)
@@ -196,7 +194,7 @@ Meet-style dark top bar (56 px min-height):
 
 ## 9. In-call Bottom Sheets
 
-All sheets are `MobileBottomSheet` on phone. One sheet open at a time (`state.activeSheet`).
+Sheets use `CallSheet` wrapper: `MobileBottomSheet` on phone, `MobileModal` on tablet (Apple HIG). One sheet open at a time (`state.activeSheet`).
 
 | Sheet                     | Opens from                 | Contents                                                                                                                     |
 | ------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
@@ -251,33 +249,14 @@ Available when `surface === 'minimized'` and `phase === 'active'`. Rendered insi
 
 **Interactions:**
 
-- **Drag** via `onPointerDown`/`onPointerUp` — computes final quadrant and snaps to nearest corner
-- **Swipe off** (δx or δy > 60 px) → widget dismissed, translucent pull-tab appears at screen edge; tap pull-tab to restore
-- **Tap expand** (zero-delta tap) → `actions.setSurface('full-screen')` to return to full-screen call
-- Default corner: `bottom-right`
+- **Drag** (`onPointerMove` after pointer capture) — translates widget freely; on `pointerup` snaps to nearest of 4 corners (animated with `cubic-bezier(0.25, 0.46, 0.45, 0.94)` transition)
+- **Tap** (total delta < 8 px) → `actions.setSurface('full-screen')` to return to full-screen call
+- Inline control buttons (`onMicToggle`, `onCameraToggle`, `onLeave`) do not trigger the expand/drag handler
+- Default corner: `bottom-right`; respects `margin: 12px` from safe edges
 
 ---
 
-## 13. Cross-app PiP (`MobileCrossAppPip`)
-
-Available when `surface === 'cross-app-pip'` and `phase === 'active'`. Covers the full `DeviceFrame` with a mock OS home screen backdrop (dark gradient, app icons, status bar, home indicator).
-
-**iOS simulation:**
-
-- PiP window (top-right, 120 px wide) with video or audio content
-- No interactive buttons in the PiP window itself (matching `AVPictureInPictureVideoCallViewController`)
-- "Touch to return to Mattermost" banner at the top (taps `actions.setSurface('full-screen')`)
-
-**Android simulation:**
-
-- PiP window with Mic toggle, Leave, and Expand (return) controls visible
-- Tap any control to act
-
-Both platforms show the timer badge and leave / mic controls in the PiP controls row.
-
----
-
-## 14. Sound Transitions
+## 13. Sound Transitions
 
 Sounds are managed via `callSounds.ts` and controlled by `state.soundOn`:
 
@@ -292,14 +271,14 @@ Sounds are managed via `callSounds.ts` and controlled by `state.soundOn`:
 
 ---
 
-## 15. State Model (`useMobileVideoCallState.ts`)
+## 14. State Model (`useMobileVideoCallState.ts`)
 
 Mobile-specific state added on top of the desktop model:
 
 | Field                 | Type                                              | Default         | Purpose                                 |
 | --------------------- | ------------------------------------------------- | --------------- | --------------------------------------- |
 | `formFactor`          | `'phone' \| 'tablet'`                             | `'phone'`       | Controls layout switching               |
-| `surface`             | `'full-screen' \| 'minimized' \| 'cross-app-pip'` | `'full-screen'` | Active render surface                   |
+| `surface`             | `'full-screen' \| 'minimized'`                    | `'full-screen'` | Active render surface                   |
 | `navScreen`           | `'home' \| 'channel'`                             | `'home'`        | Phone push/pop nav stack                |
 | `activeSheet`         | `MobileSheet \| null`                             | `null`          | Currently open bottom sheet             |
 | `tileActionTargetId`  | `string \| null`                                  | `null`          | Participant targeted by TileActionSheet |
@@ -313,7 +292,7 @@ Mobile-specific state added on top of the desktop model:
 
 ---
 
-## 16. Compass Token Usage
+## 15. Compass Token Usage
 
 All spacing uses `--spacing-*` tokens. All colors use Compass role tokens (`--center-channel-bg`, `--button-bg`, etc.) except:
 
@@ -324,7 +303,7 @@ Typography uses `--font-size-100` / `--line-height-100` (Body 100) for the banne
 
 ---
 
-## 17. Component Inventory
+## 16. Component Inventory
 
 ### From `@mattermost/compass-ui`
 
@@ -332,7 +311,7 @@ Typography uses `--font-size-100` / `--line-height-100` (Body 100) for the banne
 
 ### From `@mattermost/compass-proto`
 
-`MobileHome`, `MobileTeamSidebar`, `MobileChannelsSidebar`, `MobileTabBar`, `MobileNavigationBar`, `MobileMessage`, `MobileMessageInput`, `MobileMenuItem`, `MobileModal`, `MobileBottomSheet`, `CallCard`, `CallNotice`, `CallInfoPanel`, `RecordingIndicator`
+`MobileHome`, `MobileTeamSidebar`, `MobileChannelsSidebar`, `MobileTabBar`, `MobileNavigationBar`, `MobileMessage`, `MobileMessageInput`, `MobileMenuItem`, `MobileModal` (tablet sheets), `MobileBottomSheet` (phone sheets), `CallCard`, `CallNotice`, `CallInfoPanel`, `RecordingIndicator`
 
 ### Desktop `video-calls` reuse
 
@@ -340,13 +319,13 @@ Typography uses `--font-size-100` / `--line-height-100` (Body 100) for the banne
 
 ---
 
-## 18. Open Questions and Follow-ups
+## 17. Open Questions and Follow-ups
 
 1. **`MobileNavigationBar` call action slot** — currently injected via `:global` CSS override widening the right area. A `trailingActions` or `callAction` prop in `compass-proto` would be the clean solution. Filed for compass-design follow-up.
 
 2. **`callActive` on `MobileChannelsSidebar`** — The model type does not include `callActive`; passed via `as any` cast in `HomeTabScene`. Filed for compass-design follow-up to add `callActive?: boolean` to `ChannelsSidebarItemModel`.
 
-3. **Tablet right-hand pane** — `ParticipantsSheet` and `CallChatSheet` currently open as full-width `MobileBottomSheet` on tablet too. The plan spec calls for a `320px` right-hand slide-over pane that resizes the stage; deferred to a future iteration.
+3. **Tablet right-hand pane** — `ParticipantsSheet` and `CallChatSheet` currently open as full-screen `MobileModal` on tablet (Apple HIG). The plan spec calls for a `320px` right-hand slide-over pane that resizes the stage; deferred to a future iteration.
 
 4. **`MobilePrototypeSettings` popover** — planned settings cog popover for `remoteVideo`, `myConnection`, `incomingWhileInCall`, PiP platform toggle, etc. Deferred to a future phase; for now settings live in `MobileCallSettingsModal`.
 

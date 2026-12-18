@@ -1,4 +1,5 @@
-import { MobileBottomSheet, MobileMenuItem } from '@mattermost/compass-proto';
+import { MobileMenuItem } from '@mattermost/compass-proto';
+import CallSheet from './CallSheet';
 import { Icon } from '@mattermost/compass-ui/components/icon';
 import AccountRemoveOutlineIcon from '@mattermost/compass-icons/components/account-minus-outline';
 import CrownIcon from '@mattermost/compass-icons/components/crown-outline';
@@ -8,6 +9,7 @@ import PinOffIcon from '@mattermost/compass-icons/components/pin-outline';
 
 interface TileActionSheetProps {
   open: boolean;
+  formFactor?: 'phone' | 'tablet';
   participantName: string;
   isPinned: boolean;
   isSelf: boolean;
@@ -20,6 +22,7 @@ interface TileActionSheetProps {
 
 export default function TileActionSheet({
   open,
+  formFactor,
   participantName,
   isPinned,
   isSelf,
@@ -30,7 +33,12 @@ export default function TileActionSheet({
   onRemove,
 }: TileActionSheetProps) {
   return (
-    <MobileBottomSheet open={open} onClose={onClose} title={participantName}>
+    <CallSheet
+      open={open}
+      onClose={onClose}
+      title={participantName}
+      formFactor={formFactor}
+    >
       <MobileMenuItem
         label={isPinned ? 'Unpin' : 'Pin to stage'}
         leadingVisual={
@@ -72,6 +80,6 @@ export default function TileActionSheet({
           />
         </>
       )}
-    </MobileBottomSheet>
+    </CallSheet>
   );
 }

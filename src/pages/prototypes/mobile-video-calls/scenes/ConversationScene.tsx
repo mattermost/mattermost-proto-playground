@@ -218,7 +218,7 @@ function useCallPost(): CallPostModel | null {
 
 export default function ConversationScene() {
   const { state, actions } = useMobileVideoCall();
-  const { callContext, phase } = state;
+  const { callContext, phase, formFactor } = state;
   const [startCallOpen, setStartCallOpen] = useState(false);
   const callPost = useCallPost();
 
@@ -373,6 +373,7 @@ export default function ConversationScene() {
 
       <StartCallSheet
         open={startCallOpen}
+        formFactor={formFactor}
         onClose={() => setStartCallOpen(false)}
       />
     </div>
