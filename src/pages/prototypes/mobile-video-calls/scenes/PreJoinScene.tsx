@@ -4,7 +4,6 @@ import { Icon } from '@mattermost/compass-ui/components/icon';
 import { UserAvatar } from '@mattermost/compass-ui/components/user-avatar';
 import { IconButton } from '@mattermost/compass-ui/components/icon-button';
 import CloseIcon from '@mattermost/compass-icons/components/close';
-import DotsHorizontalIcon from '@mattermost/compass-icons/components/dots-horizontal';
 import MicrophoneIcon from '@mattermost/compass-icons/components/microphone';
 import MicrophoneOffIcon from '@mattermost/compass-icons/components/microphone-off';
 import PhoneIcon from '@mattermost/compass-icons/components/phone';
@@ -216,14 +215,6 @@ export default function PreJoinScene() {
           icon={<Icon glyph={<CloseIcon />} size="20" />}
           onClick={actions.cancelCall}
           aria-label="Cancel call"
-          size="small"
-          style="inverted"
-          className={styles['pre-join__nav-btn']}
-        />
-        <IconButton
-          icon={<Icon glyph={<DotsHorizontalIcon />} size="20" />}
-          onClick={() => actions.setSettingsOpen(true)}
-          aria-label="More options"
           size="small"
           style="inverted"
           className={styles['pre-join__nav-btn']}

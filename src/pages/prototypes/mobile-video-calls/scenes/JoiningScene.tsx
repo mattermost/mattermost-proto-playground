@@ -5,7 +5,6 @@ import { Spinner } from '@mattermost/compass-ui/components/spinner';
 import { UserAvatar } from '@mattermost/compass-ui/components/user-avatar';
 import { IconButton } from '@mattermost/compass-ui/components/icon-button';
 import CloseIcon from '@mattermost/compass-icons/components/close';
-import DotsHorizontalIcon from '@mattermost/compass-icons/components/dots-horizontal';
 import PhoneHangupIcon from '@mattermost/compass-icons/components/phone-hangup';
 import { useMobileVideoCall } from '../mobileVideoCallContext';
 import {
@@ -48,14 +47,6 @@ export default function JoiningScene() {
           icon={<Icon glyph={<CloseIcon />} size="20" />}
           onClick={actions.cancelCall}
           aria-label="Cancel"
-          size="small"
-          style="inverted"
-          className={styles['joining__nav-btn']}
-        />
-        <IconButton
-          icon={<Icon glyph={<DotsHorizontalIcon />} size="20" />}
-          onClick={() => actions.setSettingsOpen(true)}
-          aria-label="More options"
           size="small"
           style="inverted"
           className={styles['joining__nav-btn']}

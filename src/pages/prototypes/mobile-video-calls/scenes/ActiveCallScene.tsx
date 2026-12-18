@@ -29,6 +29,11 @@ import styles from './ActiveCallScene.module.scss';
 
 const REACTION_MS = 2500;
 
+// Match --device-safe-top / --device-safe-bottom CSS variable defaults.
+// Tiles never extend behind the OS status bar or home indicator.
+const SAFE_TOP = 62;
+const SAFE_BOTTOM = 34;
+
 const byId = (id: string) => ROSTER.find((p) => p.id === id) ?? ROSTER[0];
 
 export default function ActiveCallScene() {
@@ -170,8 +175,15 @@ export default function ActiveCallScene() {
         onClick={handleCanvasClick}
         role="presentation"
       >
-        {/* Stage fills full area; padding insets tiles away from HUD overlays */}
-        <div className={styles['active-call__stage']}>
+        {/* Stage fills full area; padding insets tiles away from HUD overlays.
+            CSS transition on padding keeps tiles in sync with the HUD slide. */}
+        <div
+          className={styles['active-call__stage']}
+          style={{
+            paddingTop: hudVisible ? insets.top : SAFE_TOP,
+            paddingBottom: hudVisible ? insets.bottom : SAFE_BOTTOM,
+          }}
+        >
           {isAudioOnly ? (
             <MobileAudioRoom participants={participants} />
           ) : (
@@ -185,9 +197,6 @@ export default function ActiveCallScene() {
               formFactor={formFactor}
               page={gridPage}
               onPageChange={actions.setGridPage}
-              hudKey={hudVisible ? 'show' : 'hide'}
-              topInset={hudVisible ? insets.top : 0}
-              bottomInset={hudVisible ? insets.bottom : 0}
               onTileAction={(id) => {
                 actions.setTileActionTarget(id);
                 actions.setActiveSheet('tile-actions');
