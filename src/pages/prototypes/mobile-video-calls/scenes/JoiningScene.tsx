@@ -1,9 +1,20 @@
 import { useEffect } from 'react';
-import { Spinner } from '@mattermost/compass-ui/components/spinner';
 import { Button } from '@mattermost/compass-ui/components/button';
+import { Icon } from '@mattermost/compass-ui/components/icon';
+import { Spinner } from '@mattermost/compass-ui/components/spinner';
 import { UserAvatar } from '@mattermost/compass-ui/components/user-avatar';
+import { IconButton } from '@mattermost/compass-ui/components/icon-button';
+import CloseIcon from '@mattermost/compass-icons/components/close';
+import DotsHorizontalIcon from '@mattermost/compass-icons/components/dots-horizontal';
+import PhoneHangupIcon from '@mattermost/compass-icons/components/phone-hangup';
 import { useMobileVideoCall } from '../mobileVideoCallContext';
-import { DM_PEER_ID, ROSTER } from '../mobileVideoCallsData';
+import {
+  CHANNEL_NAME,
+  DM_PEER_ID,
+  ROSTER,
+  groupChatName,
+} from '../mobileVideoCallsData';
+import styles from './JoiningScene.module.scss';
 
 const byId = (id: string) => ROSTER.find((p) => p.id === id) ?? ROSTER[0];
 
@@ -12,10 +23,16 @@ const JOINING_MS = 1600;
 
 export default function JoiningScene() {
   const { state, actions } = useMobileVideoCall();
-  const { callerId, formFactor } = state;
-  const isTablet = formFactor === 'tablet';
+  const { callContext, count } = state;
 
-  const caller = byId(callerId ?? DM_PEER_ID);
+  const peer = byId(DM_PEER_ID);
+
+  const calleeName =
+    callContext === 'dm'
+      ? peer.name
+      : callContext === 'gm'
+        ? groupChatName(count)
+        : CHANNEL_NAME;
 
   // Auto-transition to active after connecting delay
   useEffect(() => {
@@ -24,51 +41,55 @@ export default function JoiningScene() {
   }, [actions]);
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 'var(--spacing-l)',
-        height: '100%',
-        paddingTop: 'var(--device-safe-top, 62px)',
-        paddingLeft: 'var(--spacing-xxl)',
-        paddingRight: 'var(--spacing-xxl)',
-        paddingBottom: 'var(--spacing-xxl)',
-        boxSizing: 'border-box',
-        backgroundColor: 'var(--calls-bg)',
-        color: '#fff',
-        fontSize: isTablet ? 'var(--font-size-300)' : 'var(--font-size-200)',
-        lineHeight: isTablet
-          ? 'var(--line-height-300)'
-          : 'var(--line-height-200)',
-      }}
-    >
-      <UserAvatar
-        alt={caller.name}
-        src={caller.avatarSrc}
-        size={isTablet ? '96' : '80'}
-      />
-      <Spinner size="32" />
-      <span>Joining call with {caller.name}…</span>
-      <span
-        style={{
-          opacity: 0.72,
-          fontSize: 'var(--font-size-75)',
-          lineHeight: 'var(--line-height-75)',
-        }}
-      >
-        Connecting…
-      </span>
-      <Button
-        emphasis="tertiary"
-        size="small"
-        style={{ color: 'rgba(255,255,255,0.72)' } as React.CSSProperties}
-        onClick={actions.cancelCall}
-      >
-        Cancel
-      </Button>
+    <div className={styles['joining']}>
+      {/* Top bar: close + dots */}
+      <div className={styles['joining__topbar']}>
+        <IconButton
+          icon={<Icon glyph={<CloseIcon />} size="20" />}
+          onClick={actions.cancelCall}
+          aria-label="Cancel"
+          size="small"
+          style="inverted"
+          className={styles['joining__nav-btn']}
+        />
+        <IconButton
+          icon={<Icon glyph={<DotsHorizontalIcon />} size="20" />}
+          onClick={() => actions.setSettingsOpen(true)}
+          aria-label="More options"
+          size="small"
+          style="inverted"
+          className={styles['joining__nav-btn']}
+        />
+      </div>
+
+      {/* Main content */}
+      <div className={styles['joining__content']}>
+        <div className={styles['joining__info']}>
+          {callContext === 'dm' && (
+            <UserAvatar src={peer.avatarSrc} alt={peer.name} size="48" />
+          )}
+          <h1 className={styles['joining__title']}>
+            Joining call with {calleeName}…
+          </h1>
+          <p className={styles['joining__subtitle']}>Connecting…</p>
+        </div>
+
+        <Spinner size="32" />
+      </div>
+
+      {/* CTA: cancel */}
+      <div className={styles['joining__cta']}>
+        <Button
+          emphasis="primary"
+          destructive
+          size="large"
+          leadingIcon={<Icon glyph={<PhoneHangupIcon />} size="20" />}
+          className={styles['joining__cancel-btn']}
+          onClick={actions.cancelCall}
+        >
+          Cancel
+        </Button>
+      </div>
     </div>
   );
 }
