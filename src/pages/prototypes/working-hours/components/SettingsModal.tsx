@@ -94,7 +94,7 @@ export function SettingsModal({
                 setExpanded(true);
               }}
               onSave={() => {
-                onSave(draft);
+                onSave({ ...draft, configured: true });
                 setExpanded(false);
               }}
               onCancel={() => {

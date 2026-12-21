@@ -181,6 +181,17 @@
     gap: var(--spacing-xxl);
   }
 
+  &__status-option {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    transition: gap var(--duration-quick) var(--ease-transition);
+
+    &--open {
+      gap: var(--spacing-xxl);
+    }
+  }
+
   &__actions {
     display: flex;
     gap: var(--spacing-s);
@@ -191,6 +202,7 @@
     &__section,
     &__collapse,
     &__details,
+    &__status-option,
     &__description,
     &__section-title,
     &__section-body {

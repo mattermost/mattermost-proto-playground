@@ -10,6 +10,7 @@ import {
   TeamSidebar,
 } from '@mattermost/compass-proto';
 import { MessageSeparator } from '@mattermost/compass-ui/components/message-separator';
+import { Scrollbar } from '@mattermost/compass-ui/components/scrollbar';
 import avatarLeonard from '@/assets/avatars/Leonard Riley.png';
 import avatarAiko from '@/assets/avatars/Aiko Tan.png';
 import avatarArjun from '@/assets/avatars/Arjun Patel.png';
@@ -164,46 +165,58 @@ export function DesktopScene(p: Props) {
                 pinnedCount={1}
               />
             )}
-            <div className={layoutStyles['channel-shell__messages']}>
-              <MessageSeparator type="date" label="Today" />
-              <Message
-                avatarSrc={avatarAiko}
-                avatarAlt="Aiko Tan"
-                username="Aiko Tan"
-                timestamp="9:12 AM"
-                customStatus={
-                  isDm && teammateOffHours ? OUTSIDE_HOURS_STATUS : undefined
-                }
-              >
-                <p className={layoutStyles['channel-shell__post-text']}>
-                  Pushed the new settings layouts to Figma. Feedback welcome
-                  before the end of the day.
-                </p>
-              </Message>
-              {isDm ? (
+            <Scrollbar
+              className={layoutStyles['channel-shell__messages']}
+              style={
+                {
+                  '--composer-height':
+                    isDm && !isWithinRange(p.teammateLocalTime, TEAMMATE.hours)
+                      ? '112px'
+                      : '72px',
+                } as React.CSSProperties
+              }
+            >
+              <div className={layoutStyles['channel-shell__messages-list']}>
+                <MessageSeparator type="date" label="Today" />
                 <Message
-                  avatarSrc={avatarLeonard}
-                  avatarAlt="Leonard Riley"
-                  username="Leonard Riley"
-                  timestamp="9:40 AM"
+                  avatarSrc={avatarAiko}
+                  avatarAlt="Aiko Tan"
+                  username="Aiko Tan"
+                  timestamp="9:12 AM"
+                  customStatus={
+                    isDm && teammateOffHours ? OUTSIDE_HOURS_STATUS : undefined
+                  }
                 >
                   <p className={layoutStyles['channel-shell__post-text']}>
-                    Thanks Aiko, I will take a look after the stand-up.
+                    Pushed the new settings layouts to Figma. Feedback welcome
+                    before the end of the day.
                   </p>
                 </Message>
-              ) : (
-                <Message
-                  avatarSrc={avatarDavid}
-                  avatarAlt="David Liang"
-                  username="David Liang"
-                  timestamp="9:40 AM"
-                >
-                  <p className={layoutStyles['channel-shell__post-text']}>
-                    Looks great. I will go through it after the stand-up.
-                  </p>
-                </Message>
-              )}
-            </div>
+                {isDm ? (
+                  <Message
+                    avatarSrc={avatarLeonard}
+                    avatarAlt="Leonard Riley"
+                    username="Leonard Riley"
+                    timestamp="9:40 AM"
+                  >
+                    <p className={layoutStyles['channel-shell__post-text']}>
+                      Thanks Aiko, I will take a look after the stand-up.
+                    </p>
+                  </Message>
+                ) : (
+                  <Message
+                    avatarSrc={avatarDavid}
+                    avatarAlt="David Liang"
+                    username="David Liang"
+                    timestamp="9:40 AM"
+                  >
+                    <p className={layoutStyles['channel-shell__post-text']}>
+                      Looks great. I will go through it after the stand-up.
+                    </p>
+                  </Message>
+                )}
+              </div>
+            </Scrollbar>
             <div className={layoutStyles['channel-shell__message-input']}>
               {isDm && !isWithinRange(p.teammateLocalTime, TEAMMATE.hours) && (
                 <LateHoursNotice

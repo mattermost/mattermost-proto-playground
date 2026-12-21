@@ -227,30 +227,42 @@ export default function NotificationsSettings({
                               >
                                 Set status to “Do not disturb” outside working hours
                               </Switch>
-                              <Switch
-                                size="medium"
-                                checked={draft.statusOutside}
-                                onChange={(e) =>
-                                  onDraftChange({
-                                    ...draft,
-                                    statusOutside: e.target.checked,
-                                  })
-                                }
+                              <div
+                                className={[
+                                  styles['notifications-settings__status-option'],
+                                  draft.statusOutside &&
+                                    styles[
+                                      'notifications-settings__status-option--open'
+                                    ],
+                                ]
+                                  .filter(Boolean)
+                                  .join(' ')}
                               >
-                                Set a custom status outside working hours
-                              </Switch>
-                              <CustomStatusFields
-                                open={draft.statusOutside}
-                                emoji={draft.statusEmoji}
-                                text={draft.statusText}
-                                onChange={({ emoji, text }) =>
-                                  onDraftChange({
-                                    ...draft,
-                                    statusEmoji: emoji,
-                                    statusText: text,
-                                  })
-                                }
-                              />
+                                <Switch
+                                  size="medium"
+                                  checked={draft.statusOutside}
+                                  onChange={(e) =>
+                                    onDraftChange({
+                                      ...draft,
+                                      statusOutside: e.target.checked,
+                                    })
+                                  }
+                                >
+                                  Set a custom status outside working hours
+                                </Switch>
+                                <CustomStatusFields
+                                  open={draft.statusOutside}
+                                  emoji={draft.statusEmoji}
+                                  text={draft.statusText}
+                                  onChange={({ emoji, text }) =>
+                                    onDraftChange({
+                                      ...draft,
+                                      statusEmoji: emoji,
+                                      statusText: text,
+                                    })
+                                  }
+                                />
+                              </div>
                             </div>
                           </div>
                         </div>
