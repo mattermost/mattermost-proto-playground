@@ -110,7 +110,6 @@ export function DesktopScene(p: Props) {
           onAccountClick={p.onToggleMenu}
           accountActive={p.menuOpen}
           onSettingsClick={() => p.onOpenSettings(false)}
-          settingsActive={p.settingsOpen}
         />
         <div className={styles['shell__menu-anchor']}>
           <AccountMenu
