@@ -49,9 +49,11 @@ function TabletFrame({
 
   const bezelStyle: CSSProperties = {
     padding: 12,
-    background: 'linear-gradient(160deg, #3a3a3c 0%, #1c1c1e 42%, #0a0a0a 100%)',
+    background:
+      'linear-gradient(160deg, #3a3a3c 0%, #1c1c1e 42%, #0a0a0a 100%)',
     borderRadius: 32,
-    boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.08), 0 24px 48px rgba(0,0,0,0.28)',
+    boxShadow:
+      'inset 0 0 0 1px rgba(255,255,255,0.08), 0 24px 48px rgba(0,0,0,0.28)',
   };
 
   const screenVars = {
@@ -124,8 +126,7 @@ export default function MobileDeviceFrame({
   // 'auto' isn't supported by the published component; map it to 'dark'
   // (the light sidebar background) since the call overlay always uses 'light'
   // and 'auto' is only used by the base app which is on a light background.
-  const resolvedStyle =
-    statusBarStyle === 'auto' ? 'dark' : statusBarStyle;
+  const resolvedStyle = statusBarStyle === 'auto' ? 'dark' : statusBarStyle;
 
   return (
     <DeviceFrame
