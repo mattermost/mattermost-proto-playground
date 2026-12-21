@@ -400,7 +400,7 @@ export function MobileFlow({
               )}
               <div className={styles['mobile-form__options']}>
                 <ToggleRow
-                  label="Do Not Disturb outside working hours"
+                  label="Set status to “Do not disturb” outside working hours"
                   checked={draft.dndOutside}
                   divider
                   onChange={(dndOutside) =>

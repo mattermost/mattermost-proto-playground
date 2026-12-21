@@ -39,7 +39,7 @@ export const workingHoursWalkthrough: WalkthroughDocument = {
       lead: 'Settings > Availability has a Working hours section. The row shows what is set today.',
       lookFor: ['The Working hours row', 'Its summary line'],
       bullets: [
-        'Until a schedule is saved, the row reads Not set.',
+        'Until a schedule is turned on and saved, the row reads Off.',
         'Click anywhere on the row to open the editor.',
       ],
       scene: 'settings',
@@ -49,7 +49,7 @@ export const workingHoursWalkthrough: WalkthroughDocument = {
         emphasis: 'ring',
         note: {
           title: 'Working hours row',
-          points: ['Shows Not set, Off, or the days and hours you saved.'],
+          points: ['Shows Off, or the days and hours you saved.'],
         },
       },
     },
@@ -108,7 +108,7 @@ export const workingHoursWalkthrough: WalkthroughDocument = {
       title: 'What happens outside the hours',
       lead: 'Two independent options decide what changes when you are off the clock.',
       lookFor: [
-        'Do Not Disturb outside working hours',
+        'Set status to “Do not disturb” outside working hours',
         'Custom status with emoji and message',
       ],
       bullets: [

@@ -79,12 +79,11 @@ export function scheduleActive(s: ScheduleState): boolean {
 }
 
 /**
- * Editor state. An unset schedule opens ready to save (the master switch on,
- * defaults filled in). Cancel discards this and leaves it unset.
+ * Editor state. Opens with the saved state as-is so an Off schedule never
+ * opens with working hours turned on.
  */
 export function scheduleDraft(saved: ScheduleState): ScheduleState {
-  if (saved.configured) return saved;
-  return { ...saved, configured: true, enabled: true };
+  return saved;
 }
 
 /** Half-hour increments, 00:00 – 23:30, matching the custom-time DND modal. */
@@ -231,8 +230,7 @@ export function untilLabel(
 
 /** One-line summary shown on the collapsed section / mobile row. */
 export function scheduleSummary(s: ScheduleState, clock24: boolean): string {
-  if (!s.configured) return 'Not set';
-  if (!s.enabled) return 'Off';
+  if (!s.configured || !s.enabled) return 'Off';
   if (s.mode === 'custom') {
     const n = DAYS.filter((d) => s.perDay[d.id].enabled).length;
     return `Custom · ${n} ${n === 1 ? 'day' : 'days'}`;

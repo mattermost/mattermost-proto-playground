@@ -10,17 +10,18 @@
 
   &__inner {
     min-height: 0;
-    // Clip while collapsed, but not once open so the focus ring and field
-    // message are not cut off.
     overflow: hidden;
-    padding: var(--spacing-xxxs);
-    margin: calc(-1 * var(--spacing-xxxs));
+    // Inline bleed only — vertical padding on the inner box would keep an 8px
+    // sliver visible when collapsed to 0fr.
+    padding-inline: var(--spacing-xxxs);
+    margin-inline: calc(-1 * var(--spacing-xxxs));
   }
 
   &__row {
     display: flex;
     align-items: flex-start;
     gap: var(--spacing-s);
+    padding-block: var(--spacing-xxxs);
   }
 
   &__emoji {

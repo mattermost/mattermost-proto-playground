@@ -225,7 +225,7 @@ export default function NotificationsSettings({
                                   })
                                 }
                               >
-                                Do Not Disturb outside working hours
+                                Set status to “Do not disturb” outside working hours
                               </Switch>
                               <Switch
                                 size="medium"

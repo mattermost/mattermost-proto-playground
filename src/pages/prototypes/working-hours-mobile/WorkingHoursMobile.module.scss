@@ -206,18 +206,10 @@
   &__details-inner {
     min-height: 0;
     overflow: hidden;
-    transition: overflow 0s linear 0s;
-  }
-
-  &__details--expanded &__details-inner {
-    overflow: visible;
-    transition-delay: var(--duration-moderate);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    &__details,
-    &__details-inner,
-    &__details--expanded &__details-inner {
+    &__details {
       transition: none;
     }
   }

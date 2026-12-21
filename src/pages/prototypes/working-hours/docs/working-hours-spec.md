@@ -40,14 +40,14 @@ This is the prototype. Where it differs from the sections above, follow this.
 
 - The feature is renamed from Notification Schedule to **Working Hours**.
 - It does not live on the Notifications tab. Settings has an **Availability** section (clock icon), after Notifications. The prototype builds only that tab. In order:
-  1. **Working hours** (the editor below). Collapsed summary: "Not set", "Off", or the hours line (`Weekdays, 8:00 AM – 8:00 PM`, or `Custom · N days`).
+  1. **Working hours** (the editor below). Collapsed summary: "Off", or the hours line (`Weekdays, 8:00 AM – 8:00 PM`, or `Custom · N days`).
   2. **Out of office** — the old "Automatic direct message replies", shown as a static row. Description: "Automatic direct message replies are off".
   3. **Share last active time** — static row, description "On".
 - The other way in is the account menu: hover **Do Not Disturb**, then **Working hours**. That row shows **On** or **Off** beside the label, not the hours. It opens Availability with Working hours expanded.
-- A schedule does not exist until the user saves one. Until then the collapsed row reads "Not set", and nothing about working hours applies. The editor opens with the default (Weekdays, 8:00 AM – 8:00 PM, both options on) as a starting point; Cancel leaves it unset.
+- A schedule starts off (collapsed row reads "Off"), and nothing about working hours applies. Opening the editor keeps **Enable working hours** off; turning it on reveals the default schedule (Weekdays, 8:00 AM – 8:00 PM, both options on), and Cancel discards any unsaved changes.
 - **Enable working hours** is the master switch. Its description is "Applies this schedule. Off keeps the setup and pauses every effect." Off keeps the saved days, times, and status text, collapses that setup, and pauses every effect: Do Not Disturb, the custom status, and the direct message notice. The collapsed row then reads "Off". Save and Cancel stay visible.
 - While the schedule is on, two options follow the days and times. They have a title and a switch, and no description under the title:
-  - **Do Not Disturb outside working hours** (the original behavior; on by default).
+  - **Set status to “Do not disturb” outside working hours** (the original behavior; on by default).
   - **Set a custom status outside working hours** (on by default). The person picks the emoji (compass-proto `EmojiPopover`) and the text; default `⏰ Outside work hours`. The message is required while this option is on.
 - Custom Schedule on desktop is a checkbox per day, with that day's time range beside it. On mobile each day is a row with a switch on the right. Off hides the times and the row reads "Do Not Disturb all day". On shows Start time and End time side by side.
 - Mobile uses the large size for these switches and for the time and custom-status fields. Choosing Every day, Weekdays, or Custom stays a single choice with a check. Profile → Settings → Notifications → Working hours pushes from screen to screen; the label is **Working hours**, not "Notifications schedule".

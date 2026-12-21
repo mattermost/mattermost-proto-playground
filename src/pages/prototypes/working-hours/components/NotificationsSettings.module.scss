@@ -161,13 +161,9 @@
   &__details-inner {
     min-height: 0;
     overflow: hidden;
-    // Keep the clip through the expand, then release it so focus rings paint.
-    transition: overflow 0s linear 0s;
-  }
-
-  &__details--expanded &__details-inner {
-    overflow: visible;
-    transition-delay: var(--duration-moderate);
+    // Room for outer focus rings without releasing overflow: hidden.
+    padding-inline: var(--spacing-xxxs);
+    margin-inline: calc(-1 * var(--spacing-xxxs));
   }
 
   &__details-content {
@@ -176,6 +172,7 @@
     gap: var(--spacing-xxl);
     // The space above the fields is inside the collapse, so it goes with them.
     padding-top: var(--spacing-xxl);
+    padding-bottom: var(--spacing-xxxs);
   }
 
   &__options {
@@ -196,9 +193,7 @@
     &__details,
     &__description,
     &__section-title,
-    &__section-body,
-    &__details-inner,
-    &__details--expanded &__details-inner {
+    &__section-body {
       transition: none;
     }
   }
