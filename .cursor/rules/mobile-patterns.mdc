@@ -1,6 +1,6 @@
 ---
 description: Mobile Compass patterns use Body 200 and sibling Mobile* components
-globs: "**/mobile*/**/*.{tsx,scss},**/Mobile*/**/*.{tsx,scss},src/components/layout/DeviceFrame/**,src/components/layout/MobileModalStage/**"
+globs: "**/mobile*/**/*.{tsx,scss},**/Mobile*/**/*.{tsx,scss}"
 alwaysApply: false
 ---
 

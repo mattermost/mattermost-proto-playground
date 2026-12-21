@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import DeviceFrame from '@/components/layout/DeviceFrame';
-import MobileModalStage from '@/components/layout/MobileModalStage';
+import { DeviceFrame, MobileModalStage } from '@mattermost/compass-proto';
 import SceneSwitcher from '@/components/navigation/SceneSwitcher/SceneSwitcher';
 import { usePrototypeChrome } from '@/contexts/PrototypeChromeContext';
 import {
