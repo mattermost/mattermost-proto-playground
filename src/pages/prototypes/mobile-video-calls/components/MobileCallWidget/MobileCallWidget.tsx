@@ -10,6 +10,7 @@ import VideoOnIcon from '@mattermost/compass-icons/components/video-outline';
 import VideoOffIcon from '@mattermost/compass-icons/components/video-off-outline';
 import { UserAvatar } from '@mattermost/compass-ui/components/user-avatar';
 import { useCallTimer } from '../../../video-calls/hooks/useCallTimer';
+import { DEVICE_SAFE_TOP } from '@/components/layout/DeviceFrame/DeviceFrame';
 import styles from './MobileCallWidget.module.scss';
 
 export type WidgetCorner =
@@ -33,6 +34,8 @@ export interface MobileCallWidgetProps {
 
 const DRAG_THRESHOLD = 8;
 const SNAP_GAP = 12;
+/** Gap used for top-corner snap: clears the OS status bar / Dynamic Island. */
+const TOP_SNAP_GAP = DEVICE_SAFE_TOP + SNAP_GAP;
 /** Width of the visible tab when the widget is stashed off-screen. */
 const STASH_TAB = 32;
 /** How far past the edge the widget's center must travel to trigger a stash. */
@@ -149,7 +152,8 @@ export default function MobileCallWidget({
       const isTop = currentTop + wH / 2 < cH / 2;
       const newCorner: WidgetCorner = isTop ? 'top-left' : 'bottom-left';
       const compensateX = currentLeft - SNAP_GAP;
-      const compensateY = currentTop - (isTop ? SNAP_GAP : cH - wH - SNAP_GAP);
+      const compensateY =
+        currentTop - (isTop ? TOP_SNAP_GAP : cH - wH - SNAP_GAP);
       setSnapping(false);
       setStashed(true);
       setStashSide('left');
@@ -169,7 +173,8 @@ export default function MobileCallWidget({
       const isTop = currentTop + wH / 2 < cH / 2;
       const newCorner: WidgetCorner = isTop ? 'top-right' : 'bottom-right';
       const compensateX = currentLeft - (cW - wW - SNAP_GAP);
-      const compensateY = currentTop - (isTop ? SNAP_GAP : cH - wH - SNAP_GAP);
+      const compensateY =
+        currentTop - (isTop ? TOP_SNAP_GAP : cH - wH - SNAP_GAP);
       setSnapping(false);
       setStashed(true);
       setStashSide('right');
@@ -191,7 +196,7 @@ export default function MobileCallWidget({
       `${isTop ? 'top' : 'bottom'}-${isLeft ? 'left' : 'right'}` as WidgetCorner;
 
     const targetLeft = isLeft ? SNAP_GAP : cW - wW - SNAP_GAP;
-    const targetTop = isTop ? SNAP_GAP : cH - wH - SNAP_GAP;
+    const targetTop = isTop ? TOP_SNAP_GAP : cH - wH - SNAP_GAP;
     const compensateX = currentLeft - targetLeft;
     const compensateY = currentTop - targetTop;
 
@@ -239,7 +244,12 @@ export default function MobileCallWidget({
         .join(' ')}
       style={{
         transform: `translate(${translate.x}px, ${translate.y}px)`,
-        margin: SNAP_GAP,
+        // Top corners must clear the OS status bar; bottom corners use the
+        // standard gap.  Side margins are uniform.
+        marginTop: corner.startsWith('top') ? TOP_SNAP_GAP : SNAP_GAP,
+        marginBottom: corner.startsWith('bottom') ? SNAP_GAP : 0,
+        marginLeft: corner.endsWith('left') ? SNAP_GAP : 0,
+        marginRight: corner.endsWith('right') ? SNAP_GAP : 0,
       }}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
