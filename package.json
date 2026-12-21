@@ -19,8 +19,8 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
+    "@fontsource-variable/open-sans": "^5.3.1",
     "@fontsource/metropolis": "^5.2.5",
-    "@fontsource/open-sans": "^5.2.7",
     "@mattermost/compass-icons": "^0.1.67",
     "@mattermost/compass-proto": "file:../compass-design/packages/compass-proto",
     "@mattermost/compass-ui": "^0.1.0-alpha.38",
