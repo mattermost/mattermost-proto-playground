@@ -33,7 +33,7 @@
     "@babel/plugin-transform-runtime": "^7.29.17",
     "@eslint/js": "^9.39.4",
     "@types/node": "^24.19.2",
-    "@types/react": "^19.0.0",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^9.39.4",
