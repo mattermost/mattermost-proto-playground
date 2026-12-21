@@ -25,7 +25,7 @@ export function TimeRangeSelects({
   disabled = false,
 }: Props) {
   const options = timeOptions(clock24, true);
-  const error = rangeError(range);
+  const error = disabled ? null : rangeError(range);
   const icon = <Icon glyph={<ClockOutlineIcon />} />;
   return (
     <div

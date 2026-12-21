@@ -42,7 +42,9 @@ export function TimeSwitch({ label, value, options, onChange }: Props) {
               ]
                 .filter(Boolean)
                 .join(' ')}
-              onClick={() => onChange(option.id)}
+              onClick={() => {
+                if (!selected) onChange(option.id);
+              }}
             >
               {option.label}
             </button>

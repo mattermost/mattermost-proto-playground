@@ -81,9 +81,23 @@ export default function NotificationsSettings({
   const uid = useId();
   const sectionRef = useRef<HTMLDivElement>(null);
 
-  // Bring the editor into view when it opens, as the design shows it.
+  // Bring the editor into view when it opens, as the design shows it, and keep
+  // keyboard focus: the summary or the editor turns inert while it holds focus
+  // (Edit, Save, Cancel), which would otherwise drop focus to the page.
+  const mounted = useRef(false);
   useEffect(() => {
     if (expanded) sectionRef.current?.scrollIntoView({ block: 'nearest' });
+    if (!mounted.current) {
+      mounted.current = true;
+      return;
+    }
+    const root = sectionRef.current;
+    const target = expanded
+      ? root?.querySelector<HTMLElement>('[role="switch"]')
+      : root?.querySelector<HTMLElement>(
+          'button[aria-label="Edit Working hours"]',
+        );
+    target?.focus();
   }, [expanded]);
 
   const title = (

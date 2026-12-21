@@ -81,7 +81,7 @@ export const workingHoursWalkthrough: WalkthroughDocument = {
       id: 'configure',
       section: 'set-up',
       title: 'Choose days and hours',
-      lead: 'Turn on Enable working hours, then pick the days and the time range you are reachable.',
+      lead: 'With Enable working hours on, pick the days and the time range you are reachable.',
       lookFor: ['Working days select', 'Start and end time'],
       bullets: [
         'Days: Every day, Weekdays (Monday - Friday), or Custom Schedule.',

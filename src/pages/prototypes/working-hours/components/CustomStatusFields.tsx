@@ -1,4 +1,11 @@
-import { useCallback, useId, useLayoutEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { EmojiPopover } from '@mattermost/compass-proto';
 import { EmojiButton } from '@mattermost/compass-ui/components/emoji-button';
@@ -51,6 +58,40 @@ export function CustomStatusFields({
       setPos({ top: r.bottom + 4, left: r.left });
     }
   }, [pickerOpen]);
+
+  // The picker is portalled outside the Settings dialog, so keyboard users would
+  // Tab past it. Move focus into it once it has rendered.
+  useEffect(() => {
+    if (!visible) return;
+    popoverRef.current
+      ?.querySelector<HTMLElement>('input, button, [tabindex]')
+      ?.focus();
+  }, [visible]);
+
+  // Modal traps Tab inside its dialog and the picker sits outside it, so keep Tab
+  // cycling within the picker while it is open (the event never reaches the trap).
+  useEffect(() => {
+    const el = popoverRef.current;
+    if (!mounted || !el) return;
+    const onTab = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab') return;
+      const items = [
+        ...el.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ];
+      if (items.length === 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const i = items.indexOf(document.activeElement as HTMLElement);
+      const next = e.shiftKey
+        ? items[(i <= 0 ? items.length : i) - 1]
+        : items[(i + 1) % items.length];
+      next.focus();
+    };
+    el.addEventListener('keydown', onTab);
+    return () => el.removeEventListener('keydown', onTab);
+  }, [mounted]);
 
   // Outside mousedown closes, but the trigger toggles itself.
   useOutsideClose(popoverRef, pickerOpen, () => {

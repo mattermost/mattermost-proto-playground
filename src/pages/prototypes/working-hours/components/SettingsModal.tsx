@@ -24,6 +24,8 @@ type Props = {
   onSave: (next: ScheduleState) => void;
   /** Walkthrough mode: sit below the walkthrough focus layer so rings and notes show over the modal. */
   walkthroughActive?: boolean;
+  /** Open the editor with the schedule switched on, so a walkthrough step has controls to show. */
+  seedOn?: boolean;
 };
 
 function isInvalid(s: ScheduleState): boolean {
@@ -45,6 +47,7 @@ export function SettingsModal({
   clock24,
   onSave,
   walkthroughActive = false,
+  seedOn = false,
 }: Props) {
   const [expanded, setExpanded] = useState(startExpanded);
   const [draft, setDraft] = useState<ScheduleState>(schedule);
@@ -53,7 +56,14 @@ export function SettingsModal({
   useEffect(() => {
     if (open) {
       setExpanded(startExpanded);
-      setDraft(startExpanded ? scheduleDraft(schedule) : schedule);
+      const opened = scheduleDraft(schedule);
+      setDraft(
+        startExpanded
+          ? seedOn
+            ? { ...opened, enabled: true }
+            : opened
+          : schedule,
+      );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, startExpanded]);

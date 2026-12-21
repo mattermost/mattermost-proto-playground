@@ -241,6 +241,7 @@ export function DesktopScene(p: Props) {
         clock24={p.clock24}
         onSave={p.onSaveSchedule}
         walkthroughActive={p.walkthroughActive}
+        seedOn={p.walkthroughActive}
       />
     </div>
   );
