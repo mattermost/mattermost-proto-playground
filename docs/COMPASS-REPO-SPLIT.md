@@ -7,16 +7,16 @@ How we are splitting Compass UI work across two repositories. Replaces the earli
 | Layer              | Repository                                                                  | Role                                                                                                            |
 | ------------------ | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | Design system repo | [`mattermost/compass-design`](https://github.com/mattermost/compass-design) | `@mattermost/compass-ui` (published), `@mattermost/compass-proto` (unpublished), docs + Storybook, GitHub Pages |
-| Prototypes catalog | **`mattermost/mattermost-proto-playground` (this repo)**                    | Multi-scene prototype flows, device chrome (`PrototypeTopNav`, `DeviceFrame`), registry                         |
+| Prototypes catalog | **`mattermost/mattermost-proto-playground` (this repo)**                    | Multi-scene prototype flows, playground chrome (`PrototypeTopNav`, `SceneSwitcher`), registry                   |
 
 Icons stay in [`mattermost/compass-icons`](https://github.com/mattermost/compass-icons) for now (peer dependency; may move into `compass-design` later).
 
 ## Packages (in compass-design)
 
-| Package                     | Published                      | Contents                                                                                                                                                                                                          |
-| --------------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@mattermost/compass-ui`    | Yes (`alpha` until stable)     | Foundations, primitives, leaf chrome (`TeamAvatar`, `ChannelSidebarItem`, `RightSidebarHeader`, Message leaf pieces, …)                                                                                           |
-| `@mattermost/compass-proto` | No (`file:` / `npm pack` only) | Mobile*, `ChannelShell`, Call* composites, composed sidebars/headers (`TeamSidebar`, `ChannelsSidebar`, `GlobalHeader`, `AdminConsoleSidebar`), hardcoded menu recipes, demo RHS panels, sidebar fixture builders |
+| Package                     | Published                      | Contents                                                                                                                                                                                                                                             |
+| --------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@mattermost/compass-ui`    | Yes (`alpha` until stable)     | Foundations, primitives, leaf chrome (`TeamAvatar`, `ChannelSidebarItem`, `RightSidebarHeader`, Message leaf pieces, …)                                                                                                                              |
+| `@mattermost/compass-proto` | No (`file:` / `npm pack` only) | Mobile*, `DeviceFrame`, `MobileModalStage`, `ChannelShell`, Call* composites, composed sidebars/headers (`TeamSidebar`, `ChannelsSidebar`, `GlobalHeader`, `AdminConsoleSidebar`), hardcoded menu recipes, demo RHS panels, sidebar fixture builders |
 
 **Chrome vs fixtures:** Core keeps leaf presentational pieces (`TeamAvatar`, `ChannelSidebarItem`, `RightSidebarHeader`, `TourPoint`, `PopoverMenu` / `MenuItem`). Composed shells, unfinished patterns, and demo trees live in proto or docs fixtures — not in the published core API.
 
@@ -24,13 +24,12 @@ Icons stay in [`mattermost/compass-icons`](https://github.com/mattermost/compass
 
 **Layouts** in the docs (Foundations → Components → Patterns → **Layouts**) are **composed screens**, not a single npm export. They live as MDX specimens in [`compass-design`](https://github.com/mattermost/compass-design) (`src/guidelines/layouts/`), not in `@mattermost/compass-ui`.
 
-| Building block                          | Package                                    | Examples                                                                                                                                                                                                                         |
-| --------------------------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Published chrome / primitives           | `@mattermost/compass-ui`                   | `TeamAvatar`, `ChannelSidebarItem`, `RightSidebarHeader`, Message leaf pieces (`MessageHeader`, `MessageActions`, …), form primitives                                                                                            |
-| Composite shells, mobile, demo fixtures | `@mattermost/compass-proto` (never on npm) | `TeamSidebar`, `ChannelsSidebar`, `GlobalHeader`, `AdminConsoleSidebar`, `ChannelShell`, `ChannelHeader`, `Message`, `MessageInput`, Mobile*, Call*, menu recipes, `RightSidebarChannelInfo`, `buildDefaultChannelsSidebarModel` |
-| Docs specimen framing only              | `compass-design` app                       | `DeviceFrame`, `MobileModalStage` (guidelines; playground has its own copies for flows)                                                                                                                                          |
+| Building block                                   | Package                                    | Examples                                                                                                                                                                                                                                                            |
+| ------------------------------------------------ | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Published chrome / primitives                    | `@mattermost/compass-ui`                   | `TeamAvatar`, `ChannelSidebarItem`, `RightSidebarHeader`, Message leaf pieces (`MessageHeader`, `MessageActions`, …), form primitives                                                                                                                               |
+| Composite shells, mobile, framing, demo fixtures | `@mattermost/compass-proto` (never on npm) | `TeamSidebar`, `ChannelsSidebar`, `GlobalHeader`, `AdminConsoleSidebar`, `ChannelShell`, `ChannelHeader`, `Message`, `MessageInput`, Mobile*, `DeviceFrame`, `MobileModalStage`, Call*, menu recipes, `RightSidebarChannelInfo`, `buildDefaultChannelsSidebarModel` |
 
-Layout specimens **stitch ui + proto together** — e.g. desktop Channel uses `ChannelShell` (proto) with headers and messages (ui); mobile Home uses `MobileHome` (proto) inside `DeviceFrame` (docs chrome).
+Layout specimens **stitch ui + proto together** — e.g. desktop Channel uses `ChannelShell` (proto) with headers and messages (ui); mobile Home uses `MobileHome` (proto) inside `DeviceFrame` (proto).
 
 | Consumer                                   | `compass-ui`                                  | `compass-proto`                                       |
 | ------------------------------------------ | --------------------------------------------- | ----------------------------------------------------- |
@@ -42,7 +41,7 @@ Layout specimens **stitch ui + proto together** — e.g. desktop Channel uses `C
 
 **Compass vs product:** Compass owns look (props/slots). Webapp owns behavior (permissions, markdown, optimistic UI). Adopt leaf-first; do not grow Compass into a second Post/sidebar controller.
 
-**Playground-only (this repo):** `PrototypeTopNav`, `SceneSwitcher`, `DeviceFrame`, `MobileModalStage`, per-prototype scene code.
+**Playground-only (this repo):** `PrototypeTopNav`, `SceneSwitcher`, per-prototype scene code.
 
 ## Phases
 

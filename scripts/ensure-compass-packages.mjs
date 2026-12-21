@@ -128,6 +128,7 @@ const protoRoot = path.join(designRoot, 'packages/compass-proto');
 const protoDistFiles = [
   path.join(protoRoot, 'dist/index.js'),
   path.join(protoRoot, 'dist/index.css'),
+  path.join(protoRoot, 'dist/index.d.ts'),
 ];
 
 if (!fs.existsSync(protoRoot)) {
@@ -201,6 +202,23 @@ if (!distReady(protoDistFiles) || distIsStale(protoRoot, protoDistFiles)) {
     );
     process.exit(1);
   }
+}
+
+const protoIndexTypes = fs.readFileSync(
+  path.join(protoRoot, 'dist/index.d.ts'),
+  'utf8',
+);
+const requiredProtoExports = ['DeviceFrame', 'MobileModalStage'];
+const missingProtoExports = requiredProtoExports.filter(
+  (name) => !protoIndexTypes.includes(`components/${name}/`),
+);
+if (missingProtoExports.length > 0) {
+  console.error(
+    `[compass-proto] ${missingProtoExports.join(', ')} not exported by ${protoRoot}.\n` +
+      '  This checkout predates mattermost/compass-design#458.\n' +
+      `  Update it: git -C '${designRoot}' pull --ff-only origin main, then rerun.`,
+  );
+  process.exit(1);
 }
 
 console.log('[compass-proto] Ready');

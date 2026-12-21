@@ -18,7 +18,7 @@ reviews:
     - path: 'src/components/**'
       instructions: |
         Per AGENTS.md "Building new UI", `src/components/` is for playground chrome and
-        layout only (PrototypeTopNav, SceneSwitcher, DeviceFrame, MobileModalStage).
+        layout only (PrototypeTopNav, SceneSwitcher).
         Flag any design-system component added here; it belongs in compass-design.
 
     - path: 'src/pages/prototypes/**'

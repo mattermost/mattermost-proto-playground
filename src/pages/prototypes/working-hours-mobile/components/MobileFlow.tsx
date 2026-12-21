@@ -10,6 +10,7 @@ import { StatusBadge } from '@mattermost/compass-ui/components/status-badge';
 import { Switch } from '@mattermost/compass-ui/components/switch';
 import { MessageSeparator } from '@mattermost/compass-ui/components/message-separator';
 import {
+  DEVICE_SAFE_TOP,
   MobileMenuItem,
   MobileMessage,
   MobileMessageInput,
@@ -19,7 +20,6 @@ import {
   MobileTabBar,
   mobileMessageStyles,
 } from '@mattermost/compass-proto';
-import { DEVICE_SAFE_TOP } from '@/components/layout/DeviceFrame';
 import avatarAiko from '@/assets/avatars/Aiko Tan.png';
 import avatarLeonard from '@/assets/avatars/Leonard Riley.png';
 import { CustomStatusFields } from '@/pages/prototypes/working-hours/components/CustomStatusFields';
