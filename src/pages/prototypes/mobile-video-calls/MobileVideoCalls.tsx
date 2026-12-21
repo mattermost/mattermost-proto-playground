@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useExitAnimation } from '@/hooks/useExitAnimation';
-import DeviceFrame from '@/components/layout/DeviceFrame';
+import MobileDeviceFrame from '@/components/layout/MobileDeviceFrame';
 import SceneSwitcher from '@/components/navigation/SceneSwitcher/SceneSwitcher';
 import { usePrototypeChrome } from '@/contexts/PrototypeChromeContext';
 import type { CallContext, CallPhase } from '@/types/videoCall';
@@ -220,7 +220,7 @@ export default function MobileVideoCalls() {
             margin: `${marginH}px ${marginW}px`,
           }}
         >
-          <DeviceFrame
+          <MobileDeviceFrame
             formFactor={formFactor}
             insetContent={false}
             statusBarStyle="light"
@@ -315,7 +315,7 @@ export default function MobileVideoCalls() {
                 </div>
               )}
             </div>
-          </DeviceFrame>
+          </MobileDeviceFrame>
         </div>
       </div>
     </MobileVideoCallContext.Provider>

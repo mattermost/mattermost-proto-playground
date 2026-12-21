@@ -1,5 +1,5 @@
 import { SegmentedControl } from '@mattermost/compass-ui/components/segmented-control';
-import type { DeviceFormFactor } from '@/components/layout/DeviceFrame';
+import type { DeviceFormFactor } from '@/components/layout/MobileDeviceFrame';
 
 const OPTIONS = [
   { key: 'phone', label: 'Phone' },

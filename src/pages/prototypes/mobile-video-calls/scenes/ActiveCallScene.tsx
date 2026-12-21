@@ -6,7 +6,7 @@ import {
   useState,
 } from 'react';
 import { useVoiceActivity } from '../../video-calls/hooks/useVoiceActivity';
-import MobileModalStage from '@/components/layout/MobileModalStage';
+import { MobileModalStage } from '@mattermost/compass-proto';
 import { useCallTimer } from '../../video-calls/hooks/useCallTimer';
 import { useMobileVideoCall } from '../mobileVideoCallContext';
 import { ROSTER, SELF_ID, DM_PEER_ID, CLIPS } from '../mobileVideoCallsData';

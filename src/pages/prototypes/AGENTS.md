@@ -19,7 +19,7 @@ PascalCase folders map to kebab-case segments (`ChannelSidebarItem` → `compone
 
 `@mattermost/compass-proto` has **no subpath exports** — import named exports from the package root. Glyphs come from `@mattermost/compass-icons/components/<kebab>` and wrap in `Icon`.
 
-Playground chrome (`PrototypeTopNav`, `SceneSwitcher`, `DeviceFrame`, `MobileModalStage`) lives in this repo, not either Compass package.
+Playground chrome (`PrototypeTopNav`, `SceneSwitcher`) lives in this repo, not either Compass package.
 
 ### Common `@mattermost/compass-ui` components
 
@@ -89,6 +89,8 @@ Sidebar rows use `ChannelSidebarItem` with `leadingVisual` (`'public'` \| `'priv
 | Hardcoded menu recipes                       | `PlusMenu`, `HelpMenu`, `ChannelMenu`, `TeamMenu`, …                              | `@mattermost/compass-proto` |
 | Default sidebar fixture                      | `buildDefaultChannelsSidebarModel`                                                | `@mattermost/compass-proto` |
 | Mobile home (team strip + channel list)      | `MobileHome`                                                                      | `@mattermost/compass-proto` |
+| Mobile device frame                          | `DeviceFrame`                                                                     | `@mattermost/compass-proto` |
+| Mobile modal presenter                       | `MobileModalStage`                                                                | `@mattermost/compass-proto` |
 | Mobile tab bar                               | `MobileTabBar`                                                                    | `@mattermost/compass-proto` |
 | Mobile channel list sidebar                  | `MobileChannelsSidebar`                                                           | `@mattermost/compass-proto` |
 | Mobile channel sidebar row                   | `MobileChannelSidebarItem`                                                        | `@mattermost/compass-proto` |
@@ -192,7 +194,7 @@ Orchestration hooks in this repo live in `src/hooks/` (`useExitAnimation`, `useO
 
 `Modal` is different: it owns dialog-level focus and keyboard behavior (initial focus, Tab trap, Escape via `onClose` / `closeOnEscape`, focus restore on unmount). The host still owns portal, overlay/backdrop, scroll lock, stacking, and open state. Prefer `open` + `onExited` for the built-in enter/exit transition, or mount/unmount with `useExitAnimation` if the host drives motion. Do not wrap `Modal` in extra dialog chrome or reimplement a focus trap.
 
-**Exceptions:** `Combobox`, `Select`, and `DateRangePicker` own their menus. Mobile sheets use `MobileModal` + playground `MobileModalStage` (see **Mobile Channel → Modal** below).
+**Exceptions:** `Combobox`, `Select`, and `DateRangePicker` own their menus. Mobile sheets use `MobileModal` + `MobileModalStage` (from `@mattermost/compass-proto`; see **Mobile Channel → Modal** below).
 
 ### RHS panels
 
@@ -250,7 +252,7 @@ list those tabs as entry points that set the active tab.
 
 ## Mobile Channel → Modal
 
-Prefer shared presenter `MobileModalStage` (`src/components/layout/MobileModalStage/`):
+Prefer shared presenter `MobileModalStage` (`@mattermost/compass-proto`):
 
 ```tsx
 <MobileModalStage

@@ -11,7 +11,7 @@ import {
   type StageView,
   type VideoParticipant,
 } from '@/types/videoCall';
-import type { DeviceFormFactor } from '@/components/layout/DeviceFrame';
+import type { DeviceFormFactor } from '@/components/layout/MobileDeviceFrame';
 import {
   DM_PEER_ID,
   GROUP_STARTER_ID,

@@ -5,7 +5,7 @@ Internal catalog of multi-scene Compass UI prototypes. Component source, guideli
 ## What lives here
 
 - Multi-scene prototype flows under `src/pages/prototypes/`
-- Playground chrome: `PrototypeTopNav`, `SceneSwitcher`, `DeviceFrame`, `MobileModalStage`
+- Playground chrome: `PrototypeTopNav`, `SceneSwitcher`
 - Prototype registry in `src/manifests/prototypes.ts`
 
 ## Prerequisites

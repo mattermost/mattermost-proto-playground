@@ -10,7 +10,7 @@ import VideoOnIcon from '@mattermost/compass-icons/components/video-outline';
 import VideoOffIcon from '@mattermost/compass-icons/components/video-off-outline';
 import { UserAvatar } from '@mattermost/compass-ui/components/user-avatar';
 import { useCallTimer } from '../../../video-calls/hooks/useCallTimer';
-import { DEVICE_SAFE_TOP } from '@/components/layout/DeviceFrame/DeviceFrame';
+import { DEVICE_SAFE_TOP } from '@mattermost/compass-proto';
 import styles from './MobileCallWidget.module.scss';
 
 export type WidgetCorner =
