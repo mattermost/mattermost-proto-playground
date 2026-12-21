@@ -28,12 +28,14 @@ import {
   type VideoTileMenu,
   type VideoTileSize,
 } from '../VideoTile';
+import { takeSelfPreviewBox } from '../../selfPreviewHandoff';
 import { SelfViewPip, type SelfViewPipCorner } from '../SelfViewPip';
 import {
   measureBoxes,
   playFlip,
   prefersReducedMotion,
   readTiming,
+  track,
   type FlipBox,
 } from './flip';
 import styles from './VideoStage.module.scss';
@@ -647,6 +649,65 @@ export function VideoStage({
     },
     [nodes, refCache],
   );
+
+  // Coming from pre-join / calling: the self preview was a large tile in the
+  // other scene, so FLIP our self tile from there to where it rests now (a
+  // floating corner, or its grid cell). Runs once, on mount, before paint.
+  useLayoutEffect(() => {
+    const selfId = participants.find((p) => p.self)?.id;
+    const el = selfId ? nodes.get(selfId) : undefined;
+    const root = rootRef.current;
+    const from = takeSelfPreviewBox();
+    if (!selfId || !el || !root || !from || prefersReducedMotion()) return;
+    // The PiP's own scale-in would stack on the flight; the flight replaces it.
+    el.style.animation = 'none';
+    // A re-run of this effect (StrictMode in dev) must not measure the tile
+    // mid-flight and stack an identity animation over the real one.
+    el.getAnimations().forEach((a) => a.cancel());
+    const scale = root.offsetWidth
+      ? root.getBoundingClientRect().width / root.offsetWidth
+      : 1;
+    // `--duration-moderate` / `--ease-transition`, read from the stage.
+    const timing = readTiming(root);
+    const r = el.getBoundingClientRect();
+    const sameShape =
+      r.width > 0 &&
+      r.height > 0 &&
+      Math.abs(from.w / from.h - r.width / r.height) < 0.02;
+    if (!sameShape) {
+      // Different aspect (e.g. a grid cell): crop while it moves, so the video
+      // is not stretched. Clip-path and the chrome counter-scale are main-thread
+      // work, so only pay for them when the shape really differs.
+      playFlip(
+        new Map([[selfId, el]]),
+        new Map([[selfId, from]]),
+        timing,
+        scale || 1,
+      );
+      return;
+    }
+    // Same shape (the usual 16:9 preview -> PiP): translate + scale only. Both
+    // run on the compositor, so the flight stays smooth even while the stage
+    // is mounting and decoding video on the main thread.
+    const dx = (from.cx - (r.left + r.width / 2)) / (scale || 1);
+    const dy = (from.cy - (r.top + r.height / 2)) / (scale || 1);
+    el.style.willChange = 'translate, scale';
+    const anim = el.animate(
+      [
+        { translate: `${dx}px ${dy}px`, scale: String(from.w / r.width) },
+        { translate: '0px 0px', scale: '1' },
+      ],
+      { duration: timing.duration, easing: timing.easing },
+    );
+    // Tracked like any FLIP, so a layout change mid-flight cancels it cleanly
+    // instead of the next FLIP jumping by the flight's remaining offset.
+    track(el, anim);
+    const done = () => el.style.removeProperty('will-change');
+    anim.addEventListener('finish', done);
+    anim.addEventListener('cancel', done);
+    // Mount-only: later layout changes are handled by FlipBoundary.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // A paged strip's membership is left out of the key: page flips have their
   // own slide, and FLIP would otherwise move tiles (self included) on its own.
