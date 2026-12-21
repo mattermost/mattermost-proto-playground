@@ -128,6 +128,7 @@ const protoRoot = path.join(designRoot, 'packages/compass-proto');
 const protoDistFiles = [
   path.join(protoRoot, 'dist/index.js'),
   path.join(protoRoot, 'dist/index.css'),
+  path.join(protoRoot, 'dist/index.d.ts'),
 ];
 
 if (!fs.existsSync(protoRoot)) {
@@ -215,7 +216,7 @@ if (missingProtoExports.length > 0) {
   console.error(
     `[compass-proto] ${missingProtoExports.join(', ')} not exported by ${protoRoot}.\n` +
       '  This checkout predates mattermost/compass-design#458.\n' +
-      `  Update it: git -C ${designRoot} pull --ff-only origin main, then rerun.`,
+      `  Update it: git -C '${designRoot}' pull --ff-only origin main, then rerun.`,
   );
   process.exit(1);
 }
