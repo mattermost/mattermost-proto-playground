@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import DeviceFrame from '@/components/layout/DeviceFrame';
+import { DeviceFrame } from '@mattermost/compass-proto';
 import { TimeSwitch } from '@/pages/prototypes/working-hours/components/TimeSwitch';
 import SceneSwitcher from '@/components/navigation/SceneSwitcher/SceneSwitcher';
 import { usePrototypeChrome } from '@/contexts/PrototypeChromeContext';
