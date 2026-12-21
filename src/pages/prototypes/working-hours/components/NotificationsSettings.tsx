@@ -230,7 +230,9 @@ export default function NotificationsSettings({
                               </Switch>
                               <div
                                 className={[
-                                  styles['notifications-settings__status-option'],
+                                  styles[
+                                    'notifications-settings__status-option'
+                                  ],
                                   draft.statusOutside &&
                                     styles[
                                       'notifications-settings__status-option--open'
