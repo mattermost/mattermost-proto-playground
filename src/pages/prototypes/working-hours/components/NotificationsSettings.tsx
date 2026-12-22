@@ -16,6 +16,16 @@ const STATIC_AFTER = [
   { title: 'Share last active time', description: 'On' },
 ];
 
+/**
+ * Opening the section focuses its first switch inside a clipped, still-growing
+ * panel; the browser scrolls that panel to reveal the switch, which slides the
+ * editor up over the title. Keep the clip pinned to the top.
+ */
+function keepPanelUnscrolled(e: React.UIEvent<HTMLElement>) {
+  const el = e.target as HTMLElement;
+  if (el.scrollTop !== 0) el.scrollTop = 0;
+}
+
 type Props = {
   /** The saved schedule (drives the summary). */
   schedule: ScheduleState;
@@ -70,6 +80,7 @@ export default function NotificationsSettings({
           onSave={onSave}
           onCancel={onCancel}
           saveDisabled={invalid}
+          onScrollCapture={keepPanelUnscrolled}
           data-testid="working-hours-section"
           data-wt-focus="wh-row"
         >
@@ -129,7 +140,7 @@ export default function NotificationsSettings({
                         })
                       }
                     >
-                      Set status to “Do not disturb” outside working hours
+                      Turn on “Do not disturb” when you’re not working
                     </Switch>
                     <div
                       className={[
@@ -150,7 +161,7 @@ export default function NotificationsSettings({
                           })
                         }
                       >
-                        Set a custom status outside working hours
+                        Show a custom status when you’re not working
                       </Switch>
                       <CustomStatusFields
                         open={draft.statusOutside}

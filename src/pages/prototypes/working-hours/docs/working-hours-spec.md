@@ -47,15 +47,15 @@ This is the prototype. Where it differs from the sections above, follow this.
 - A schedule starts off (collapsed row reads "Off"), and nothing about working hours applies. Opening the editor keeps **Enable working hours** off; turning it on reveals the default schedule (Weekdays, 8:00 AM – 6:00 PM, both options on), and Cancel discards any unsaved changes.
 - **Enable working hours** is the master switch. Its description is "Set your weekly schedule and control when you receive notifications." Off keeps the saved days, times, and status text, collapses that setup, and pauses every effect: Do Not Disturb, the custom status, and the direct message notice. The collapsed row then reads "Off". Save and Cancel stay visible.
 - While the schedule is on, two options follow the days and times. They have a title and a switch, and no description under the title:
-  - **Set status to “Do not disturb” outside working hours** (the original behavior; on by default).
-  - **Set a custom status outside working hours** (on by default). The person picks the emoji (compass-proto `EmojiPopover`; `MobileEmojiPicker` bottom sheet on mobile) and the text; default `⏰ Outside work hours`. The message is required while this option is on.
+  - **Turn on “Do not disturb” when you’re not working** (the original behavior; on by default).
+  - **Show a custom status when you’re not working** (on by default). The person picks the emoji (compass-proto `EmojiPopover`; `MobileEmojiPicker` bottom sheet on mobile) and the text; default `⏰ Off hours`. The message is required while this option is on.
 - Switching to Custom for the first time starts from the current days and hours. After any day is edited, the Custom schedule is kept when switching away and back.
 - Custom Schedule on desktop is a checkbox per day, with that day's time range beside it. The fields have no visible Start time / End time label; screen readers hear the day and field name. Unchecked days read "Off".
 - Each working day on desktop has a **Copy to other days** button. It opens a list of the other days with the current working days ticked; copying to an off day turns it on.
 - On mobile, **Days of the week** opens a bottom sheet (Every day, Weekdays, or Custom; picking one applies it and closes the sheet):
   - For Every day and Weekdays, Start time and End time sit inline below **Days of the week**.
   - Custom replaces the inline fields with a divider and one row per day, showing its hours or "Off". Each day's sheet has a **Working day** switch, Start/End time fields, **Apply to all working days** (copies the hours to the other working days on Save), and Save (disabled while the end is not after the start; dismissing discards the change).
-- Mobile setting labels stay on one line; extra detail goes in the secondary label. Under an **Outside working hours** heading, the two options are **Do not disturb** ("Pause notifications") and **Custom status** ("Let others know you’re off work").
+- Mobile setting labels stay on one line; extra detail goes in the secondary label. Under a **When you’re not working** heading, the two options are **Do not disturb** ("Pause notifications") and **Custom status** ("Let others know you’re off work").
 - The mobile path is Profile → Settings → Availability → Working hours. **Working hours** in the Set status sheet opens the same modal directly.
 - On desktop and mobile, a line under the hours names the user's time zone ("Your time zone: Eastern Time (GMT-5)"). It is read-only and reflects the time zone in Display settings.
 - While a custom status is set it shows in:

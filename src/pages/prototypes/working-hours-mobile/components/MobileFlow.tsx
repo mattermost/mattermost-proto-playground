@@ -431,7 +431,7 @@ export function MobileFlow({
                 )}
                 <div className={styles['mobile-form__options']}>
                   <p className={styles['mobile-form__heading']}>
-                    Outside working hours
+                    When you’re not working
                   </p>
                   <MobileMenuItem
                     label="Do not disturb"

@@ -57,6 +57,10 @@
       opacity var(--duration-quick) var(--ease-exit),
       transform var(--duration-quick) var(--ease-exit);
 
+    &--above {
+      transform-origin: bottom left;
+    }
+
     &--visible {
       opacity: 1;
       transform: scale(1);

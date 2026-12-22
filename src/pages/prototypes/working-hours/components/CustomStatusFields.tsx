@@ -43,7 +43,12 @@ export function CustomStatusFields({
 }: Props) {
   const uid = useId();
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+  const [pos, setPos] = useState<{
+    top?: number;
+    bottom?: number;
+    left: number;
+    above: boolean;
+  } | null>(null);
   const triggerRef = useRef<HTMLSpanElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
   const isMobile = mobileContainer !== undefined;
@@ -60,7 +65,13 @@ export function CustomStatusFields({
   useLayoutEffect(() => {
     if (popoverOpen && triggerRef.current) {
       const r = triggerRef.current.getBoundingClientRect();
-      setPos({ top: r.bottom + 4, left: r.left });
+      // In the bottom third of the viewport the picker opens above the trigger.
+      const above = r.top > (window.innerHeight * 2) / 3;
+      setPos(
+        above
+          ? { bottom: window.innerHeight - r.top + 4, left: r.left, above }
+          : { top: r.bottom + 4, left: r.left, above },
+      );
     }
   }, [popoverOpen]);
 
@@ -172,9 +183,15 @@ export function CustomStatusFields({
         createPortal(
           <div
             ref={popoverRef}
-            style={{ position: 'fixed', top: pos.top, left: pos.left }}
+            style={{
+              position: 'fixed',
+              top: pos.top,
+              bottom: pos.bottom,
+              left: pos.left,
+            }}
             className={[
               styles['custom-status__popover'],
+              pos.above && styles['custom-status__popover--above'],
               visible && styles['custom-status__popover--visible'],
             ]
               .filter(Boolean)

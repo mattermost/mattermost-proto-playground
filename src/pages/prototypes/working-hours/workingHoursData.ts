@@ -64,7 +64,7 @@ export function buildInitialPerDay(): PerDay {
 }
 
 /** Custom status applied automatically outside working hours (the default; the user can change it). */
-export const OUTSIDE_HOURS_STATUS = { emoji: '⏰', text: 'Outside work hours' };
+export const OUTSIDE_HOURS_STATUS = { emoji: '⏰', text: 'Off hours' };
 
 export const INITIAL_SCHEDULE: ScheduleState = {
   configured: false,

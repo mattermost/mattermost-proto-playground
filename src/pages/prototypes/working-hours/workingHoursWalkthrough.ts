@@ -108,7 +108,7 @@ export const workingHoursWalkthrough: WalkthroughDocument = {
       title: 'What happens outside the hours',
       lead: 'Two independent options decide what changes when you are off the clock.',
       lookFor: [
-        'Set status to “Do not disturb” outside working hours',
+        'Turn on “Do not disturb” when you’re not working',
         'Custom status with emoji and message',
       ],
       bullets: [

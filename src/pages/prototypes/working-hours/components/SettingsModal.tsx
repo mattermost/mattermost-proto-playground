@@ -112,6 +112,11 @@ export function SettingsModal({
           : schedule,
       );
       if (startExpanded) setWorkingHoursSeen(true);
+    } else {
+      // Collapse the sections and drop unsaved edits while the modal exits, so
+      // the next open starts clean instead of reviving the last state.
+      setExpanded(false);
+      setDraft(schedule);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, startExpanded]);
