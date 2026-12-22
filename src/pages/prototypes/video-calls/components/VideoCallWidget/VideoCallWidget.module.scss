@@ -84,7 +84,7 @@
     padding-right: 0;
 
     :global([class*='user-avatar-group__item']) {
-      margin-right: calc(-1 * var(--spacing-xl));
+      margin-right: calc(-1 * (var(--spacing-xl) + var(--spacing-xxxxs)));
     }
 
     :global([class*='user-avatar-group__item']:last-child) {
