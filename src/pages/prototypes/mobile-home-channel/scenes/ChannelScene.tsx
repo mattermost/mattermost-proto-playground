@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { MessageSeparator } from '@mattermost/compass-ui/components/message-separator';
 import { Scrollbar } from '@mattermost/compass-ui/components/scrollbar';
 import {
+  MobileEmojiPicker,
   MobileMessage,
   MobileMessageInput,
   MobileNavigationBar,
@@ -29,13 +30,20 @@ export default function ChannelScene({
   const [draft, setDraft] = useState('');
   const [composerExpanded, setComposerExpanded] = useState(false);
   const [composerFocused, setComposerFocused] = useState(false);
+  const [emojiPickerOpen, setEmojiPickerOpen] = useState(false);
+
+  const keyboardOpen = composerFocused && !modalOpen && !emojiPickerOpen;
+
+  const handleEmojiSelect = (emoji: string) => {
+    setDraft((prev) => prev + emoji);
+    setEmojiPickerOpen(false);
+  };
 
   return (
     <div
       className={[
         styles['mobile-home-channel__channel-content'],
-        composerFocused &&
-          !modalOpen &&
+        keyboardOpen &&
           styles['mobile-home-channel__channel-content--keyboard-open'],
       ]
         .filter(Boolean)
@@ -123,6 +131,7 @@ export default function ChannelScene({
             onChange={setDraft}
             expanded={composerExpanded}
             onExpandedChange={setComposerExpanded}
+            onEmojiClick={() => setEmojiPickerOpen(true)}
             onFocus={() => setComposerFocused(true)}
             onBlur={() => setComposerFocused(false)}
             onSend={() => setDraft('')}
@@ -130,7 +139,13 @@ export default function ChannelScene({
         </div>
       </div>
 
-      <MobileKeyboard open={composerFocused && !modalOpen} />
+      <MobileKeyboard open={keyboardOpen} />
+
+      <MobileEmojiPicker
+        open={emojiPickerOpen && !modalOpen}
+        onClose={() => setEmojiPickerOpen(false)}
+        onEmojiSelect={handleEmojiSelect}
+      />
     </div>
   );
 }
