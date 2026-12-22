@@ -34,6 +34,7 @@ import {
   activeWindows,
   formatTime,
   isWithinRange,
+  rangeError,
   MANUAL_STATUS_LABEL,
   statusInvalid,
   TEAMMATE,
@@ -114,8 +115,12 @@ export function MobileFlow({
     }
     const saved = { ...next, configured: true };
     setDraft(saved);
+    // An invalid range (end before start) stays in the draft until it is fixed.
+    const windows = Object.values(activeWindows(saved));
     const valid =
-      Object.keys(activeWindows(saved)).length > 0 && !statusInvalid(saved);
+      windows.length > 0 &&
+      windows.every((w) => !!w && rangeError(w) === null) &&
+      !statusInvalid(saved);
     if (!saved.enabled || valid) onScheduleChange(saved);
   };
 
@@ -313,7 +318,10 @@ export function MobileFlow({
               leadingElement={false}
               trailingElement
               trailingVisual={chevron}
-              onClick={() => onPageChange('schedule')}
+              onClick={() => {
+                setDirectSchedule(false);
+                onPageChange('schedule');
+              }}
             />
             <MobileMenuItem
               label="Out of office"
