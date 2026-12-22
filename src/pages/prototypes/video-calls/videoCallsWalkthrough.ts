@@ -308,7 +308,7 @@ export const videoCallsWalkthrough: WalkthroughDocument = {
       section: 'group',
       railGroup: 'Channel',
       title: 'Everyone in the window',
-      lead: 'With more than two people, the window can show a speaker layout or a grid. Speaker puts the person talking in the large tile and everyone else in a strip along the top.',
+      lead: 'With more than two people, the window opens as a grid and can switch to a speaker layout. Speaker puts the person talking in the large tile and everyone else in a strip along the top.',
       lookFor: ['The strip of people', 'View'],
       bullets: [
         'View switches between speaker, speaker with side strip (everyone else in a column on the right) and grid. Grid keeps join order and does not reshuffle when someone talks.',

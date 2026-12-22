@@ -206,6 +206,15 @@ function countFor(context: CallContext, groupCount: number) {
   return context === 'dm' ? 2 : groupCount;
 }
 
+/**
+ * The layout a call opens in: a 1:1 DM shows the other person large with your
+ * self view floating (speaker); a group or channel call opens as a grid. The
+ * view you pick belongs to one call and resets with it.
+ */
+function defaultViewFor(context: CallContext): StageView {
+  return context === 'dm' ? 'speaker' : 'grid';
+}
+
 /** The pin survives a new count only while the pinned person is still in it. */
 function pinWithin(pinnedId: string | null, count: number) {
   return pinnedId && ROSTER.slice(0, count).some((p) => p.id === pinnedId)
@@ -270,6 +279,7 @@ function endCall(s: VideoCallState, leaving = false): VideoCallState {
     ...s,
     ...CALL_RESET,
     mode: mattermostModeFor(s.features),
+    view: defaultViewFor(s.callContext),
     phase: continues ? 'ongoing' : 'idle',
     // The running call keeps the time it started, so the banner and card agree.
     ongoingStartedAt:
@@ -373,6 +383,7 @@ export function useVideoCallState() {
           return {
             ...s,
             callContext: context,
+            view: defaultViewFor(context),
             count: countFor(context, s.groupCount),
             pinnedId: pinWithin(s.pinnedId, countFor(context, s.groupCount)),
             joinMode: joinModeFor(context, s.phase, s.joinMode),
@@ -486,7 +497,7 @@ export function useVideoCallState() {
             surface: demo.surface,
             sharing: Boolean(demo.sharing),
             shareSource: demo.sharing ? DEFAULT_SHARE_SOURCE : null,
-            view: 'speaker',
+            view: defaultViewFor(demo.context),
             pane: null,
             missedCall: false,
             declinedCall: false,

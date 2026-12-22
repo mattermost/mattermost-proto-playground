@@ -14,6 +14,7 @@ import { IconButton } from '@mattermost/compass-ui/components/icon-button';
 import { UserAvatar } from '@mattermost/compass-ui/components/user-avatar';
 import { UserAvatarGroup } from '@mattermost/compass-ui/components/user-avatar-group';
 import type { CallMode } from '@/types/videoCall';
+import { useDebouncedSpeaker } from '../../hooks/useDebouncedSpeaker';
 import { CallingPulse } from '../CallingPulse';
 import { MicLevelMeter } from '../MicLevelMeter';
 import { PhaseCrossfade } from '../PhaseCrossfade';
@@ -24,6 +25,7 @@ import {
   WidgetMediaControls,
   type WidgetMediaControlsLabels,
 } from '../WidgetMediaControls';
+import { CAMERA_SHORTCUT_LABEL } from '../../callShortcuts';
 import styles from './VideoCallWidget.module.scss';
 
 /** Small live preview of what you share; a placeholder when there is no capture. */
@@ -78,7 +80,7 @@ export interface VideoCallWidgetLabels extends WidgetMediaControlsLabels {
   micLevel?: string;
   /** "Calling Name…". */
   calling?: (name: string) => string;
-  /** Compact header title while someone speaks: "Name is talking". */
+  /** Line beside the duration while someone speaks (audio-only): "Name is talking". */
   isTalking?: (name: string) => string;
   /** Phone badge text. */
   phone?: string;
@@ -211,8 +213,8 @@ const DEFAULT_LABELS: Required<VideoCallWidgetLabels> = {
   mute: 'Mute microphone',
   unmute: 'Unmute microphone',
   micOptions: 'Microphone options',
-  cameraOn: 'Turn camera on',
-  cameraOff: 'Turn camera off',
+  cameraOn: `Turn camera on (${CAMERA_SHORTCUT_LABEL})`,
+  cameraOff: `Turn camera off (${CAMERA_SHORTCUT_LABEL})`,
   cameraOptions: 'Camera options',
   share: 'Share screen',
   stopShare: 'Stop sharing screen',
@@ -298,6 +300,15 @@ export function VideoCallWidget({
   // remote people who are not shown.
   const speaker = remote.find((p) => p.talking && !p.muted) ?? remote[0];
   const extra = Math.max(0, remote.length - 1);
+  // Audio-only live call: the header keeps the channel name fixed and shows who
+  // is talking beside the duration, debounced so it does not flicker.
+  const talkingName = useDebouncedSpeaker(
+    mode !== 'video' && !isPhone && phase === 'active' && !sharing
+      ? speaker?.talking && !speaker.muted
+        ? speaker.name
+        : null
+      : null,
+  );
   // Audio-only and phone calls have no video to show, so calling, joining and
   // the live call drop the media area. They read like the outbound softphone
   // and the compass-proto call widget: a 32px avatar with a title and a line
@@ -338,13 +349,22 @@ export function VideoCallWidget({
     ) : compact ? (
       (() => {
         const ringing = phase === 'calling' || phase === 'joining';
-        const talking =
-          !ringing && !isPhone && !!speaker?.talking && !speaker.muted;
+        const talking = !ringing && !isPhone && !!talkingName;
         const name =
-          isPhone || ringing ? peerName : (speaker?.name ?? channelName);
-        const src = isPhone || ringing ? peerAvatarSrc : speaker?.avatarSrc;
+          isPhone || ringing
+            ? peerName
+            : (remote.find((p) => p.name === talkingName)?.name ??
+              speaker?.name ??
+              channelName);
+        const src =
+          isPhone || ringing
+            ? peerAvatarSrc
+            : (remote.find((p) => p.name === talkingName) ?? speaker)
+                ?.avatarSrc;
         // Calling: "Calling <name>…" (it fades in and out) with the number
         // under it for a phone call. Joining: "Joining call with <name>…".
+        // Live: the channel name never changes; who is talking goes beside the
+        // duration.
         const title =
           phase === 'calling'
             ? l.calling(peerName)
@@ -352,9 +372,7 @@ export function VideoCallWidget({
               ? l.joining(peerName)
               : isPhone
                 ? peerName
-                : talking
-                  ? l.isTalking(speaker!.name)
-                  : channelName;
+                : channelName;
         const sub = ringing
           ? isPhone && phase === 'calling'
             ? phoneLabel
@@ -362,7 +380,7 @@ export function VideoCallWidget({
           : isPhone
             ? `${elapsedLabel} · ${phoneLabel}`
             : talking
-              ? `${elapsedLabel} · ${channelName}`
+              ? `${elapsedLabel} · ${l.isTalking(talkingName)}`
               : elapsedLabel;
         return (
           <span className={styles['video-call-widget__lead-compact']}>

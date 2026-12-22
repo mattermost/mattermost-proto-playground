@@ -15,6 +15,7 @@ import VideoOutlineIcon from '@mattermost/compass-icons/components/video-outline
 import { Icon } from '@mattermost/compass-ui/components/icon';
 import { IconButton } from '@mattermost/compass-ui/components/icon-button';
 import { SegmentedIconButton } from '../SegmentedIconButton';
+import { CAMERA_SHORTCUT_LABEL } from '../../callShortcuts';
 import styles from './CallControlsBar.module.scss';
 
 export interface CallControlsBarLabels {
@@ -101,8 +102,8 @@ const DEFAULT_LABELS: Required<CallControlsBarLabels> = {
   mute: 'Mute microphone',
   unmute: 'Unmute microphone',
   micOptions: 'Microphone options',
-  cameraOn: 'Turn camera on',
-  cameraOff: 'Turn camera off',
+  cameraOn: `Turn camera on (${CAMERA_SHORTCUT_LABEL})`,
+  cameraOff: `Turn camera off (${CAMERA_SHORTCUT_LABEL})`,
   cameraOptions: 'Camera options',
   share: 'Share screen',
   stopShare: 'Stop sharing screen',

@@ -309,7 +309,7 @@ Over the sidebar bottom-left. One widget stays mounted across pre-join, calling,
 
 #### Compact widget (Audio and Phone modes)
 
-**Live.** With no video to show, the live call has no video area or thumbnail. It follows the compass-proto call widget and the outbound softphone: a header with an avatar of the person talking (the first other person when nobody is), "<name> is talking" over "<elapsed> · <conversation name>" (the conversation name alone, with the time under it, when nobody is talking), the expand button at the right (not in Phone mode), and the controls row below (microphone, participants in group calls, share screen, More, Leave). A recording dot sits after the time. A Phone call shows the person's name with the Phone badge, and the number under the time. While you share your screen the sharing state takes the media area as in Video mode.
+**Live.** With no video to show, the live call has no video area or thumbnail. It follows the compass-proto call widget and the outbound softphone: a header with an avatar of the person talking (the first other person when nobody is), the conversation name over "<elapsed> · <name> is talking" (just the time when nobody is talking), the expand button at the right (not in Phone mode), and the controls row below (microphone, participants in group calls, share screen, More, Leave). The conversation name never changes while someone talks. The "is talking" text is debounced: a person has to keep talking for about 0.4 seconds to appear, and the text clears only after about 1.5 seconds of silence, so it does not flicker. A recording dot sits after the time. A Phone call shows the person's name with the Phone badge, and the number under the time. While you share your screen the sharing state takes the media area as in Video mode.
 
 **Calling and joining.** Calling, joining and the live call use the same compact header at one fixed height (the two text lines of the live call, with the same top spacing as every other phase's header), so the widget does not change height when the call connects. The controls row below it keeps its buttons the same distance from the bottom edge as from the sides. Calling shows the avatar of the person called (no pulse ring), "Calling <name>…" with the text fading in and out between full and about half opacity (not under reduced motion), and under it the number and label for a phone call (nothing for an audio call). Joining shows "Joining call with <name>…". Below it the controls row has the microphone and a red Cancel with the hang-up icon (calling only; joining keeps the plain label), as in Video mode. Video mode keeps the pre-join layout while calling (see above).
 
@@ -324,7 +324,7 @@ _The widget More menu lists Microphone, Audio output, then Camera (the two audio
 - Title bar: "Call · <conversation name>". Header: elapsed time and participant count ("12:40 • 4 participants"), recording indicator when recording, share pill when sharing (Stop), view toggle (Speaker, Speaker with side strip, Grid) at right.
 - Controls bar (three zones): participants; mic and camera (segmented, with device menus), share, reactions, raise hand; chat (blue unread dot), More, Leave.
 - Side panes (participants, chat thread) slide in over the right edge like the right-hand sidebar, per the RHS overlay pattern (docs/RHS-OVERLAY-PATTERN.md), and the stage resizes with them. Panes share one width. Only one pane at a time. Chat messages persist for the call.
-- Shortcuts follow mattermost-plugin-calls: Ctrl/Cmd+Shift+Space mutes or unmutes, Ctrl/Cmd+Shift+Y raises or lowers your hand, Ctrl/Cmd+Shift+X opens reactions, Ctrl/Cmd+Shift+E starts or stops screen share, Alt+P or Ctrl/Cmd+Shift+P toggles the participants list, Ctrl/Cmd+Shift+L leaves. In the call window, Space is push to talk and Ctrl/Cmd+Alt+R toggles recording. The plugin has no camera shortcut. _TODO: decide whether video adds one._
+- Shortcuts follow mattermost-plugin-calls: Ctrl/Cmd+Shift+Space mutes or unmutes, Ctrl/Cmd+Shift+Y raises or lowers your hand, Ctrl/Cmd+Shift+X opens reactions, Ctrl/Cmd+Shift+E starts or stops screen share, Alt+P or Ctrl/Cmd+Shift+P toggles the participants list, Ctrl/Cmd+Shift+L leaves. In the call window, Space is push to talk and Ctrl/Cmd+Alt+R toggles recording. The plugin has no camera shortcut, so video adds one: Ctrl/Cmd+Shift+O turns the camera on or off (it matches Teams; it is not a widely shared convention). It works in pre-join, while joining and in a live video call, and the camera buttons show it in their tooltip.
 - Collapse returns to the widget.
 
 ![Call window: active DM call](shots/final/13-window-active-dm.png)
@@ -342,6 +342,8 @@ _The widget More menu lists Microphone, Audio output, then Camera (the two audio
 ### Stage layouts (2-10 participants)
 
 Video mode only.
+
+**Default view.** A group or channel call opens in Grid; a 1:1 DM call opens in Speaker. The view you pick lasts for that call and resets when it ends.
 
 **Grid.** Equal tiles in rows chosen for near 16:9 tiles: 2 → [2]; 3 → [2,1]; 4 → [2,2]; 5 → [3,2]; 6 → [3,3]; 7 → [4,3]; 8 → [4,4]; 9 → [3,3,3]; 10 → [4,3,3]. A short last row is centred. Grid order is join order; speaking never reorders it. More tiles than cells collapse into a "+N" chip while keeping you, the presenter and the active speaker visible.
 

@@ -48,7 +48,13 @@ export default function VideoCalls() {
   const { state, participants, actions } = useVideoCallState();
   const { callContext, phase, surface, count, mode, features } = state;
   const [startCallMenuOpen, setStartCallMenuOpen] = useState(false);
-  const selfCamera = useSelfCamera(state.media, actions, walkthroughActive);
+  const selfCamera = useSelfCamera(
+    state.media,
+    actions,
+    walkthroughActive,
+    mode === 'video' &&
+      (phase === 'pre-join' || phase === 'joining' || phase === 'active'),
+  );
   const screenShare = useScreenShare(state.sharing, actions, walkthroughActive);
 
   // Each walkthrough step names a demo scene (a combination of the three axes).
