@@ -149,6 +149,11 @@ export interface VideoCallWidgetProps {
   micLevel?: number;
   /** Who is already in the call (join mode). */
   people?: readonly VideoCallWidgetPerson[];
+  /**
+   * Avatars beside the pre-join title when you start a call (DM, group). Leave
+   * empty for a channel: nobody in particular is being called.
+   */
+  startPeople?: readonly VideoCallWidgetPerson[];
   onPrimary?: () => void;
 
   // --- Calling ------------------------------------------------------------
@@ -261,6 +266,7 @@ export function VideoCallWidget({
   selfAvatarSrc,
   micLevel = 0,
   people = [],
+  startPeople = [],
   onPrimary,
   peerName = '',
   peerAvatarSrc,
@@ -295,7 +301,7 @@ export function VideoCallWidget({
   // Starting a DM or group call: the people you are about to call sit beside
   // the title. Joining shows them in the "N people in the call" row instead.
   const showHeaderPeople =
-    phase === 'pre-join' && !showPeople && people.length > 0;
+    phase === 'pre-join' && !showPeople && startPeople.length > 0;
 
   const remote = participants.filter((p) => !p.self);
   const self = participants.find((p) => p.self);
@@ -339,17 +345,17 @@ export function VideoCallWidget({
     phase === 'pre-join' ? (
       <span className={styles['video-call-widget__lead-compact']}>
         {showHeaderPeople &&
-          (people.length === 1 ? (
+          (startPeople.length === 1 ? (
             <UserAvatar
               size="32"
-              src={people[0].src}
+              src={startPeople[0].src}
               alt=""
-              name={people[0].name}
+              name={startPeople[0].name}
             />
           ) : (
             <PortalAvatarGroup
               className={styles['video-call-widget__lead-group']}
-              avatars={people.map((p) => ({
+              avatars={startPeople.map((p) => ({
                 key: p.key,
                 src: p.src,
                 name: p.name,
