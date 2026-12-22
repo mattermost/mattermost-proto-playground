@@ -454,6 +454,7 @@ export function MobileFlow({
                   <div className={styles['mobile-form__status']}>
                     <CustomStatusFields
                       size="large"
+                      mobileContainer={frameEl}
                       open={draft.statusOutside}
                       emoji={draft.statusEmoji}
                       text={draft.statusText}

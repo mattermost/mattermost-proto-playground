@@ -48,7 +48,7 @@ This is the prototype. Where it differs from the sections above, follow this.
 - **Enable working hours** is the master switch. Its description is "Set your weekly schedule and control when you receive notifications." Off keeps the saved days, times, and status text, collapses that setup, and pauses every effect: Do Not Disturb, the custom status, and the direct message notice. The collapsed row then reads "Off". Save and Cancel stay visible.
 - While the schedule is on, two options follow the days and times. They have a title and a switch, and no description under the title:
   - **Set status to “Do not disturb” outside working hours** (the original behavior; on by default).
-  - **Set a custom status outside working hours** (on by default). The person picks the emoji (compass-proto `EmojiPopover`) and the text; default `⏰ Outside work hours`. The message is required while this option is on.
+  - **Set a custom status outside working hours** (on by default). The person picks the emoji (compass-proto `EmojiPopover`; `MobileEmojiPicker` bottom sheet on mobile) and the text; default `⏰ Outside work hours`. The message is required while this option is on.
 - Switching to Custom for the first time starts from the current days and hours. After any day is edited, the Custom schedule is kept when switching away and back.
 - Custom Schedule on desktop is a checkbox per day, with that day's time range beside it. The fields have no visible Start time / End time label; screen readers hear the day and field name. Unchecked days read "Off".
 - Each working day on desktop has a **Copy to other days** button. It opens a list of the other days with the current working days ticked; copying to an off day turns it on.

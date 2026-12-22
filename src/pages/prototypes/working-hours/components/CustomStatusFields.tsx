@@ -7,7 +7,7 @@ import {
   useState,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { EmojiPopover } from '@mattermost/compass-proto';
+import { EmojiPopover, MobileEmojiPicker } from '@mattermost/compass-proto';
 import { EmojiButton } from '@mattermost/compass-ui/components/emoji-button';
 import { TextInput } from '@mattermost/compass-ui/components/text-input';
 import { useOutsideClose } from '@/hooks/useOutsideClose';
@@ -22,14 +22,16 @@ type Props = {
   onChange: (next: { emoji: string; text: string }) => void;
   /** Mobile forms use large. Default matches the desktop settings field. */
   size?: 'medium' | 'large';
+  /** Device frame element. When set, emoji open in a mobile bottom sheet inside it. */
+  mobileContainer?: HTMLElement | null;
 };
 
 const MAX_LENGTH = 100;
 
 /**
  * Emoji and text for the custom status set outside working hours. The emoji
- * picker is compass-proto's EmojiPopover; this host owns open/close, the portal
- * and positioning, as for every overlay.
+ * picker is compass-proto's EmojiPopover (MobileEmojiPicker on mobile); this host
+ * owns open/close, the portal and positioning, as for every overlay.
  */
 export function CustomStatusFields({
   open,
@@ -37,13 +39,16 @@ export function CustomStatusFields({
   text,
   onChange,
   size = 'medium',
+  mobileContainer,
 }: Props) {
   const uid = useId();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   const triggerRef = useRef<HTMLSpanElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
-  const { mounted, visible } = usePopoverTransition(pickerOpen);
+  const isMobile = mobileContainer !== undefined;
+  const popoverOpen = pickerOpen && !isMobile;
+  const { mounted, visible } = usePopoverTransition(popoverOpen);
 
   const close = useCallback(() => setPickerOpen(false), []);
 
@@ -53,11 +58,11 @@ export function CustomStatusFields({
   }, [open]);
 
   useLayoutEffect(() => {
-    if (pickerOpen && triggerRef.current) {
+    if (popoverOpen && triggerRef.current) {
       const r = triggerRef.current.getBoundingClientRect();
       setPos({ top: r.bottom + 4, left: r.left });
     }
-  }, [pickerOpen]);
+  }, [popoverOpen]);
 
   // The picker is portalled outside the Settings dialog, so keyboard users would
   // Tab past it. Move focus into it once it has rendered.
@@ -94,7 +99,7 @@ export function CustomStatusFields({
   }, [mounted]);
 
   // Outside mousedown closes, but the trigger toggles itself.
-  useOutsideClose(popoverRef, pickerOpen, () => {
+  useOutsideClose(popoverRef, popoverOpen, () => {
     if (!triggerRef.current?.matches(':hover')) close();
   });
 
@@ -111,6 +116,12 @@ export function CustomStatusFields({
     document.addEventListener('keydown', onKey, true);
     return () => document.removeEventListener('keydown', onKey, true);
   }, [pickerOpen, close]);
+
+  const selectEmoji = (picked: string) => {
+    onChange({ emoji: picked, text });
+    close();
+    triggerRef.current?.querySelector('button')?.focus();
+  };
 
   return (
     <div
@@ -169,15 +180,18 @@ export function CustomStatusFields({
               .filter(Boolean)
               .join(' ')}
           >
-            <EmojiPopover
-              onEmojiSelect={(picked: string) => {
-                onChange({ emoji: picked, text });
-                close();
-                triggerRef.current?.querySelector('button')?.focus();
-              }}
-            />
+            <EmojiPopover onEmojiSelect={selectEmoji} />
           </div>,
           document.body,
+        )}
+      {mobileContainer &&
+        createPortal(
+          <MobileEmojiPicker
+            open={pickerOpen}
+            onClose={close}
+            onEmojiSelect={selectEmoji}
+          />,
+          mobileContainer,
         )}
     </div>
   );
