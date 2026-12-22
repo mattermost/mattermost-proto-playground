@@ -1,0 +1,1 @@
+export { PortalAvatarGroup } from './PortalAvatarGroup';
