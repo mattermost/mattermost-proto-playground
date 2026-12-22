@@ -1,4 +1,4 @@
-import { useCallback, useState, type PointerEvent } from 'react';
+import { useCallback, useEffect, useState, type PointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { Tooltip } from '@mattermost/compass-ui/components/tooltip';
 import {
@@ -47,6 +47,16 @@ export function PortalAvatarGroup(props: UserAvatarGroupProps) {
     },
     [avatars, max],
   );
+
+  // Escape dismisses the tooltip without moving the pointer.
+  useEffect(() => {
+    if (!tip) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setTip(null);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [tip]);
 
   return (
     <span

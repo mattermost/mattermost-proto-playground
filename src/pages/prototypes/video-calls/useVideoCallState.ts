@@ -215,6 +215,16 @@ function defaultViewFor(context: CallContext): StageView {
   return context === 'dm' ? 'speaker' : 'grid';
 }
 
+/** You are in the call (or about to be): the view you picked belongs to it. */
+function inCallPhase(phase: CallPhase) {
+  return (
+    phase === 'pre-join' ||
+    phase === 'calling' ||
+    phase === 'joining' ||
+    phase === 'active'
+  );
+}
+
 /** The pin survives a new count only while the pinned person is still in it. */
 function pinWithin(pinnedId: string | null, count: number) {
   return pinnedId && ROSTER.slice(0, count).some((p) => p.id === pinnedId)
@@ -383,7 +393,11 @@ export function useVideoCallState() {
           return {
             ...s,
             callContext: context,
-            view: defaultViewFor(context),
+            // A switch that keeps a live call keeps the view picked for it.
+            view:
+              keepPhase && inCallPhase(s.phase)
+                ? s.view
+                : defaultViewFor(context),
             count: countFor(context, s.groupCount),
             pinnedId: pinWithin(s.pinnedId, countFor(context, s.groupCount)),
             joinMode: joinModeFor(context, s.phase, s.joinMode),
@@ -418,6 +432,8 @@ export function useVideoCallState() {
           return {
             ...s,
             ...PER_CALL_RESET,
+            // Ending or leaving a call returns the next one to its default view.
+            view: inCallPhase(phase) ? s.view : defaultViewFor(s.callContext),
             mode,
             media: phase === 'idle' ? releaseCamera(s.media) : s.media,
             phase,

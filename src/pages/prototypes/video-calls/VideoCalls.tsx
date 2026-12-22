@@ -53,7 +53,10 @@ export default function VideoCalls() {
     actions,
     walkthroughActive,
     mode === 'video' &&
-      (phase === 'pre-join' || phase === 'joining' || phase === 'active'),
+      (phase === 'pre-join' ||
+        phase === 'calling' ||
+        phase === 'joining' ||
+        phase === 'active'),
   );
   const screenShare = useScreenShare(state.sharing, actions, walkthroughActive);
 
