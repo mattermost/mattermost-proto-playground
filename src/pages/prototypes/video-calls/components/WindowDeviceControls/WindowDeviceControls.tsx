@@ -7,6 +7,7 @@ import { Icon } from '@mattermost/compass-ui/components/icon';
 import { IconButton } from '@mattermost/compass-ui/components/icon-button';
 import { DeviceMenu, type DeviceMenuDevice } from '../DeviceMenu';
 import { SegmentedIconButton } from '../SegmentedIconButton';
+import { CAMERA_SHORTCUT_LABEL } from '../../callShortcuts';
 import styles from './WindowDeviceControls.module.scss';
 
 export type WindowDeviceMenuId = 'mic' | 'camera';
@@ -65,8 +66,8 @@ const DEFAULT_LABELS: Required<WindowDeviceControlsLabels> = {
   unmuteMic: 'Unmute microphone',
   micOptions: 'Microphone options',
   micMenuTitle: 'Microphone',
-  cameraOn: 'Turn camera on',
-  cameraOff: 'Turn camera off',
+  cameraOn: `Turn camera on (${CAMERA_SHORTCUT_LABEL})`,
+  cameraOff: `Turn camera off (${CAMERA_SHORTCUT_LABEL})`,
   cameraOptions: 'Camera options',
   cameraMenuTitle: 'Camera',
   outputMenuTitle: 'Audio output',

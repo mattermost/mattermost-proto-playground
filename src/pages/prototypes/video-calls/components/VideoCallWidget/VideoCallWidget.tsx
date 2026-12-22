@@ -12,10 +12,11 @@ import { Icon } from '@mattermost/compass-ui/components/icon';
 import { Tag } from '@mattermost/compass-ui/components/tag';
 import { IconButton } from '@mattermost/compass-ui/components/icon-button';
 import { UserAvatar } from '@mattermost/compass-ui/components/user-avatar';
-import { UserAvatarGroup } from '@mattermost/compass-ui/components/user-avatar-group';
 import type { CallMode } from '@/types/videoCall';
+import { useDebouncedSpeaker } from '../../hooks/useDebouncedSpeaker';
 import { CallingPulse } from '../CallingPulse';
 import { MicLevelMeter } from '../MicLevelMeter';
+import { PortalAvatarGroup } from '../PortalAvatarGroup';
 import { PhaseCrossfade } from '../PhaseCrossfade';
 import type { VideoStageClip, VideoStageParticipant } from '../VideoStage';
 import { VideoTile } from '../VideoTile';
@@ -24,6 +25,7 @@ import {
   WidgetMediaControls,
   type WidgetMediaControlsLabels,
 } from '../WidgetMediaControls';
+import { CAMERA_SHORTCUT_LABEL } from '../../callShortcuts';
 import styles from './VideoCallWidget.module.scss';
 
 /** Small live preview of what you share; a placeholder when there is no capture. */
@@ -78,7 +80,7 @@ export interface VideoCallWidgetLabels extends WidgetMediaControlsLabels {
   micLevel?: string;
   /** "Calling Name…". */
   calling?: (name: string) => string;
-  /** Compact header title while someone speaks: "Name is talking". */
+  /** Line beside the duration while someone speaks (audio-only): "Name is talking". */
   isTalking?: (name: string) => string;
   /** Phone badge text. */
   phone?: string;
@@ -147,6 +149,11 @@ export interface VideoCallWidgetProps {
   micLevel?: number;
   /** Who is already in the call (join mode). */
   people?: readonly VideoCallWidgetPerson[];
+  /**
+   * Avatars beside the pre-join title when you start a call (DM, group). Leave
+   * empty for a channel: nobody in particular is being called.
+   */
+  startPeople?: readonly VideoCallWidgetPerson[];
   onPrimary?: () => void;
 
   // --- Calling ------------------------------------------------------------
@@ -211,8 +218,8 @@ const DEFAULT_LABELS: Required<VideoCallWidgetLabels> = {
   mute: 'Mute microphone',
   unmute: 'Unmute microphone',
   micOptions: 'Microphone options',
-  cameraOn: 'Turn camera on',
-  cameraOff: 'Turn camera off',
+  cameraOn: `Turn camera on (${CAMERA_SHORTCUT_LABEL})`,
+  cameraOff: `Turn camera off (${CAMERA_SHORTCUT_LABEL})`,
   cameraOptions: 'Camera options',
   share: 'Share screen',
   stopShare: 'Stop sharing screen',
@@ -259,6 +266,7 @@ export function VideoCallWidget({
   selfAvatarSrc,
   micLevel = 0,
   people = [],
+  startPeople = [],
   onPrimary,
   peerName = '',
   peerAvatarSrc,
@@ -290,6 +298,10 @@ export function VideoCallWidget({
   const hideCamera = mode !== 'video';
   const showPeople =
     phase === 'pre-join' && joinMode === 'join' && people.length > 0;
+  // Starting a DM or group call: the people you are about to call sit beside
+  // the title. Joining shows them in the "N people in the call" row instead.
+  const showHeaderPeople =
+    phase === 'pre-join' && !showPeople && startPeople.length > 0;
 
   const remote = participants.filter((p) => !p.self);
   const self = participants.find((p) => p.self);
@@ -298,6 +310,15 @@ export function VideoCallWidget({
   // remote people who are not shown.
   const speaker = remote.find((p) => p.talking && !p.muted) ?? remote[0];
   const extra = Math.max(0, remote.length - 1);
+  // Audio-only live call: the header keeps the channel name fixed and shows who
+  // is talking beside the duration, debounced so it does not flicker.
+  const talkingName = useDebouncedSpeaker(
+    mode !== 'video' && !isPhone && phase === 'active' && !sharing
+      ? speaker?.talking && !speaker.muted
+        ? speaker.name
+        : null
+      : null,
+  );
   // Audio-only and phone calls have no video to show, so calling, joining and
   // the live call drop the media area. They read like the outbound softphone
   // and the compass-proto call widget: a 32px avatar with a title and a line
@@ -322,11 +343,33 @@ export function VideoCallWidget({
 
   const lead =
     phase === 'pre-join' ? (
-      <h2 className={styles['video-call-widget__title']}>
-        {joinMode === 'start'
-          ? l.titleStart(channelName)
-          : l.titleJoin(channelName)}
-      </h2>
+      <span className={styles['video-call-widget__lead-compact']}>
+        {showHeaderPeople &&
+          (startPeople.length === 1 ? (
+            <UserAvatar
+              size="32"
+              src={startPeople[0].src}
+              alt=""
+              name={startPeople[0].name}
+            />
+          ) : (
+            <PortalAvatarGroup
+              className={styles['video-call-widget__lead-group']}
+              avatars={startPeople.map((p) => ({
+                key: p.key,
+                src: p.src,
+                name: p.name,
+              }))}
+              max={2}
+              size="32"
+            />
+          ))}
+        <h2 className={styles['video-call-widget__title']}>
+          {joinMode === 'start'
+            ? l.titleStart(channelName)
+            : l.titleJoin(channelName)}
+        </h2>
+      </span>
     ) : phase === 'calling' && !compact ? (
       <h2
         className={styles['video-call-widget__title']}
@@ -338,13 +381,20 @@ export function VideoCallWidget({
     ) : compact ? (
       (() => {
         const ringing = phase === 'calling' || phase === 'joining';
-        const talking =
-          !ringing && !isPhone && !!speaker?.talking && !speaker.muted;
-        const name =
-          isPhone || ringing ? peerName : (speaker?.name ?? channelName);
-        const src = isPhone || ringing ? peerAvatarSrc : speaker?.avatarSrc;
+        const talking = !ringing && !isPhone && !!talkingName;
+        // Live audio call: the people in it as a tight stack. Whoever is
+        // talking moves to the first position.
+        const showGroup = !ringing && !isPhone;
+        const groupPeople = talkingName
+          ? [
+              ...participants.filter((p) => p.name === talkingName),
+              ...participants.filter((p) => p.name !== talkingName),
+            ]
+          : participants;
         // Calling: "Calling <name>…" (it fades in and out) with the number
         // under it for a phone call. Joining: "Joining call with <name>…".
+        // Live: the channel name never changes; who is talking goes beside the
+        // duration.
         const title =
           phase === 'calling'
             ? l.calling(peerName)
@@ -352,9 +402,7 @@ export function VideoCallWidget({
               ? l.joining(peerName)
               : isPhone
                 ? peerName
-                : talking
-                  ? l.isTalking(speaker!.name)
-                  : channelName;
+                : channelName;
         const sub = ringing
           ? isPhone && phase === 'calling'
             ? phoneLabel
@@ -362,11 +410,29 @@ export function VideoCallWidget({
           : isPhone
             ? `${elapsedLabel} · ${phoneLabel}`
             : talking
-              ? `${elapsedLabel} · ${channelName}`
+              ? `${elapsedLabel} · ${l.isTalking(talkingName)}`
               : elapsedLabel;
         return (
           <span className={styles['video-call-widget__lead-compact']}>
-            <UserAvatar size="32" src={src} alt="" name={name} />
+            {showGroup ? (
+              <PortalAvatarGroup
+                className={styles['video-call-widget__lead-group']}
+                avatars={groupPeople.map((p) => ({
+                  key: p.id,
+                  src: p.avatarSrc,
+                  name: p.name,
+                }))}
+                max={2}
+                size="32"
+              />
+            ) : (
+              <UserAvatar
+                size="32"
+                src={peerAvatarSrc}
+                alt=""
+                name={peerName}
+              />
+            )}
             <span className={styles['video-call-widget__lead-text']}>
               <span
                 className={[
@@ -496,7 +562,7 @@ export function VideoCallWidget({
         )}
         {showPeople && (
           <div className={styles['video-call-widget__people']}>
-            <UserAvatarGroup
+            <PortalAvatarGroup
               avatars={people.map((p) => ({
                 key: p.key,
                 src: p.src,
@@ -731,6 +797,7 @@ export function VideoCallWidget({
         className={cx(
           styles['video-call-widget__header'],
           compact && styles['video-call-widget__header--compact'],
+          showHeaderPeople && styles['video-call-widget__header--people'],
         )}
       >
         <PhaseCrossfade phaseKey={phase} align="fill">
@@ -771,6 +838,7 @@ export function VideoCallWidget({
           compact && styles['video-call-widget__controls--compact'],
           phase === 'pre-join' &&
             styles['video-call-widget__controls--with-actions'],
+          noPreview && styles['video-call-widget__controls--no-preview'],
         )}
       >
         <WidgetMediaControls

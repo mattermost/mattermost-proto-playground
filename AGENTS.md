@@ -16,11 +16,11 @@ Vocabulary used everywhere: **Foundations** → **Components** → **Patterns** 
 Package split (in **compass-design**):
 
 - **`@mattermost/compass-ui`** — published core from npm (`@alpha`; tokens, primitives, leaf chrome)
-- **`@mattermost/compass-proto`** — unpublished Mobile*, `ChannelShell`, Call*, composed shells (`TeamSidebar`, `ChannelsSidebar`, `GlobalHeader`, `AdminConsoleSidebar`), menu recipes, demo fixtures (**never npm**; docs + playground link via `file:`)
+- **`@mattermost/compass-proto`** — unpublished Mobile*, `DeviceFrame`, `MobileModalStage`, `ChannelShell`, Call*, composed shells (`TeamSidebar`, `ChannelsSidebar`, `GlobalHeader`, `AdminConsoleSidebar`), menu recipes, demo fixtures (**never npm**; docs + playground link via `file:`)
 
 **Layouts** (docs category) are composed specimens in compass-design — they import **both** packages. Product webapp uses **ui only**. Details: [docs/COMPASS-REPO-SPLIT.md](docs/COMPASS-REPO-SPLIT.md#layouts-and-shells-who-uses-what).
 
-**Playground-only (this repo):** `PrototypeTopNav`, `SceneSwitcher`, `DeviceFrame`, `MobileModalStage`, per-prototype scene code.
+**Playground-only (this repo):** `PrototypeTopNav`, `SceneSwitcher`, per-prototype scene code.
 
 ## Building new UI
 
@@ -55,7 +55,7 @@ Check `src/hooks/` before duplicating logic. Key hooks: `useExitAnimation`, `use
 
 `Tooltip`, `PopoverMenu`, and `ProfilePopover` are **visual chrome only** — the host owns open/close, portals, positioning, and focus. `Modal` additionally owns dialog focus (initial focus, Tab trap, Escape, focus restore); the host still owns portal, backdrop, scroll lock, stacking, and open state. Wiring recipe: [src/pages/prototypes/AGENTS.md](src/pages/prototypes/AGENTS.md#overlay-wiring).
 
-**Exceptions:** form widgets with menus (`Combobox`, `Select`, …) and proto/mobile presenters (`MobileBottomSheet`, playground `MobileModalStage`) follow their component-specific patterns.
+**Exceptions:** form widgets with menus (`Combobox`, `Select`, …) and proto/mobile presenters (`MobileBottomSheet`, `MobileModalStage`) follow their component-specific patterns.
 
 ## Component usage (short)
 

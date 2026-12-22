@@ -24,18 +24,25 @@ function resolveCompassUiFromNpm(): Plugin {
   return {
     name: 'resolve-compass-ui-from-npm',
     enforce: 'pre',
-    resolveId(source) {
+    async resolveId(source) {
       if (
         source === '@mattermost/compass-ui' ||
         source.startsWith('@mattermost/compass-ui/')
       ) {
-        return this.resolve(
+        const resolved = await this.resolve(
           source,
           path.join(compassUiPackageRoot, 'package.json'),
           {
             skipSelf: true,
           },
         );
+        if (!resolved) {
+          throw new Error(
+            `Could not resolve "${source}" from installed @mattermost/compass-ui in node_modules. ` +
+              'Bump @mattermost/compass-ui in package.json to match ../compass-design.',
+          );
+        }
+        return resolved;
       }
     },
   };

@@ -31,6 +31,12 @@
     padding-block: var(--spacing-xxs) var(--spacing-xxxs);
   }
 
+  // Pre-join with avatars: the avatar sits as close to the edge as the expand
+  // button does on the right.
+  &__header--people {
+    padding-left: var(--spacing-xs);
+  }
+
   &__lead {
     display: flex;
     flex: 1 1 auto;
@@ -75,6 +81,42 @@
     align-items: center;
     gap: var(--spacing-s);
     min-width: 0;
+  }
+
+  // Idle live audio call: avatars overlap far more than the default group so
+  // the stack stays narrow. Compass hashes its class names, so match by part.
+  &__lead-group {
+    flex: 0 0 auto;
+    padding-right: 0;
+
+    :global([class*='user-avatar-group__item']) {
+      margin-right: calc(-1 * (var(--spacing-xl) + var(--spacing-xxxxs)));
+    }
+
+    :global([class*='user-avatar-group__item']:last-child) {
+      margin-right: 0;
+    }
+
+    // The first avatar sits on top, each later one tucked under the one before.
+    :global([class*='user-avatar-group__item']:nth-child(1)) {
+      z-index: 4;
+    }
+
+    :global([class*='user-avatar-group__item']:nth-child(2)) {
+      z-index: 3;
+    }
+
+    :global([class*='user-avatar-group__item']:nth-child(3)) {
+      z-index: 2;
+    }
+
+    :global([class*='user-avatar-group__item']:nth-child(n + 4)) {
+      z-index: 1;
+    }
+
+    :global([class*='user-avatar-group__item']:hover) {
+      z-index: 10;
+    }
   }
 
   &__lead-text {
@@ -525,6 +567,12 @@
     &--with-actions {
       min-height: 0;
       padding-bottom: var(--spacing-xs);
+    }
+
+    // Audio-only pre-join: no preview above, so the header's own bottom padding
+    // is the whole gap to the mic controls.
+    &--no-preview {
+      padding-top: 0;
     }
 
     @media (prefers-reduced-motion: reduce) {
