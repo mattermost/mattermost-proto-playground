@@ -350,20 +350,15 @@ export function VideoCallWidget({
       (() => {
         const ringing = phase === 'calling' || phase === 'joining';
         const talking = !ringing && !isPhone && !!talkingName;
-        // Nobody talking in a live audio call: the group of people in it, so the
-        // fixed channel name has a matching picture.
-        const showGroup = !ringing && !isPhone && !talking;
-        const name =
-          isPhone || ringing
-            ? peerName
-            : (remote.find((p) => p.name === talkingName)?.name ??
-              speaker?.name ??
-              channelName);
-        const src =
-          isPhone || ringing
-            ? peerAvatarSrc
-            : (remote.find((p) => p.name === talkingName) ?? speaker)
-                ?.avatarSrc;
+        // Live audio call: the people in it as a tight stack. Whoever is
+        // talking moves to the first position.
+        const showGroup = !ringing && !isPhone;
+        const groupPeople = talkingName
+          ? [
+              ...participants.filter((p) => p.name === talkingName),
+              ...participants.filter((p) => p.name !== talkingName),
+            ]
+          : participants;
         // Calling: "Calling <name>…" (it fades in and out) with the number
         // under it for a phone call. Joining: "Joining call with <name>…".
         // Live: the channel name never changes; who is talking goes beside the
@@ -390,7 +385,7 @@ export function VideoCallWidget({
             {showGroup ? (
               <UserAvatarGroup
                 className={styles['video-call-widget__lead-group']}
-                avatars={participants.map((p) => ({
+                avatars={groupPeople.map((p) => ({
                   key: p.id,
                   src: p.avatarSrc,
                   name: p.name,
@@ -399,7 +394,12 @@ export function VideoCallWidget({
                 size="32"
               />
             ) : (
-              <UserAvatar size="32" src={src} alt="" name={name} />
+              <UserAvatar
+                size="32"
+                src={peerAvatarSrc}
+                alt=""
+                name={peerName}
+              />
             )}
             <span className={styles['video-call-widget__lead-text']}>
               <span
