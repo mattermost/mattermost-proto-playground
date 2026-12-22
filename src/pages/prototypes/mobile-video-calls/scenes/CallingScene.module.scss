@@ -1,0 +1,179 @@
+.calling {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background-color: var(--calls-bg, #14213e);
+  color: #fff;
+  overflow: hidden;
+}
+
+.calling__topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(var(--device-safe-top, 62px) + 2px) var(--spacing-xs) 0;
+  height: 44px;
+  box-sizing: content-box;
+  flex-shrink: 0;
+}
+
+.calling__nav-btn {
+  // Compass IconButton — just tint to match other call header controls
+  opacity: 0.64;
+  color: #fff;
+  flex-shrink: 0;
+
+  &:hover,
+  &:focus-visible {
+    opacity: 1;
+  }
+}
+
+.calling__content {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xl);
+  padding: var(--spacing-m) var(--spacing-l);
+  overflow-y: auto;
+}
+
+.calling__info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.calling__title {
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: var(--font-weight-semibold, 600);
+  color: #fff;
+  text-align: center;
+  margin: 0;
+}
+
+.calling__subtitle {
+  font-size: var(--font-size-200);
+  line-height: var(--line-height-200);
+  color: rgba(255, 255, 255, 0.72);
+  text-align: center;
+  margin: 0;
+}
+
+// Self-view portrait box
+.calling__video-box {
+  position: relative;
+  width: 54%;
+  aspect-ratio: 221 / 358;
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
+.calling__video-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.calling__video-stream {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1); // mirror self-view
+}
+
+.calling__video-name {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  padding: 4px 6px;
+  background: rgba(0, 0, 0, 0.8);
+  border-radius: 0 4px 0 4px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: var(--font-weight-semibold, 600);
+  color: #fff;
+  white-space: nowrap;
+}
+
+// Quick controls: Mic + Camera circles
+.calling__quick-controls {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--spacing-xl);
+  flex-shrink: 0;
+}
+
+.calling__quick-control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.calling__circle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  transition: filter var(--duration-quick);
+
+  &:hover,
+  &:focus-visible {
+    filter: brightness(1.15);
+    outline: none;
+  }
+
+  &--mic-on {
+    background: rgba(61, 184, 135, 0.24);
+    color: var(--online-indicator, #3db887);
+  }
+
+  &--cam-on {
+    background: rgba(61, 184, 135, 0.16);
+    color: var(--online-indicator, #3db887);
+  }
+
+  &--off {
+    background: rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.72);
+  }
+}
+
+.calling__quick-label {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: var(--font-weight-semibold, 600);
+  color: rgba(255, 255, 255, 0.72);
+  white-space: nowrap;
+}
+
+.calling__cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--spacing-xs) var(--spacing-l)
+    calc(var(--device-safe-bottom, 34px) + var(--spacing-s));
+  flex-shrink: 0;
+}
+
+.calling__cancel-btn {
+  width: 100%;
+}

@@ -1,0 +1,73 @@
+.call-header {
+  display: flex;
+  align-items: center;
+  height: 52px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+
+  // Left: back button + timer (min 80px; grows if back button present)
+  &__left {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xxs);
+    min-width: 80px;
+    flex-shrink: 0;
+    padding-left: var(--spacing-xs);
+  }
+
+  // Center: title (flex:1)
+  &__center {
+    flex: 1 1 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    padding: 0 var(--spacing-xs);
+  }
+
+  // Right: icon buttons (min 80px; padding matches stage 16px gutter)
+  &__right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--spacing-xxs);
+    min-width: 80px;
+    flex-shrink: 0;
+    padding-right: var(--spacing-m);
+  }
+
+  &__timer {
+    font-size: var(--font-size-200);
+    line-height: var(--line-height-200);
+    font-weight: var(--font-weight-semibold, 600);
+    color: var(--button-color, #fff);
+    white-space: nowrap;
+  }
+
+  &__title {
+    font-size: var(--font-size-200);
+    line-height: var(--line-height-200);
+    font-weight: var(--font-weight-semibold, 600);
+    color: var(--button-color, #fff);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__icon-btn {
+    opacity: 0.64;
+    color: var(--button-color, #fff);
+    flex-shrink: 0;
+
+    &:hover,
+    &:focus-visible {
+      opacity: 1;
+    }
+  }
+
+  &__recording {
+    flex-shrink: 0;
+  }
+}

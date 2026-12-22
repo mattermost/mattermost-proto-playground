@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import ExternalCallParticipants from '@/pages/prototypes/external-call-participants/ExternalCallParticipants';
 import MobileHomeChannel from '@/pages/prototypes/mobile-home-channel/MobileHomeChannel';
+import MobileVideoCalls from '@/pages/prototypes/mobile-video-calls/MobileVideoCalls';
 import OutboundCalls from '@/pages/prototypes/outbound-calls/OutboundCalls';
 import VideoCalls from '@/pages/prototypes/video-calls/VideoCalls';
 
@@ -23,6 +24,12 @@ export const PROTOTYPES: PrototypeEntry[] = [
     label: 'Mobile sample',
     path: '/prototypes/mobile-home-channel',
     component: MobileHomeChannel,
+  },
+  {
+    id: 'mobile-video-calls',
+    label: 'Mobile Video Calls',
+    path: '/prototypes/mobile-video-calls',
+    component: MobileVideoCalls,
   },
   {
     id: 'outbound-calls',

@@ -1,0 +1,171 @@
+.stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+
+  // ── 1:1 fullbleed (speaker view) ──────────────────────────────
+  &__fullbleed {
+    width: 100%;
+    height: 100%;
+    position: relative;
+  }
+
+  &__fullbleed-tile {
+    width: 100%;
+    height: 100%;
+    display: block;
+
+    > * {
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  // ── 2-person grid: vertical 50/50 split ───────────────────────
+  &__split {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    gap: 4px;
+    padding: 4px;
+  }
+
+  &__split-tile {
+    flex: 1 1 0;
+    min-height: 0;
+
+    > * {
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  // ── Speaker view ──────────────────────────────────────────────
+  &__speaker {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  &__speaker-featured {
+    flex: 1 1 auto;
+    min-height: 0;
+    position: relative;
+
+    > *:first-child {
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  &__strip {
+    flex-shrink: 0;
+    height: 116px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    // scrollbar-width: thin keeps it unobtrusive on Firefox
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+  }
+
+  &__strip-inner {
+    display: flex;
+    gap: 4px;
+    height: 100%;
+    padding: 4px;
+    min-width: min-content;
+  }
+
+  &__strip-tile {
+    flex-shrink: 0;
+    width: 80px;
+    height: 100%;
+  }
+
+  // ── Shared tile stretch helper ─────────────────────────────────
+  &__tile {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  // ── 3-person 2+1 layout ───────────────────────────────────────
+  &__grid-3 {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    gap: 4px;
+    padding: 4px;
+
+    // Both the top row and the solo bottom tile get equal height
+    > * {
+      flex: 1 1 0;
+      min-height: 0;
+    }
+  }
+
+  &__grid-3-row {
+    display: flex;
+    min-height: 0;
+    gap: 4px;
+
+    > * {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+  }
+
+  // ── N-column grid (4+ participants) ───────────────────────────
+  &__grid-wrap {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    position: relative;
+  }
+
+  &__grid {
+    display: grid;
+    flex: 1 1 auto;
+    min-height: 0;
+    gap: 4px;
+    padding: 4px;
+    grid-template-columns: repeat(var(--cols, 2), 1fr);
+    align-items: stretch;
+  }
+
+  &__grid-cell {
+    display: flex;
+    align-items: stretch;
+    min-height: 0;
+
+    > * {
+      flex: 1 1 auto;
+    }
+  }
+
+  &__dots {
+    flex-shrink: 0;
+    padding: var(--spacing-xs) 0;
+  }
+
+  // ── Tablet: delegates to VideoStage ───────────────────────────
+  &__tablet {
+    width: 100%;
+    height: 100%;
+    padding: 0 var(--spacing-m, 16px);
+    box-sizing: border-box;
+  }
+
+  // ── Phone FLIP root ────────────────────────────────────────────
+  &__phone-root {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    // 16px edge gutter; aligns with header/controls padding
+    padding: 0 var(--spacing-m, 16px);
+    box-sizing: border-box;
+    // Align self-view PiP snap corners with the same 16px gutter
+    --self-view-pip-inset: var(--spacing-m, 16px);
+  }
+}

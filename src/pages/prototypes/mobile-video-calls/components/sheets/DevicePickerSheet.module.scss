@@ -1,0 +1,25 @@
+.mic-level-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-s, 8px);
+  padding: 8px 16px 4px;
+  color: var(--center-channel-color, #3f4350);
+  opacity: 0.72;
+}
+
+.mic-level {
+  flex: 1 1 auto;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(var(--center-channel-color-rgb, 63, 67, 80), 0.16);
+  overflow: hidden;
+}
+
+.mic-level__bar {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--online-indicator, #3db887);
+  transition: width 80ms linear;
+  min-width: 0;
+  max-width: 100%;
+}

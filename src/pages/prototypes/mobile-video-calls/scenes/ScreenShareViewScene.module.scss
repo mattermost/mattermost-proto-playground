@@ -1,0 +1,173 @@
+.screen-share {
+  position: relative;
+  height: 100%;
+  background: #000;
+  color: #fff;
+  overflow: hidden;
+
+  // ── Shared slide/fade behaviour ──────────────────────────────────────────
+  &__hud--hidden {
+    opacity: 0;
+    pointer-events: none;
+
+    @media (prefers-reduced-motion: no-preference) {
+      &.screen-share__header {
+        transform: translateY(-100%);
+      }
+
+      &.screen-share__bottom-hud {
+        transform: translateY(100%);
+      }
+    }
+  }
+
+  // ── Header overlay ────────────────────────────────────────────────────────
+  &__header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    // Push all controls below the OS status bar / Dynamic Island.
+    padding: calc(var(--device-safe-top, 62px) + var(--spacing-xs))
+      var(--spacing-s) var(--spacing-xs);
+    min-height: 56px;
+    background: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.5) 0%,
+      transparent 100%
+    );
+    transition:
+      opacity var(--duration-moderate, 300ms) var(--ease-transition, ease),
+      transform var(--duration-moderate, 300ms) var(--ease-transition, ease);
+  }
+
+  &__icon-btn {
+    color: #fff !important;
+    flex-shrink: 0;
+  }
+
+  &__share-icon {
+    opacity: 0.72;
+  }
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    flex: 1;
+    font-size: var(--font-size-100);
+    font-weight: var(--font-weight-semibold, 600);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // ── Main content — fills the full area ───────────────────────────────────
+  &__content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+
+    &--fill {
+      .screen-share__placeholder {
+        width: 100%;
+        height: 100%;
+        border-radius: 0;
+      }
+    }
+  }
+
+  &__placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-s);
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    width: 90%;
+    aspect-ratio: 16 / 9;
+    color: rgba(255, 255, 255, 0.56);
+  }
+
+  &__placeholder-label {
+    font-size: var(--font-size-75);
+  }
+
+  // ── Bottom HUD: filmstrip + controls ─────────────────────────────────────
+  &__bottom-hud {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.6) 0%,
+      transparent 100%
+    );
+    transition:
+      opacity var(--duration-moderate, 300ms) var(--ease-transition, ease),
+      transform var(--duration-moderate, 300ms) var(--ease-transition, ease);
+  }
+
+  &__filmstrip {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-xs) var(--spacing-s);
+    overflow-x: auto;
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  &__thumb {
+    flex-shrink: 0;
+    width: 72px;
+    height: 54px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.12);
+    display: flex;
+    align-items: flex-end;
+    padding: var(--spacing-xs);
+    position: relative;
+
+    &--self {
+      border: 2px solid #339970;
+    }
+  }
+
+  &__filmstrip-toggle,
+  &__filmstrip-expand {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.72);
+    cursor: pointer;
+    padding: 0;
+    border-radius: 50%;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+  }
+
+  &__filmstrip-expand {
+    margin: var(--spacing-xs) auto;
+    transform: rotate(180deg);
+  }
+}
