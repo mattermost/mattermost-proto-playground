@@ -1,8 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Modal, ModalOverlay } from '@mattermost/compass-ui/components/modal';
-import { Scrollbar } from '@mattermost/compass-ui/components/scrollbar';
+import BellOutlineIcon from '@mattermost/compass-icons/components/bell-outline';
+import ClockOutlineIcon from '@mattermost/compass-icons/components/clock-outline';
+import DockLeftIcon from '@mattermost/compass-icons/components/dock-left';
+import EyeOutlineIcon from '@mattermost/compass-icons/components/eye-outline';
+import PhoneInTalkIcon from '@mattermost/compass-icons/components/phone-in-talk';
+import TuneIcon from '@mattermost/compass-icons/components/tune';
+import { Icon } from '@mattermost/compass-ui/components/icon';
+import { UserSettingsModal } from '@mattermost/compass-proto';
 import NotificationsSettings from './NotificationsSettings';
-import SettingsSidebar from './SettingsSidebar';
 import {
   activeWindows,
   rangeError,
@@ -10,7 +15,6 @@ import {
   statusInvalid,
   type ScheduleState,
 } from '../workingHoursData';
-import styles from './SettingsModal.module.scss';
 
 type Props = {
   open: boolean;
@@ -27,6 +31,48 @@ type Props = {
   /** Open the editor with the schedule switched on, so a walkthrough step has controls to show. */
   seedOn?: boolean;
 };
+
+const NAV_GROUPS = [
+  {
+    items: [
+      {
+        id: 'notifications',
+        label: 'Notifications',
+        icon: <Icon glyph={<BellOutlineIcon />} size="16" />,
+      },
+      {
+        id: 'availability',
+        label: 'Availability',
+        icon: <Icon glyph={<ClockOutlineIcon />} size="16" />,
+      },
+      {
+        id: 'display',
+        label: 'Display',
+        icon: <Icon glyph={<EyeOutlineIcon />} size="16" />,
+      },
+      {
+        id: 'sidebar',
+        label: 'Sidebar',
+        icon: <Icon glyph={<DockLeftIcon />} size="16" />,
+      },
+      {
+        id: 'advanced',
+        label: 'Advanced',
+        icon: <Icon glyph={<TuneIcon />} size="16" />,
+      },
+    ],
+  },
+  {
+    heading: 'PLUGIN PREFERENCES',
+    items: [
+      {
+        id: 'calls',
+        label: 'Calls',
+        icon: <Icon glyph={<PhoneInTalkIcon />} size="16" />,
+      },
+    ],
+  },
+];
 
 function isInvalid(s: ScheduleState): boolean {
   // Turning the feature off can always be saved; the setup is kept as-is.
@@ -73,52 +119,39 @@ export function SettingsModal({
   const noDays = Object.keys(activeWindows(draft)).length === 0;
 
   return (
-    <ModalOverlay
+    <UserSettingsModal
       open={open}
       onClose={onClose}
       container={container}
       lockScroll={false}
       zIndex={walkthroughActive ? 40 : undefined}
-      style={{ position: 'absolute' }}
+      overlayStyle={{ position: 'absolute' }}
+      navGroups={NAV_GROUPS}
+      activeNavId="availability"
     >
-      <Modal
-        open={open}
-        title="Settings"
-        size="large"
-        className={styles['settings-modal']}
-        bodyPadding="none"
-        scrollable={false}
-        onClose={onClose}
-      >
-        <div className={styles['settings-modal__layout']}>
-          <SettingsSidebar activeId="availability" />
-          <Scrollbar className={styles['settings-modal__pane']}>
-            <NotificationsSettings
-              schedule={schedule}
-              draft={draft}
-              onDraftChange={setDraft}
-              clock24={clock24}
-              expanded={expanded}
-              showNewBadge={!workingHoursSeen}
-              invalid={isInvalid(draft)}
-              noDays={noDays}
-              onEdit={() => {
-                setDraft(scheduleDraft(schedule));
-                setWorkingHoursSeen(true);
-                setExpanded(true);
-              }}
-              onSave={() => {
-                onSave({ ...draft, configured: true });
-                setExpanded(false);
-              }}
-              onCancel={() => {
-                setDraft(schedule);
-                setExpanded(false);
-              }}
-            />
-          </Scrollbar>
-        </div>
-      </Modal>
-    </ModalOverlay>
+      <NotificationsSettings
+        schedule={schedule}
+        draft={draft}
+        onDraftChange={setDraft}
+        clock24={clock24}
+        expanded={expanded}
+        showNewBadge={!workingHoursSeen}
+        invalid={isInvalid(draft)}
+        noDays={noDays}
+        onEdit={() => {
+          setDraft(scheduleDraft(schedule));
+          setWorkingHoursSeen(true);
+          setExpanded(true);
+        }}
+        onSave={() => {
+          onSave({ ...draft, configured: true });
+          setExpanded(false);
+        }}
+        onCancel={() => {
+          setDraft(schedule);
+          setExpanded(false);
+        }}
+      />
+    </UserSettingsModal>
   );
 }

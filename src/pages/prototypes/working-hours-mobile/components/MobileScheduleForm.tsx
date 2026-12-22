@@ -19,7 +19,6 @@ import {
   type TimeRange,
 } from '@/pages/prototypes/working-hours/workingHoursData';
 import { TimeRangeSelects } from './TimeRangeSelects';
-import { ToggleRow } from './ToggleRow';
 import styles from '../WorkingHoursMobile.module.scss';
 
 type Props = {
@@ -109,18 +108,26 @@ export function MobileScheduleForm({
       {schedule.mode === 'custom' && (
         <div className={styles['mobile-menu__divider']} role="separator" />
       )}
-      {schedule.mode === 'custom'
-        ? DAYS.map((d) => {
-            const cfg = schedule.perDay[d.id];
-            return row(
-              d.label,
-              cfg.enabled ? formatRange(cfg.range) : 'Off',
-              () => editHours({ day: d.id, ...cfg }),
-            );
-          })
-        : row('Hours', formatRange(schedule.range), () =>
-            editHours({ day: null, enabled: true, range: schedule.range }),
-          )}
+      {schedule.mode === 'custom' ? (
+        DAYS.map((d) => {
+          const cfg = schedule.perDay[d.id];
+          return row(
+            d.label,
+            cfg.enabled ? formatRange(cfg.range) : 'Off',
+            () => editHours({ day: d.id, ...cfg }),
+          );
+        })
+      ) : (
+        <div className={styles['mobile-form__fields']}>
+          <TimeRangeSelects
+            idPrefix="ns-m-range"
+            range={schedule.range}
+            clock24={clock24}
+            portalContainer={portalContainer}
+            onChange={(range) => onChange({ ...schedule, range })}
+          />
+        </div>
+      )}
 
       <p className={styles['mobile-form__time-zone']}>
         Your time zone: {USER_TIME_ZONE}
@@ -171,10 +178,11 @@ export function MobileScheduleForm({
               }
             >
               {draft.day && (
-                <ToggleRow
+                <MobileMenuItem
                   label="Working day"
+                  leadingElement={false}
                   checked={draft.enabled}
-                  onChange={(enabled) => setDraft({ ...draft, enabled })}
+                  onCheckedChange={(enabled) => setDraft({ ...draft, enabled })}
                 />
               )}
               {draft.enabled && (
@@ -189,10 +197,13 @@ export function MobileScheduleForm({
                 </div>
               )}
               {draft.day && draft.enabled && otherWorkingDays.length > 0 && (
-                <ToggleRow
+                <MobileMenuItem
                   label="Apply to all working days"
+                  leadingElement={false}
                   checked={draft.applyToAll}
-                  onChange={(applyToAll) => setDraft({ ...draft, applyToAll })}
+                  onCheckedChange={(applyToAll) =>
+                    setDraft({ ...draft, applyToAll })
+                  }
                 />
               )}
             </MobileBottomSheet>

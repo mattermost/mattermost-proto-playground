@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import AccountOutlineIcon from '@mattermost/compass-icons/components/account-outline';
 import BellOutlineIcon from '@mattermost/compass-icons/components/bell-outline';
 import ChevronRightIcon from '@mattermost/compass-icons/components/chevron-right';
@@ -19,6 +19,7 @@ import {
   MobileMessageInput,
   MobileModal,
   MobileModalStage,
+  MobileNavStack,
   MobileNavigationBar,
   MobileProfile,
   MobileTabBar,
@@ -29,7 +30,6 @@ import avatarLeonard from '@/assets/avatars/Leonard Riley.png';
 import { CustomStatusFields } from '@/pages/prototypes/working-hours/components/CustomStatusFields';
 import { LateHoursNotice } from './LateHoursNotice';
 import { MobileScheduleForm } from './MobileScheduleForm';
-import { ToggleRow } from './ToggleRow';
 import {
   activeWindows,
   formatTime,
@@ -47,23 +47,8 @@ import styles from '../WorkingHoursMobile.module.scss';
 export type MobilePage =
   'profile' | 'settings' | 'availability' | 'schedule' | 'dm';
 
-/** Settings drill-in order. A direct message sits beside the profile, not in this stack. */
-const SCREEN_STACK: MobilePage[] = [
-  'profile',
-  'settings',
-  'availability',
-  'schedule',
-];
-
-/** Matches `--duration-moderate`. */
-const SCREEN_TRANSITION_MS = 300;
-
-function screenDirection(from: MobilePage, to: MobilePage): 'forward' | 'back' {
-  if (from === 'dm' || to === 'dm') return to === 'dm' ? 'forward' : 'back';
-  return SCREEN_STACK.indexOf(to) > SCREEN_STACK.indexOf(from)
-    ? 'forward'
-    : 'back';
-}
+/** Settings drill-in order inside the modal (`MobileNavStack` infers push/pop from it). */
+const MODAL_STACK = ['settings', 'availability', 'schedule'];
 
 const bodyTextClass = mobileMessageStyles['mobile-message__body-text'];
 
@@ -112,50 +97,8 @@ export function MobileFlow({
       setLastModalPage(page as 'settings' | 'availability' | 'schedule');
     }
   }, [page]);
-  const [displayed, setDisplayed] = useState(page);
-  const [outgoing, setOutgoing] = useState<MobilePage | null>(null);
-  const [direction, setDirection] = useState<'forward' | 'back'>('forward');
-  const [entered, setEntered] = useState(true);
-  const displayedRef = useRef(displayed);
-  displayedRef.current = displayed;
-
-  // Keep the previous modal screen mounted so in-modal drill-ins slide horizontally.
-  // Opening/closing the modal itself is animated by MobileModalStage (slide up/down).
-  useEffect(() => {
-    const from = displayedRef.current;
-    if (page === from) return;
-    if (isModalPage(from) && isModalPage(page)) {
-      setDirection(screenDirection(from, page));
-      setOutgoing(from);
-      setDisplayed(page);
-      setEntered(false);
-    } else {
-      setOutgoing(null);
-      setDisplayed(page);
-      setEntered(true);
-    }
-  }, [page]);
-
-  useEffect(() => {
-    if (entered || !outgoing) return;
-    let innerId = 0;
-    const outerId = requestAnimationFrame(() => {
-      innerId = requestAnimationFrame(() => setEntered(true));
-    });
-    return () => {
-      cancelAnimationFrame(outerId);
-      cancelAnimationFrame(innerId);
-    };
-  }, [displayed, outgoing, entered]);
-
-  useEffect(() => {
-    if (!outgoing) return;
-    const timeoutId = window.setTimeout(
-      () => setOutgoing(null),
-      SCREEN_TRANSITION_MS,
-    );
-    return () => window.clearTimeout(timeoutId);
-  }, [outgoing, displayed]);
+  // In-modal drill-ins slide horizontally via MobileNavStack; opening/closing
+  // the modal itself is animated by MobileModalStage (slide up/down).
   const dnd = status === 'do-not-disturb';
 
   // Mobile has no Save step, so a custom schedule with every day off stays here as
@@ -451,14 +394,17 @@ export function MobileFlow({
           }
         >
           <div className={styles['mobile-modal-body']}>
-            <ToggleRow
+            <MobileMenuItem
               label="Enable working hours"
               secondaryLabel="Set your weekly schedule and control when you receive notifications."
+              leadingElement={false}
               checked={draft.enabled}
+              onCheckedChange={(enabled) =>
+                changeSchedule({ ...draft, enabled })
+              }
               divider
               aria-expanded={draft.enabled}
               aria-controls={hoursId}
-              onChange={(enabled) => changeSchedule({ ...draft, enabled })}
             />
             <div
               id={hoursId}
@@ -487,19 +433,21 @@ export function MobileFlow({
                   <p className={styles['mobile-form__heading']}>
                     Outside working hours
                   </p>
-                  <ToggleRow
+                  <MobileMenuItem
                     label="Do not disturb"
                     secondaryLabel="Pause notifications"
+                    leadingElement={false}
                     checked={draft.dndOutside}
-                    onChange={(dndOutside) =>
+                    onCheckedChange={(dndOutside) =>
                       changeSchedule({ ...draft, dndOutside })
                     }
                   />
-                  <ToggleRow
+                  <MobileMenuItem
                     label="Custom status"
                     secondaryLabel="Let others know you’re off work"
+                    leadingElement={false}
                     checked={draft.statusOutside}
-                    onChange={(statusOutside) =>
+                    onCheckedChange={(statusOutside) =>
                       changeSchedule({ ...draft, statusOutside })
                     }
                   />
@@ -528,60 +476,21 @@ export function MobileFlow({
     }
   };
 
-  const layerClass = (role: 'incoming' | 'outgoing') => {
-    const classes = [styles['mobile-flow__layer']];
-    if (!outgoing) return classes.join(' ');
-
-    const above =
-      (role === 'incoming' && direction === 'forward') ||
-      (role === 'outgoing' && direction === 'back');
-    if (above) classes.push(styles['mobile-flow__layer--above']);
-
-    if (role === 'outgoing') {
-      if (entered) {
-        classes.push(
-          direction === 'forward'
-            ? styles['mobile-flow__layer--to-left']
-            : styles['mobile-flow__layer--to-right'],
-        );
-      }
-      return classes.join(' ');
-    }
-
-    if (!entered) {
-      classes.push(
-        direction === 'forward'
-          ? styles['mobile-flow__layer--from-right']
-          : styles['mobile-flow__layer--from-left'],
-      );
-    } else {
-      classes.push(styles['mobile-flow__layer--entered']);
-    }
-    return classes.join(' ');
-  };
-
   const modalOpen = isModalPage(page);
-  const activeModalPage = isModalPage(displayed) ? displayed : lastModalPage;
-  const outgoingModal =
-    outgoing && isModalPage(outgoing) && isModalPage(displayed)
-      ? outgoing
-      : null;
+  const activeModalPage = isModalPage(page) ? page : lastModalPage;
 
   return (
     <div className={styles['mobile-flow']} ref={setFrameEl}>
       <MobileModalStage
         open={modalOpen}
         modal={
-          <div className={styles['mobile-flow__stack']}>
-            {outgoingModal && (
-              <div className={layerClass('outgoing')} aria-hidden>
-                {renderPage(outgoingModal)}
-              </div>
-            )}
-            <div className={layerClass('incoming')}>
-              {renderPage(activeModalPage)}
-            </div>
-          </div>
+          <MobileNavStack
+            key={modalOpen ? 'open' : 'closed'}
+            screen={activeModalPage}
+            order={MODAL_STACK}
+          >
+            {(current) => renderPage(current as typeof activeModalPage)}
+          </MobileNavStack>
         }
       >
         {renderPage(page === 'dm' ? 'dm' : 'profile')}

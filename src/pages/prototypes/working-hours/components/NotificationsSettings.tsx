@@ -1,9 +1,6 @@
-import { useEffect, useId, useRef } from 'react';
-import PencilOutlineIcon from '@mattermost/compass-icons/components/pencil-outline';
-import { Button } from '@mattermost/compass-ui/components/button';
-import { Icon } from '@mattermost/compass-ui/components/icon';
+import { useId } from 'react';
 import { Switch } from '@mattermost/compass-ui/components/switch';
-import { Tag } from '@mattermost/compass-ui/components/tag';
+import { SettingsSection } from '@mattermost/compass-proto';
 import { CustomStatusFields } from './CustomStatusFields';
 import { ScheduleForm } from './ScheduleForm';
 import { scheduleSummary, type ScheduleState } from '../workingHoursData';
@@ -36,37 +33,6 @@ type Props = {
   onCancel: () => void;
 };
 
-function StaticSection({
-  title,
-  description,
-}: {
-  title: string;
-  description: string;
-}) {
-  return (
-    <div className={styles['notifications-settings__section']}>
-      <div className={styles['notifications-settings__summary']}>
-        <h3 className={styles['notifications-settings__section-title']}>
-          {title}
-        </h3>
-        {/* Inert: only Working hours is built, but the row reads like the real one. */}
-        <Button
-          emphasis="quaternary"
-          size="small"
-          className={styles['notifications-settings__edit']}
-          leadingIcon={<Icon glyph={<PencilOutlineIcon />} size="16" />}
-          aria-label={`Edit ${title}`}
-        >
-          Edit
-        </Button>
-        <p className={styles['notifications-settings__description']}>
-          {description}
-        </p>
-      </div>
-    </div>
-  );
-}
-
 export default function NotificationsSettings({
   schedule,
   draft,
@@ -81,35 +47,6 @@ export default function NotificationsSettings({
   onCancel,
 }: Props) {
   const uid = useId();
-  const sectionRef = useRef<HTMLDivElement>(null);
-
-  // Bring the editor into view when it opens, as the design shows it, and keep
-  // keyboard focus: the summary or the editor turns inert while it holds focus
-  // (Edit, Save, Cancel), which would otherwise drop focus to the page.
-  const mounted = useRef(false);
-  useEffect(() => {
-    if (expanded) sectionRef.current?.scrollIntoView({ block: 'nearest' });
-    if (!mounted.current) {
-      mounted.current = true;
-      return;
-    }
-    const root = sectionRef.current;
-    const target = expanded
-      ? root?.querySelector<HTMLElement>('[role="switch"]')
-      : root?.querySelector<HTMLElement>(
-          'button[aria-label="Edit Working hours"]',
-        );
-    target?.focus();
-  }, [expanded]);
-
-  const title = (
-    <>
-      Working hours
-      {showNewBadge && (
-        <Tag label="New" type="success" casing="all-caps" size="x-small" />
-      )}
-    </>
-  );
 
   return (
     <section
@@ -123,194 +60,124 @@ export default function NotificationsSettings({
         Availability
       </h2>
       <div className={styles['notifications-settings__list']}>
-        {/* Row click is a pointer shortcut; the Edit button is the keyboard path. */}
-        {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
-        <div
-          ref={sectionRef}
-          className={[
-            styles['notifications-settings__section'],
-            styles['notifications-settings__section--editable'],
-            expanded && styles['notifications-settings__section--expanded'],
-          ]
-            .filter(Boolean)
-            .join(' ')}
-          onClick={expanded ? undefined : onEdit}
+        <SettingsSection
+          title="Working hours"
+          newBadge={showNewBadge}
+          description={scheduleSummary(schedule, clock24)}
+          expanded={expanded}
+          editable
+          onEdit={onEdit}
+          onSave={onSave}
+          onCancel={onCancel}
+          saveDisabled={invalid}
           data-testid="working-hours-section"
           data-wt-focus="wh-row"
         >
-          {/* Both views stay mounted in one grid cell so the swap can animate
-              without moving content; the hidden one is inert. */}
-          <div className={styles['notifications-settings__stack']}>
-            <div
-              className={styles['notifications-settings__summary']}
-              inert={expanded}
+          <div className={styles['notifications-settings__editor']}>
+            <Switch
+              size="medium"
+              checked={draft.enabled}
+              aria-expanded={draft.enabled}
+              aria-controls={`${uid}-hours`}
+              onChange={(e) =>
+                onDraftChange({
+                  ...draft,
+                  enabled: e.target.checked,
+                })
+              }
+              secondaryLabel="Set your weekly schedule and control when you receive notifications."
             >
-              <h3 className={styles['notifications-settings__section-title']}>
-                {title}
-              </h3>
-              <Button
-                emphasis="quaternary"
-                size="small"
-                className={styles['notifications-settings__edit']}
-                leadingIcon={<Icon glyph={<PencilOutlineIcon />} size="16" />}
-                aria-label="Edit Working hours"
-                aria-expanded={expanded}
-              >
-                Edit
-              </Button>
-              <p className={styles['notifications-settings__description']}>
-                {scheduleSummary(schedule, clock24)}
-              </p>
-            </div>
+              Enable working hours
+            </Switch>
             <div
-              className={styles['notifications-settings__collapse']}
-              inert={!expanded}
+              id={`${uid}-hours`}
+              className={[
+                styles['notifications-settings__details'],
+                draft.enabled &&
+                  styles['notifications-settings__details--expanded'],
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              inert={!draft.enabled}
+              aria-hidden={!draft.enabled}
             >
-              <div className={styles['notifications-settings__collapse-inner']}>
-                <div className={styles['notifications-settings__panel']}>
-                  <h3
-                    className={`${styles['notifications-settings__section-title']} ${styles['notifications-settings__section-title--hidden']}`}
-                  >
-                    {title}
-                  </h3>
+              <div className={styles['notifications-settings__details-inner']}>
+                <div
+                  className={styles['notifications-settings__details-content']}
+                >
+                  <ScheduleForm
+                    schedule={draft}
+                    clock24={clock24}
+                    onChange={onDraftChange}
+                  />
+                  {noDays && (
+                    <p className={formStyles['time-range__error']} role="alert">
+                      Select at least one day.
+                    </p>
+                  )}
                   <div
-                    className={styles['notifications-settings__section-body']}
+                    className={styles['notifications-settings__options']}
+                    data-wt-focus="wh-outside"
                   >
-                    <div className={styles['notifications-settings__editor']}>
+                    <Switch
+                      size="medium"
+                      checked={draft.dndOutside}
+                      onChange={(e) =>
+                        onDraftChange({
+                          ...draft,
+                          dndOutside: e.target.checked,
+                        })
+                      }
+                    >
+                      Set status to “Do not disturb” outside working hours
+                    </Switch>
+                    <div
+                      className={[
+                        styles['notifications-settings__status-option'],
+                        draft.statusOutside &&
+                          styles['notifications-settings__status-option--open'],
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
+                    >
                       <Switch
                         size="medium"
-                        checked={draft.enabled}
-                        aria-expanded={draft.enabled}
-                        aria-controls={`${uid}-hours`}
+                        checked={draft.statusOutside}
                         onChange={(e) =>
                           onDraftChange({
                             ...draft,
-                            enabled: e.target.checked,
+                            statusOutside: e.target.checked,
                           })
                         }
-                        secondaryLabel="Set your weekly schedule and control when you receive notifications."
                       >
-                        Enable working hours
+                        Set a custom status outside working hours
                       </Switch>
-                      <div
-                        id={`${uid}-hours`}
-                        className={[
-                          styles['notifications-settings__details'],
-                          draft.enabled &&
-                            styles['notifications-settings__details--expanded'],
-                        ]
-                          .filter(Boolean)
-                          .join(' ')}
-                        inert={!draft.enabled}
-                        aria-hidden={!draft.enabled}
-                      >
-                        <div
-                          className={
-                            styles['notifications-settings__details-inner']
-                          }
-                        >
-                          <div
-                            className={
-                              styles['notifications-settings__details-content']
-                            }
-                          >
-                            <ScheduleForm
-                              schedule={draft}
-                              clock24={clock24}
-                              onChange={onDraftChange}
-                            />
-                            {noDays && (
-                              <p
-                                className={formStyles['time-range__error']}
-                                role="alert"
-                              >
-                                Select at least one day.
-                              </p>
-                            )}
-                            <div
-                              className={
-                                styles['notifications-settings__options']
-                              }
-                              data-wt-focus="wh-outside"
-                            >
-                              <Switch
-                                size="medium"
-                                checked={draft.dndOutside}
-                                onChange={(e) =>
-                                  onDraftChange({
-                                    ...draft,
-                                    dndOutside: e.target.checked,
-                                  })
-                                }
-                              >
-                                Set status to “Do not disturb” outside working
-                                hours
-                              </Switch>
-                              <div
-                                className={[
-                                  styles[
-                                    'notifications-settings__status-option'
-                                  ],
-                                  draft.statusOutside &&
-                                    styles[
-                                      'notifications-settings__status-option--open'
-                                    ],
-                                ]
-                                  .filter(Boolean)
-                                  .join(' ')}
-                              >
-                                <Switch
-                                  size="medium"
-                                  checked={draft.statusOutside}
-                                  onChange={(e) =>
-                                    onDraftChange({
-                                      ...draft,
-                                      statusOutside: e.target.checked,
-                                    })
-                                  }
-                                >
-                                  Set a custom status outside working hours
-                                </Switch>
-                                <CustomStatusFields
-                                  open={draft.statusOutside}
-                                  emoji={draft.statusEmoji}
-                                  text={draft.statusText}
-                                  onChange={({ emoji, text }) =>
-                                    onDraftChange({
-                                      ...draft,
-                                      statusEmoji: emoji,
-                                      statusText: text,
-                                    })
-                                  }
-                                />
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className={styles['notifications-settings__actions']}>
-                      <Button
-                        emphasis="primary"
-                        onClick={onSave}
-                        disabled={invalid}
-                      >
-                        Save
-                      </Button>
-                      <Button emphasis="tertiary" onClick={onCancel}>
-                        Cancel
-                      </Button>
+                      <CustomStatusFields
+                        open={draft.statusOutside}
+                        emoji={draft.statusEmoji}
+                        text={draft.statusText}
+                        onChange={({ emoji, text }) =>
+                          onDraftChange({
+                            ...draft,
+                            statusEmoji: emoji,
+                            statusText: text,
+                          })
+                        }
+                      />
                     </div>
                   </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
+        </SettingsSection>
 
         {STATIC_AFTER.map((s) => (
-          <StaticSection key={s.title} {...s} />
+          <SettingsSection
+            key={s.title}
+            title={s.title}
+            description={s.description}
+          />
         ))}
       </div>
     </section>

@@ -52,10 +52,9 @@ This is the prototype. Where it differs from the sections above, follow this.
 - Switching to Custom for the first time starts from the current days and hours. After any day is edited, the Custom schedule is kept when switching away and back.
 - Custom Schedule on desktop is a checkbox per day, with that day's time range beside it. The fields have no visible Start time / End time label; screen readers hear the day and field name. Unchecked days read "Off".
 - Each working day on desktop has a **Copy to other days** button. It opens a list of the other days with the current working days ticked; copying to an off day turns it on.
-- On mobile, the schedule is a list of rows that show the current value, and each row opens a bottom sheet:
-  - **Days of the week**: Every day, Weekdays, or Custom. Picking one applies it and closes the sheet.
-  - **Hours**: Start time and End time, with Save. Save is disabled while the end is not after the start. Dismissing the sheet discards the change.
-  - Custom replaces **Hours** with one row per day, showing its hours or "Off". Its sheet adds a **Working day** switch and **Apply to all working days**, which copies the hours to the other working days on Save.
+- On mobile, **Days of the week** opens a bottom sheet (Every day, Weekdays, or Custom; picking one applies it and closes the sheet):
+  - For Every day and Weekdays, Start time and End time sit inline below **Days of the week**.
+  - Custom replaces the inline fields with a divider and one row per day, showing its hours or "Off". Each day's sheet has a **Working day** switch, Start/End time fields, **Apply to all working days** (copies the hours to the other working days on Save), and Save (disabled while the end is not after the start; dismissing discards the change).
 - Mobile setting labels stay on one line; extra detail goes in the secondary label. Under an **Outside working hours** heading, the two options are **Do not disturb** ("Pause notifications") and **Custom status** ("Let others know you’re off work").
 - The mobile path is Profile → Settings → Availability → Working hours. **Working hours** in the Set status sheet opens the same modal directly.
 - On desktop and mobile, a line under the hours names the user's time zone ("Your time zone: Eastern Time (GMT-5)"). It is read-only and reflects the time zone in Display settings.
