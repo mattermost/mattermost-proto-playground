@@ -1,0 +1,32 @@
+.portal-avatar-group {
+  // The wrapper only listens for hover; the group stays the layout child.
+  display: contents;
+
+  // Compass draws the tooltip inside each avatar; the portaled one replaces it.
+  :global([class*='user-avatar-group__tooltip-layer']) {
+    display: none;
+  }
+
+  &__tip {
+    position: fixed;
+    z-index: 2000;
+    transform: translate(-50%, calc(-100% - var(--spacing-xxxxs)));
+    pointer-events: none;
+    animation: portal-avatar-group-tip-in var(--duration-quick)
+      var(--ease-entrance);
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+}
+
+@keyframes portal-avatar-group-tip-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}

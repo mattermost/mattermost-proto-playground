@@ -12,11 +12,11 @@ import { Icon } from '@mattermost/compass-ui/components/icon';
 import { Tag } from '@mattermost/compass-ui/components/tag';
 import { IconButton } from '@mattermost/compass-ui/components/icon-button';
 import { UserAvatar } from '@mattermost/compass-ui/components/user-avatar';
-import { UserAvatarGroup } from '@mattermost/compass-ui/components/user-avatar-group';
 import type { CallMode } from '@/types/videoCall';
 import { useDebouncedSpeaker } from '../../hooks/useDebouncedSpeaker';
 import { CallingPulse } from '../CallingPulse';
 import { MicLevelMeter } from '../MicLevelMeter';
+import { PortalAvatarGroup } from '../PortalAvatarGroup';
 import { PhaseCrossfade } from '../PhaseCrossfade';
 import type { VideoStageClip, VideoStageParticipant } from '../VideoStage';
 import { VideoTile } from '../VideoTile';
@@ -383,7 +383,7 @@ export function VideoCallWidget({
         return (
           <span className={styles['video-call-widget__lead-compact']}>
             {showGroup ? (
-              <UserAvatarGroup
+              <PortalAvatarGroup
                 className={styles['video-call-widget__lead-group']}
                 avatars={groupPeople.map((p) => ({
                   key: p.id,
@@ -530,7 +530,7 @@ export function VideoCallWidget({
         )}
         {showPeople && (
           <div className={styles['video-call-widget__people']}>
-            <UserAvatarGroup
+            <PortalAvatarGroup
               avatars={people.map((p) => ({
                 key: p.key,
                 src: p.src,
