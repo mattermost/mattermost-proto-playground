@@ -24,7 +24,7 @@ import styles from './WorkingHoursMobile.module.scss';
 export default function WorkingHoursMobile() {
   const { setCenterSlot } = usePrototypeChrome();
   const [scene, setScene] = useState<SceneId>('settings');
-  const [page, setPage] = useState<MobilePage>('notifications');
+  const [page, setPage] = useState<MobilePage>('availability');
   const [schedule, setSchedule] = useState<ScheduleState>(INITIAL_SCHEDULE);
   const clock24 = false;
 
@@ -69,7 +69,7 @@ export default function WorkingHoursMobile() {
     (id: SceneId) => {
       setScene(id);
       if (id === 'settings') {
-        setPage('notifications');
+        setPage('availability');
       } else if (id === 'dm') {
         setTeammateOutside(true);
         setPage('dm');

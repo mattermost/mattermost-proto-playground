@@ -18,7 +18,7 @@ Two entry points:
 1. **Days of week** — `Every day`, `Weekdays (Monday - Friday)`, `Custom Schedule`. Custom expands the UI to show all days of the week; click a day to enable/disable notifications on that day.
 2. **Time** — a time range in which the user receives notifications. Unless Custom, a single range applies to all active days. With Custom, a different range per day. Any time outside, status is Do Not Disturb.
    - Time fields respect the user's `Clock Display` setting (12h / 24h).
-   - Default range 8:00 AM – 8:00 PM (08:00 – 20:00). (The Confluence page says 9:00 AM – 5:00 PM; changed on request.)
+   - Default range 8:00 AM – 6:00 PM (08:00 – 18:00). (The Confluence page says 9:00 AM – 5:00 PM; changed on request.)
    - Increments are half-hour, matching the custom-time Do Not Disturb modal.
 
 ## Mobile
@@ -39,18 +39,26 @@ Profile tab → **Settings → Notifications** → menu item `Notifications sche
 This is the prototype. Where it differs from the sections above, follow this.
 
 - The feature is renamed from Notification Schedule to **Working Hours**.
-- It does not live on the Notifications tab. Settings has an **Availability** section (clock icon), after Notifications. The prototype builds only that tab. In order:
-  1. **Working hours** (the editor below). Collapsed summary: "Off", or the hours line (`Weekdays, 8:00 AM – 8:00 PM`, or `Custom · N days`).
+- It does not live on the Notifications tab. Settings has an **Availability** section (clock icon), after Notifications. The prototype builds only that tab. **Availability** shows a `NEW` badge in the Settings sidebar (and mobile Settings list) until the user enters Availability; **Working hours** shows a `NEW` badge until the user opens Working hours for the first time. In order:
+  1. **Working hours** (the editor below). Collapsed summary: "Off", or the hours line (`Weekdays, 8:00 AM – 6:00 PM`, or for Custom the days grouped by hours, such as `Mon–Thu, 9:00 AM – 5:00 PM · Fri, 9:00 AM – 1:00 PM`; more than two sets of hours reads `Mon–Fri, hours vary`).
   2. **Out of office** — the old "Automatic direct message replies", shown as a static row. Description: "Automatic direct message replies are off".
   3. **Share last active time** — static row, description "On".
 - The other way in is the account menu: hover **Do Not Disturb**, then **Working hours**. That row shows **On** or **Off** beside the label, not the hours. It opens Availability with Working hours expanded.
-- A schedule starts off (collapsed row reads "Off"), and nothing about working hours applies. Opening the editor keeps **Enable working hours** off; turning it on reveals the default schedule (Weekdays, 8:00 AM – 8:00 PM, both options on), and Cancel discards any unsaved changes.
-- **Enable working hours** is the master switch. Its description is "Applies this schedule. Off keeps the setup and pauses every effect." Off keeps the saved days, times, and status text, collapses that setup, and pauses every effect: Do Not Disturb, the custom status, and the direct message notice. The collapsed row then reads "Off". Save and Cancel stay visible.
+- A schedule starts off (collapsed row reads "Off"), and nothing about working hours applies. Opening the editor keeps **Enable working hours** off; turning it on reveals the default schedule (Weekdays, 8:00 AM – 6:00 PM, both options on), and Cancel discards any unsaved changes.
+- **Enable working hours** is the master switch. Its description is "Set your weekly schedule and control when you receive notifications." Off keeps the saved days, times, and status text, collapses that setup, and pauses every effect: Do Not Disturb, the custom status, and the direct message notice. The collapsed row then reads "Off". Save and Cancel stay visible.
 - While the schedule is on, two options follow the days and times. They have a title and a switch, and no description under the title:
   - **Set status to “Do not disturb” outside working hours** (the original behavior; on by default).
   - **Set a custom status outside working hours** (on by default). The person picks the emoji (compass-proto `EmojiPopover`) and the text; default `⏰ Outside work hours`. The message is required while this option is on.
-- Custom Schedule on desktop is a checkbox per day, with that day's time range beside it. On mobile each day is a row with a switch on the right. Off hides the times and the row reads "Do Not Disturb all day". On shows Start time and End time side by side.
-- Mobile uses the large size for these switches and for the time and custom-status fields. Choosing Every day, Weekdays, or Custom stays a single choice with a check. Profile → Settings → Notifications → Working hours pushes from screen to screen; the label is **Working hours**, not "Notifications schedule".
+- Switching to Custom for the first time starts from the current days and hours. After any day is edited, the Custom schedule is kept when switching away and back.
+- Custom Schedule on desktop is a checkbox per day, with that day's time range beside it. The fields have no visible Start time / End time label; screen readers hear the day and field name. Unchecked days read "Off".
+- Each working day on desktop has a **Copy to other days** button. It opens a list of the other days with the current working days ticked; copying to an off day turns it on.
+- On mobile, the schedule is a list of rows that show the current value, and each row opens a bottom sheet:
+  - **Days of the week**: Every day, Weekdays, or Custom. Picking one applies it and closes the sheet.
+  - **Hours**: Start time and End time, with Save. Save is disabled while the end is not after the start. Dismissing the sheet discards the change.
+  - Custom replaces **Hours** with one row per day, showing its hours or "Off". Its sheet adds a **Working day** switch and **Apply to all working days**, which copies the hours to the other working days on Save.
+- Mobile setting labels stay on one line; extra detail goes in the secondary label. Under an **Outside working hours** heading, the two options are **Do not disturb** ("Pause notifications") and **Custom status** ("Let others know you’re off work").
+- The mobile path is Profile → Settings → Availability → Working hours. **Working hours** in the Set status sheet opens the same modal directly.
+- On desktop and mobile, a line under the hours names the user's time zone ("Your time zone: Eastern Time (GMT-5)"). It is read-only and reflects the time zone in Display settings.
 - While a custom status is set it shows in:
   - the account button (the emoji sits in the same control as the avatar; hovering it shows the status text),
   - the account menu (emoji, text, and a control to clear it),

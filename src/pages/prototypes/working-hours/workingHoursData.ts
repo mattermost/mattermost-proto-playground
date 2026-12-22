@@ -5,7 +5,10 @@ export type ManualStatus = 'online' | 'away' | 'offline';
 export type TimeRange = { start: number; end: number };
 
 /** Minutes from midnight. */
-export const DEFAULT_RANGE: TimeRange = { start: 8 * 60, end: 20 * 60 };
+export const DEFAULT_RANGE: TimeRange = { start: 8 * 60, end: 18 * 60 };
+
+/** The signed-in user's time zone, from Display settings. Fixed so the prototype is deterministic. */
+export const USER_TIME_ZONE = 'Eastern Time (GMT-5)';
 
 export const DAYS: { id: DayId; label: string; short: string }[] = [
   { id: 'mon', label: 'Monday', short: 'Mon' },
@@ -40,6 +43,8 @@ export type ScheduleState = {
   range: TimeRange;
   /** Per-day config used by Custom Schedule. */
   perDay: PerDay;
+  /** True once a day has been edited, so switching to Custom stops re-seeding `perDay`. */
+  customEdited: boolean;
   /** Switch to Do Not Disturb outside working hours. */
   dndOutside: boolean;
   /** Auto-set a custom status outside working hours. */
@@ -67,11 +72,57 @@ export const INITIAL_SCHEDULE: ScheduleState = {
   mode: 'weekdays',
   range: { ...DEFAULT_RANGE },
   perDay: buildInitialPerDay(),
+  customEdited: false,
   dndOutside: true,
   statusOutside: true,
   statusEmoji: OUTSIDE_HOURS_STATUS.emoji,
   statusText: OUTSIDE_HOURS_STATUS.text,
 };
+
+/** Switches the days mode. An unedited Custom schedule starts from the current days and hours. */
+export function withMode(s: ScheduleState, mode: DaysMode): ScheduleState {
+  if (mode !== 'custom' || s.mode === 'custom' || s.customEdited) {
+    return { ...s, mode };
+  }
+  const windows = activeWindows(s);
+  const perDay = Object.fromEntries(
+    DAYS.map((d) => [
+      d.id,
+      { enabled: !!windows[d.id], range: { ...s.range } },
+    ]),
+  ) as PerDay;
+  return { ...s, mode, perDay };
+}
+
+export function withDay(
+  s: ScheduleState,
+  day: DayId,
+  config: PerDay[DayId],
+): ScheduleState {
+  return {
+    ...s,
+    customEdited: true,
+    perDay: { ...s.perDay, [day]: config },
+  };
+}
+
+/** Copies one day's hours to other days, turning them on. */
+export function copyHours(
+  s: ScheduleState,
+  from: DayId,
+  to: DayId[],
+): ScheduleState {
+  const { range } = s.perDay[from];
+  return to.reduce(
+    (next, day) => withDay(next, day, { enabled: true, range: { ...range } }),
+    s,
+  );
+}
+
+/** Ids of the days switched on in the Custom schedule. */
+export function customWorkingDays(s: ScheduleState): DayId[] {
+  return DAYS.filter((d) => s.perDay[d.id].enabled).map((d) => d.id);
+}
 
 /** The saved schedule is on: hours, status, and notices all apply. */
 export function scheduleActive(s: ScheduleState): boolean {
@@ -228,15 +279,44 @@ export function untilLabel(
   return `until ${label} ${time}`;
 }
 
+/** "Mon–Thu, Sat": runs of three or more days collapse to a range. */
+function formatDays(ids: DayId[]): string {
+  const runs: number[][] = [];
+  DAYS.forEach((d, i) => {
+    if (!ids.includes(d.id)) return;
+    const run = runs[runs.length - 1];
+    if (run && run[run.length - 1] === i - 1) run.push(i);
+    else runs.push([i]);
+  });
+  return runs
+    .map((run) => {
+      const names = run.map((i) => DAYS[i].short);
+      return names.length > 2
+        ? `${names[0]}–${names[names.length - 1]}`
+        : names.join(', ');
+    })
+    .join(', ');
+}
+
 /** One-line summary shown on the collapsed section / mobile row. */
 export function scheduleSummary(s: ScheduleState, clock24: boolean): string {
   if (!s.configured || !s.enabled) return 'Off';
+  const formatRange = (r: TimeRange) =>
+    `${formatTime(r.start, clock24)} – ${formatTime(r.end, clock24)}`;
   if (s.mode === 'custom') {
-    const n = DAYS.filter((d) => s.perDay[d.id].enabled).length;
-    return `Custom · ${n} ${n === 1 ? 'day' : 'days'}`;
+    const working = customWorkingDays(s);
+    const groups = new Map<string, DayId[]>();
+    for (const id of working) {
+      const hours = formatRange(s.perDay[id].range);
+      groups.set(hours, [...(groups.get(hours) ?? []), id]);
+    }
+    if (groups.size > 2) return `${formatDays(working)}, hours vary`;
+    return [...groups]
+      .map(([hours, ids]) => `${formatDays(ids)}, ${hours}`)
+      .join(' · ');
   }
   const days = s.mode === 'every-day' ? 'Every day' : 'Weekdays';
-  return `${days}, ${formatTime(s.range.start, clock24)} – ${formatTime(s.range.end, clock24)}`;
+  return `${days}, ${formatRange(s.range)}`;
 }
 
 export function rangeError(r: TimeRange): string | null {

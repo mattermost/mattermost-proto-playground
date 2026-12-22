@@ -27,6 +27,7 @@ type Props = {
   onDraftChange: (next: ScheduleState) => void;
   clock24: boolean;
   expanded: boolean;
+  showNewBadge?: boolean;
   /** Save is disabled and a hint shown when this is true. */
   invalid: boolean;
   noDays: boolean;
@@ -72,6 +73,7 @@ export default function NotificationsSettings({
   onDraftChange,
   clock24,
   expanded,
+  showNewBadge = true,
   invalid,
   noDays,
   onEdit,
@@ -103,7 +105,9 @@ export default function NotificationsSettings({
   const title = (
     <>
       Working hours
-      <Tag label="New" type="success" casing="all-caps" size="x-small" />
+      {showNewBadge && (
+        <Tag label="New" type="success" casing="all-caps" size="x-small" />
+      )}
     </>
   );
 
@@ -184,7 +188,7 @@ export default function NotificationsSettings({
                             enabled: e.target.checked,
                           })
                         }
-                        secondaryLabel="Applies this schedule. Off keeps the setup and pauses every effect."
+                        secondaryLabel="Set your weekly schedule and control when you receive notifications."
                       >
                         Enable working hours
                       </Switch>

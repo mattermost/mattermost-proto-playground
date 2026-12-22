@@ -1,20 +1,24 @@
-import { useEffect, useId, useRef, useState, type ComponentProps } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import AccountOutlineIcon from '@mattermost/compass-icons/components/account-outline';
 import BellOutlineIcon from '@mattermost/compass-icons/components/bell-outline';
 import ChevronRightIcon from '@mattermost/compass-icons/components/chevron-right';
 import CogOutlineIcon from '@mattermost/compass-icons/components/cog-outline';
 import ClockOutlineIcon from '@mattermost/compass-icons/components/clock-outline';
+import EmoticonHappyOutlineIcon from '@mattermost/compass-icons/components/emoticon-happy-outline';
+import ExitToAppIcon from '@mattermost/compass-icons/components/exit-to-app';
+import InformationOutlineIcon from '@mattermost/compass-icons/components/information-outline';
+import LayersOutlineIcon from '@mattermost/compass-icons/components/layers-outline';
 import { Icon } from '@mattermost/compass-ui/components/icon';
 import { Scrollbar } from '@mattermost/compass-ui/components/scrollbar';
 import { StatusBadge } from '@mattermost/compass-ui/components/status-badge';
-import { Switch } from '@mattermost/compass-ui/components/switch';
 import { MessageSeparator } from '@mattermost/compass-ui/components/message-separator';
 import {
-  DEVICE_SAFE_TOP,
+  MobileBottomSheet,
   MobileMenuItem,
   MobileMessage,
   MobileMessageInput,
   MobileModal,
+  MobileModalStage,
   MobileNavigationBar,
   MobileProfile,
   MobileTabBar,
@@ -25,6 +29,7 @@ import avatarLeonard from '@/assets/avatars/Leonard Riley.png';
 import { CustomStatusFields } from '@/pages/prototypes/working-hours/components/CustomStatusFields';
 import { LateHoursNotice } from './LateHoursNotice';
 import { MobileScheduleForm } from './MobileScheduleForm';
+import { ToggleRow } from './ToggleRow';
 import {
   activeWindows,
   formatTime,
@@ -40,13 +45,13 @@ import {
 import styles from '../WorkingHoursMobile.module.scss';
 
 export type MobilePage =
-  'profile' | 'settings' | 'notifications' | 'schedule' | 'dm';
+  'profile' | 'settings' | 'availability' | 'schedule' | 'dm';
 
 /** Settings drill-in order. A direct message sits beside the profile, not in this stack. */
 const SCREEN_STACK: MobilePage[] = [
   'profile',
   'settings',
-  'notifications',
+  'availability',
   'schedule',
 ];
 
@@ -79,48 +84,7 @@ type Props = {
 
 const chevron = <Icon glyph={<ChevronRightIcon />} size="20" />;
 
-/** A settings toggle on the mobile menu-item row, with the switch in the trailing slot. */
-function ToggleRow({
-  label,
-  secondaryLabel,
-  checked,
-  onChange,
-  ...rest
-}: {
-  label: string;
-  secondaryLabel?: string;
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-} & Pick<
-  ComponentProps<typeof MobileMenuItem>,
-  'aria-expanded' | 'aria-controls' | 'divider'
->) {
-  return (
-    <MobileMenuItem
-      {...rest}
-      className={styles['mobile-form__toggle']}
-      label={label}
-      secondaryLabel={secondaryLabel}
-      leadingElement={false}
-      trailingElement
-      trailingVisual={
-        <span className={styles['mobile-form__switch']} aria-hidden>
-          <Switch
-            size="large"
-            checked={checked}
-            tabIndex={-1}
-            onChange={() => undefined}
-          />
-        </span>
-      }
-      role="switch"
-      aria-checked={checked}
-      onClick={() => onChange(!checked)}
-    />
-  );
-}
-
-/** In-frame mobile navigation: Profile → Settings → Notifications → Working hours, plus a DM. */
+/** In-frame mobile navigation: Profile → Settings → Availability → Working hours, plus a DM. */
 export function MobileFlow({
   page,
   onPageChange,
@@ -136,6 +100,18 @@ export function MobileFlow({
   // Keep Select menus inside the device frame.
   const hoursId = useId();
   const [frameEl, setFrameEl] = useState<HTMLDivElement | null>(null);
+  const [statusSheetOpen, setStatusSheetOpen] = useState(false);
+  const [directSchedule, setDirectSchedule] = useState(false);
+  const isModalPage = (p: MobilePage) =>
+    p === 'settings' || p === 'availability' || p === 'schedule';
+  const [lastModalPage, setLastModalPage] = useState<
+    'settings' | 'availability' | 'schedule'
+  >('settings');
+  useEffect(() => {
+    if (isModalPage(page)) {
+      setLastModalPage(page as 'settings' | 'availability' | 'schedule');
+    }
+  }, [page]);
   const [displayed, setDisplayed] = useState(page);
   const [outgoing, setOutgoing] = useState<MobilePage | null>(null);
   const [direction, setDirection] = useState<'forward' | 'back'>('forward');
@@ -143,13 +119,21 @@ export function MobileFlow({
   const displayedRef = useRef(displayed);
   displayedRef.current = displayed;
 
-  // Keep the previous screen mounted so a push can slide it aside.
+  // Keep the previous modal screen mounted so in-modal drill-ins slide horizontally.
+  // Opening/closing the modal itself is animated by MobileModalStage (slide up/down).
   useEffect(() => {
-    if (page === displayedRef.current) return;
-    setDirection(screenDirection(displayedRef.current, page));
-    setOutgoing(displayedRef.current);
-    setDisplayed(page);
-    setEntered(false);
+    const from = displayedRef.current;
+    if (page === from) return;
+    if (isModalPage(from) && isModalPage(page)) {
+      setDirection(screenDirection(from, page));
+      setOutgoing(from);
+      setDisplayed(page);
+      setEntered(false);
+    } else {
+      setOutgoing(null);
+      setDisplayed(page);
+      setEntered(true);
+    }
   }, [page]);
 
   useEffect(() => {
@@ -194,6 +178,7 @@ export function MobileFlow({
 
   const renderPage = (current: MobilePage) => {
     if (current === 'profile') {
+      const statusLabel = dnd ? 'Do Not Disturb' : MANUAL_STATUS_LABEL[status];
       return (
         <>
           <MobileProfile
@@ -205,43 +190,27 @@ export function MobileFlow({
           >
             <Scrollbar>
               <div className={styles['mobile-menu']}>
-                {(['online', 'away'] as const).map((s) => (
-                  <MobileMenuItem
-                    key={s}
-                    label={MANUAL_STATUS_LABEL[s]}
-                    leadingVisual={<StatusBadge size="medium" status={s} />}
-                    trailingElement={status === s}
-                    onClick={() => onPickStatus(s)}
-                  />
-                ))}
                 <MobileMenuItem
-                  label="Do Not Disturb"
+                  label={statusLabel}
                   secondaryLabel={dnd ? (dndUntil ?? undefined) : undefined}
-                  leadingVisual={
-                    <StatusBadge size="medium" status="do-not-disturb" />
-                  }
-                  trailingElement={dnd}
-                  active={dnd}
+                  leadingVisual={<StatusBadge size="medium" status={status} />}
+                  onClick={() => setStatusSheetOpen(true)}
                 />
                 <MobileMenuItem
-                  label="Offline"
-                  leadingVisual={<StatusBadge size="medium" status="offline" />}
-                  trailingElement={status === 'offline'}
-                  onClick={() => onPickStatus('offline')}
-                />
-                {customStatus && (
-                  <MobileMenuItem
-                    label={customStatus.text}
-                    leadingVisual={
+                  label={customStatus?.text ?? 'Set a Custom Status'}
+                  leadingVisual={
+                    customStatus ? (
                       <span
                         className={styles['mobile-menu__status-emoji']}
                         aria-hidden
                       >
                         {customStatus.emoji}
                       </span>
-                    }
-                  />
-                )}
+                    ) : (
+                      <Icon size="20" glyph={<EmoticonHappyOutlineIcon />} />
+                    )
+                  }
+                />
                 <div
                   className={styles['mobile-menu__divider']}
                   role="separator"
@@ -255,7 +224,20 @@ export function MobileFlow({
                 <MobileMenuItem
                   label="Settings"
                   leadingVisual={<Icon size="20" glyph={<CogOutlineIcon />} />}
-                  onClick={() => onPageChange('settings')}
+                  onClick={() => {
+                    setDirectSchedule(false);
+                    onPageChange('settings');
+                  }}
+                />
+                <div
+                  className={styles['mobile-menu__divider']}
+                  role="separator"
+                />
+                <MobileMenuItem
+                  label="Log out"
+                  secondaryLabel="Log out of Community Server"
+                  destructive
+                  leadingVisual={<Icon size="20" glyph={<ExitToAppIcon />} />}
                 />
               </div>
             </Scrollbar>
@@ -265,51 +247,148 @@ export function MobileFlow({
             profileSrc={avatarLeonard}
             profileAlt="Leonard Riley"
           />
+          <MobileBottomSheet
+            open={statusSheetOpen}
+            onClose={() => setStatusSheetOpen(false)}
+            title="Set status"
+          >
+            {(['online', 'away'] as const).map((s) => (
+              <MobileMenuItem
+                key={s}
+                label={MANUAL_STATUS_LABEL[s]}
+                leadingVisual={<StatusBadge size="medium" status={s} />}
+                trailingElement={status === s}
+                onClick={() => {
+                  onPickStatus(s);
+                  setStatusSheetOpen(false);
+                }}
+              />
+            ))}
+            <MobileMenuItem
+              label="Do Not Disturb"
+              secondaryLabel={dnd ? (dndUntil ?? undefined) : undefined}
+              leadingVisual={
+                <StatusBadge size="medium" status="do-not-disturb" />
+              }
+              trailingElement={dnd}
+              active={dnd}
+            />
+            <MobileMenuItem
+              label="Offline"
+              leadingVisual={<StatusBadge size="medium" status="offline" />}
+              trailingElement={status === 'offline'}
+              onClick={() => {
+                onPickStatus('offline');
+                setStatusSheetOpen(false);
+              }}
+            />
+            <div className={styles['mobile-menu__divider']} role="separator" />
+            <MobileMenuItem
+              label="Working hours"
+              secondaryLabel={scheduleSummary(schedule, clock24)}
+              leadingVisual={<Icon size="20" glyph={<ClockOutlineIcon />} />}
+              onClick={() => {
+                setStatusSheetOpen(false);
+                setDirectSchedule(true);
+                onPageChange('schedule');
+              }}
+            />
+          </MobileBottomSheet>
         </>
       );
     } else if (current === 'settings') {
       return (
         <MobileModal
           title="Settings"
-          variant="child"
-          onBackClick={() => onPageChange('profile')}
+          variant="parent"
+          onCloseClick={() => onPageChange('profile')}
         >
-          <MobileMenuItem
-            label="Notifications"
-            leadingVisual={<Icon size="20" glyph={<BellOutlineIcon />} />}
-            trailingElement
-            trailingVisual={chevron}
-            onClick={() => onPageChange('notifications')}
-          />
-          <MobileMenuItem
-            label="Display"
-            leadingVisual={<Icon size="20" glyph={<CogOutlineIcon />} />}
-            trailingElement
-            trailingVisual={chevron}
-          />
+          <div className={styles['mobile-modal-body']}>
+            <div className={styles['mobile-modal-body__group']}>
+              <MobileMenuItem
+                label="Notifications"
+                divider
+                leadingVisual={<Icon size="20" glyph={<BellOutlineIcon />} />}
+                trailingElement
+                trailingVisual={chevron}
+              />
+              <MobileMenuItem
+                label="Availability"
+                divider
+                leadingVisual={<Icon size="20" glyph={<ClockOutlineIcon />} />}
+                trailingElement
+                trailingVisual={chevron}
+                onClick={() => onPageChange('availability')}
+              />
+              <MobileMenuItem
+                label="Display"
+                divider
+                leadingVisual={<Icon size="20" glyph={<LayersOutlineIcon />} />}
+                trailingElement
+                trailingVisual={chevron}
+              />
+              <MobileMenuItem
+                label="Advanced settings"
+                divider
+                leadingVisual={<Icon size="20" glyph={<CogOutlineIcon />} />}
+                trailingElement
+                trailingVisual={chevron}
+              />
+              <MobileMenuItem
+                label="About Mattermost"
+                divider
+                leadingVisual={
+                  <Icon size="20" glyph={<InformationOutlineIcon />} />
+                }
+                trailingElement
+                trailingVisual={chevron}
+              />
+            </div>
+            <div className={styles['mobile-modal-body__group']}>
+              <button
+                type="button"
+                className={styles['mobile-modal-body__link']}
+              >
+                Help
+              </button>
+            </div>
+          </div>
         </MobileModal>
       );
-    } else if (current === 'notifications') {
+    } else if (current === 'availability') {
       return (
         <MobileModal
-          title="Notifications"
+          title="Availability"
           variant="child"
           onBackClick={() => onPageChange('settings')}
         >
-          <MobileMenuItem
-            label="Mentions"
-            leadingVisual={<Icon size="20" glyph={<BellOutlineIcon />} />}
-            trailingElement
-            trailingVisual={chevron}
-          />
-          <MobileMenuItem
-            label="Working hours"
-            secondaryLabel={scheduleSummary(schedule, clock24)}
-            leadingVisual={<Icon size="20" glyph={<ClockOutlineIcon />} />}
-            trailingElement
-            trailingVisual={chevron}
-            onClick={() => onPageChange('schedule')}
-          />
+          <div className={styles['mobile-modal-body']}>
+            <MobileMenuItem
+              label="Working hours"
+              secondaryLabel={scheduleSummary(schedule, clock24)}
+              divider
+              leadingElement={false}
+              trailingElement
+              trailingVisual={chevron}
+              onClick={() => onPageChange('schedule')}
+            />
+            <MobileMenuItem
+              label="Out of office"
+              secondaryLabel="Automatic direct message replies are off"
+              divider
+              leadingElement={false}
+              trailingElement
+              trailingVisual={chevron}
+            />
+            <MobileMenuItem
+              label="Share last active time"
+              secondaryLabel="On"
+              divider
+              leadingElement={false}
+              trailingElement
+              trailingVisual={chevron}
+            />
+          </div>
         </MobileModal>
       );
     } else if (current === 'dm') {
@@ -363,76 +442,87 @@ export function MobileFlow({
       return (
         <MobileModal
           title="Working hours"
-          variant="child"
-          onBackClick={() => onPageChange('notifications')}
+          variant={directSchedule ? 'parent' : 'child'}
+          onCloseClick={
+            directSchedule ? () => onPageChange('profile') : undefined
+          }
+          onBackClick={
+            directSchedule ? undefined : () => onPageChange('availability')
+          }
         >
-          <ToggleRow
-            label="Enable working hours"
-            secondaryLabel="Applies this schedule. Off keeps the setup and pauses every effect."
-            checked={draft.enabled}
-            divider
-            aria-expanded={draft.enabled}
-            aria-controls={hoursId}
-            onChange={(enabled) => changeSchedule({ ...draft, enabled })}
-          />
-          <div
-            id={hoursId}
-            className={[
-              styles['mobile-form__details'],
-              draft.enabled && styles['mobile-form__details--expanded'],
-            ]
-              .filter(Boolean)
-              .join(' ')}
-            inert={!draft.enabled}
-            aria-hidden={!draft.enabled}
-          >
-            <div className={styles['mobile-form__details-inner']}>
-              <MobileScheduleForm
-                schedule={draft}
-                clock24={clock24}
-                onChange={changeSchedule}
-                portalContainer={frameEl}
-              />
-              {Object.keys(activeWindows(draft)).length === 0 && (
-                <p className={styles['mobile-form__error']} role="alert">
-                  Select at least one day.
-                </p>
-              )}
-              <div className={styles['mobile-form__options']}>
-                <ToggleRow
-                  label="Set status to “Do not disturb” outside working hours"
-                  checked={draft.dndOutside}
-                  divider
-                  onChange={(dndOutside) =>
-                    changeSchedule({ ...draft, dndOutside })
-                  }
+          <div className={styles['mobile-modal-body']}>
+            <ToggleRow
+              label="Enable working hours"
+              secondaryLabel="Set your weekly schedule and control when you receive notifications."
+              checked={draft.enabled}
+              divider
+              aria-expanded={draft.enabled}
+              aria-controls={hoursId}
+              onChange={(enabled) => changeSchedule({ ...draft, enabled })}
+            />
+            <div
+              id={hoursId}
+              className={[
+                styles['mobile-form__details'],
+                draft.enabled && styles['mobile-form__details--expanded'],
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              inert={!draft.enabled}
+              aria-hidden={!draft.enabled}
+            >
+              <div className={styles['mobile-form__details-inner']}>
+                <MobileScheduleForm
+                  schedule={draft}
+                  clock24={clock24}
+                  onChange={changeSchedule}
+                  portalContainer={frameEl}
                 />
-                <ToggleRow
-                  label="Set a custom status outside working hours"
-                  checked={draft.statusOutside}
-                  onChange={(statusOutside) =>
-                    changeSchedule({ ...draft, statusOutside })
-                  }
-                />
-                <div className={styles['mobile-form__status']}>
-                  <CustomStatusFields
-                    size="large"
-                    open={draft.statusOutside}
-                    emoji={draft.statusEmoji}
-                    text={draft.statusText}
-                    onChange={({ emoji, text }) =>
-                      changeSchedule({
-                        ...draft,
-                        statusEmoji: emoji,
-                        statusText: text,
-                      })
+                {Object.keys(activeWindows(draft)).length === 0 && (
+                  <p className={styles['mobile-form__error']} role="alert">
+                    Select at least one day.
+                  </p>
+                )}
+                <div className={styles['mobile-form__options']}>
+                  <p className={styles['mobile-form__heading']}>
+                    Outside working hours
+                  </p>
+                  <ToggleRow
+                    label="Do not disturb"
+                    secondaryLabel="Pause notifications"
+                    checked={draft.dndOutside}
+                    onChange={(dndOutside) =>
+                      changeSchedule({ ...draft, dndOutside })
                     }
                   />
+                  <ToggleRow
+                    label="Custom status"
+                    secondaryLabel="Let others know you’re off work"
+                    checked={draft.statusOutside}
+                    onChange={(statusOutside) =>
+                      changeSchedule({ ...draft, statusOutside })
+                    }
+                  />
+                  <div className={styles['mobile-form__status']}>
+                    <CustomStatusFields
+                      size="large"
+                      open={draft.statusOutside}
+                      emoji={draft.statusEmoji}
+                      text={draft.statusText}
+                      onChange={({ emoji, text }) =>
+                        changeSchedule({
+                          ...draft,
+                          statusEmoji: emoji,
+                          statusText: text,
+                        })
+                      }
+                    />
+                  </div>
                 </div>
               </div>
             </div>
+            <div className={styles['mobile-form__safe']} />
           </div>
-          <div className={styles['mobile-form__safe']} />
         </MobileModal>
       );
     }
@@ -470,29 +560,32 @@ export function MobileFlow({
     return classes.join(' ');
   };
 
-  const screen = (id: MobilePage) =>
-    id === 'profile' || id === 'dm' ? (
-      renderPage(id)
-    ) : (
-      // MobileModal doesn't own the status-bar spacer; inset it below the Dynamic Island.
-      <div
-        className={styles['mobile-flow__inset']}
-        style={{ paddingTop: DEVICE_SAFE_TOP }}
-      >
-        {renderPage(id)}
-      </div>
-    );
+  const modalOpen = isModalPage(page);
+  const activeModalPage = isModalPage(displayed) ? displayed : lastModalPage;
+  const outgoingModal =
+    outgoing && isModalPage(outgoing) && isModalPage(displayed)
+      ? outgoing
+      : null;
 
   return (
     <div className={styles['mobile-flow']} ref={setFrameEl}>
-      <div className={styles['mobile-flow__stack']}>
-        {outgoing && (
-          <div className={layerClass('outgoing')} aria-hidden>
-            {screen(outgoing)}
+      <MobileModalStage
+        open={modalOpen}
+        modal={
+          <div className={styles['mobile-flow__stack']}>
+            {outgoingModal && (
+              <div className={layerClass('outgoing')} aria-hidden>
+                {renderPage(outgoingModal)}
+              </div>
+            )}
+            <div className={layerClass('incoming')}>
+              {renderPage(activeModalPage)}
+            </div>
           </div>
-        )}
-        <div className={layerClass('incoming')}>{screen(displayed)}</div>
-      </div>
+        }
+      >
+        {renderPage(page === 'dm' ? 'dm' : 'profile')}
+      </MobileModalStage>
     </div>
   );
 }

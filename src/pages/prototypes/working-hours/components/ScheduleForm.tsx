@@ -1,11 +1,18 @@
 import { Checkbox } from '@mattermost/compass-ui/components/checkbox';
 import { Select } from '@mattermost/compass-ui/components/select';
 import {
+  copyHours,
+  customWorkingDays,
   DAYS,
   DAYS_MODE_OPTIONS,
+  rangeError,
+  USER_TIME_ZONE,
+  withDay,
+  withMode,
   type DaysMode,
   type ScheduleState,
 } from '../workingHoursData';
+import { CopyHoursButton } from './CopyHoursButton';
 import { TimeRangeSelects } from './TimeRangeSelects';
 import styles from '../WorkingHours.module.scss';
 
@@ -27,59 +34,70 @@ export function ScheduleForm({ schedule, clock24, onChange }: Props) {
         label="Days of the week"
         options={DAYS_MODE_OPTIONS}
         value={schedule.mode}
-        onChange={(v) => onChange({ ...schedule, mode: v as DaysMode })}
+        onChange={(v) => onChange(withMode(schedule, v as DaysMode))}
       />
 
-      {schedule.mode !== 'custom' ? (
-        <TimeRangeSelects
-          idPrefix="wh-range"
-          range={schedule.range}
-          clock24={clock24}
-          onChange={(range) => onChange({ ...schedule, range })}
-        />
-      ) : (
-        <ul
-          className={styles['schedule-form__days']}
-          aria-label="Working hours by day"
-        >
-          {DAYS.map((d) => {
-            const cfg = schedule.perDay[d.id];
-            return (
-              <li key={d.id} className={styles['schedule-form__day']}>
-                <Checkbox
-                  className={styles['schedule-form__day-check']}
-                  checked={cfg.enabled}
-                  onChange={(e) => {
-                    const enabled = e.target.checked;
-                    onChange({
-                      ...schedule,
-                      perDay: {
-                        ...schedule.perDay,
-                        [d.id]: { ...cfg, enabled },
-                      },
-                    });
-                  }}
-                >
-                  {d.label}
-                </Checkbox>
-                <TimeRangeSelects
-                  idPrefix={`wh-${d.id}`}
-                  range={cfg.range}
-                  clock24={clock24}
-                  compact
-                  disabled={!cfg.enabled}
-                  onChange={(range) =>
-                    onChange({
-                      ...schedule,
-                      perDay: { ...schedule.perDay, [d.id]: { ...cfg, range } },
-                    })
-                  }
-                />
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      <div className={styles['schedule-form__hours']}>
+        {schedule.mode !== 'custom' ? (
+          <TimeRangeSelects
+            idPrefix="wh-range"
+            range={schedule.range}
+            clock24={clock24}
+            onChange={(range) => onChange({ ...schedule, range })}
+          />
+        ) : (
+          <ul
+            className={styles['schedule-form__days']}
+            aria-label="Working hours by day"
+          >
+            {DAYS.map((d) => {
+              const cfg = schedule.perDay[d.id];
+              return (
+                <li key={d.id} className={styles['schedule-form__day']}>
+                  <Checkbox
+                    className={styles['schedule-form__day-check']}
+                    checked={cfg.enabled}
+                    onChange={(e) =>
+                      onChange(
+                        withDay(schedule, d.id, {
+                          ...cfg,
+                          enabled: e.target.checked,
+                        }),
+                      )
+                    }
+                  >
+                    {d.short}
+                  </Checkbox>
+                  {cfg.enabled ? (
+                    <>
+                      <TimeRangeSelects
+                        idPrefix={`wh-${d.id}`}
+                        dayLabel={d.label}
+                        range={cfg.range}
+                        clock24={clock24}
+                        onChange={(range) =>
+                          onChange(withDay(schedule, d.id, { ...cfg, range }))
+                        }
+                      />
+                      <CopyHoursButton
+                        day={d.id}
+                        workingDays={customWorkingDays(schedule)}
+                        disabled={!!rangeError(cfg.range)}
+                        onCopy={(to) => onChange(copyHours(schedule, d.id, to))}
+                      />
+                    </>
+                  ) : (
+                    <span className={styles['schedule-form__off']}>Off</span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <p className={styles['schedule-form__time-zone']}>
+          Your time zone: {USER_TIME_ZONE}
+        </p>
+      </div>
     </div>
   );
 }

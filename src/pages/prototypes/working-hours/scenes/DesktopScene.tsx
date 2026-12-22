@@ -2,15 +2,15 @@ import { useMemo, useState } from 'react';
 import {
   buildDefaultChannelsSidebarModel,
   ChannelHeader,
-  ChannelsSidebar,
-  GlobalHeader,
-  layoutStyles,
+  ChannelShell,
+  ChannelShellComposer,
+  ChannelShellMessages,
   Message,
   MessageInput,
-  TeamSidebar,
+  messageStyles,
 } from '@mattermost/compass-proto';
+import type { TeamSidebarItem } from '@mattermost/compass-proto';
 import { MessageSeparator } from '@mattermost/compass-ui/components/message-separator';
-import { Scrollbar } from '@mattermost/compass-ui/components/scrollbar';
 import avatarLeonard from '@/assets/avatars/Leonard Riley.png';
 import avatarAiko from '@/assets/avatars/Aiko Tan.png';
 import avatarArjun from '@/assets/avatars/Arjun Patel.png';
@@ -33,12 +33,16 @@ import {
 } from '../workingHoursData';
 import styles from '../WorkingHours.module.scss';
 
+const TEAMS: TeamSidebarItem[] = [
+  { id: 'contributors', name: 'Contributors', initials: 'Co' },
+  { id: 'design', name: 'Design', initials: 'De', unread: true },
+];
+
 type Props = {
   schedule: ScheduleState;
   clock24: boolean;
   status: EffectiveStatus;
   dndUntil: string | null;
-  /** Channel backdrop, or the DM with a teammate (shows the late-hours notice). */
   /** Custom status auto-set outside working hours, shown in the header like the webapp. */
   customStatus: { emoji: string; text: string } | null;
   view: 'channel' | 'dm';
@@ -98,151 +102,127 @@ export function DesktopScene(p: Props) {
     };
   }, [teammateOffHours]);
 
+  const lateHours = isDm && !isWithinRange(p.teammateLocalTime, TEAMMATE.hours);
+
   return (
     <div className={styles['shell']} ref={setShellEl}>
-      <div className={styles['shell__global-header']}>
-        <GlobalHeader
-          product="channels"
-          userAvatarSrc={avatarLeonard}
-          userAvatarAlt="Leonard Riley"
-          status={p.status}
-          customStatus={p.customStatus ?? undefined}
-          onAccountClick={p.onToggleMenu}
-          accountActive={p.menuOpen}
-          onSettingsClick={() => p.onOpenSettings(false)}
-        />
-        <div className={styles['shell__menu-anchor']}>
-          <AccountMenu
-            open={p.menuOpen}
-            onClose={p.onCloseMenu}
-            status={p.status}
-            schedule={p.schedule}
-            dndUntil={p.dndUntil}
-            customStatus={p.customStatus}
-            onClearCustomStatus={p.onClearCustomStatus}
-            submenuInitiallyOpen={p.submenuInitiallyOpen}
-            walkthroughActive={p.walkthroughActive}
-            onPickStatus={p.onPickStatus}
-            onOpenSchedule={() => p.onOpenSettings(true)}
-          />
-        </div>
-      </div>
-
-      <div className={styles['shell__body']}>
-        <TeamSidebar
-          activeTeamId="contributors"
-          teams={[
-            { id: 'contributors', name: 'Contributors', initials: 'Co' },
-            { id: 'design', name: 'Design', initials: 'De', unread: true },
-          ]}
-        />
-        <div className={styles['shell__outer-panel']}>
-          <div className={styles['shell__channels-sidebar']}>
-            <ChannelsSidebar
-              teamName="Contributors"
-              showFilter
-              model={sidebarModel}
-              activeChannelName={isDm ? TEAMMATE.name : 'UX Design'}
+      <ChannelShell
+        userAvatarSrc={avatarLeonard}
+        userAvatarAlt="Leonard Riley"
+        status={p.status}
+        customStatus={p.customStatus ?? undefined}
+        teams={TEAMS}
+        activeTeamId="contributors"
+        teamName="Contributors"
+        channelsSidebarModel={sidebarModel}
+        activeChannelName={isDm ? TEAMMATE.name : 'UX Design'}
+        globalHeaderProps={{
+          onAccountClick: p.onToggleMenu,
+          accountActive: p.menuOpen,
+          onSettingsClick: () => p.onOpenSettings(false),
+        }}
+        accountMenu={
+          <div className={styles['shell__menu-anchor']}>
+            <AccountMenu
+              open={p.menuOpen}
+              onClose={p.onCloseMenu}
+              status={p.status}
+              schedule={p.schedule}
+              dndUntil={p.dndUntil}
+              customStatus={p.customStatus}
+              onClearCustomStatus={p.onClearCustomStatus}
+              submenuInitiallyOpen={p.submenuInitiallyOpen}
+              walkthroughActive={p.walkthroughActive}
+              onPickStatus={p.onPickStatus}
+              onOpenSchedule={() => p.onOpenSettings(true)}
             />
           </div>
-          <div className={styles['shell__center']}>
-            {isDm ? (
-              <ChannelHeader
-                type="dm"
-                name={TEAMMATE.name}
-                avatarSrc={avatarAiko}
-                avatarStatus
-                customStatus={
-                  teammateOffHours ? OUTSIDE_HOURS_STATUS : undefined
-                }
-              />
-            ) : (
-              <ChannelHeader
-                type="channel"
-                name="UX Design"
-                memberCount={12}
-                pinnedCount={1}
-              />
-            )}
-            <Scrollbar
-              className={layoutStyles['channel-shell__messages']}
-              style={
-                {
-                  '--composer-height':
-                    isDm && !isWithinRange(p.teammateLocalTime, TEAMMATE.hours)
-                      ? '112px'
-                      : '72px',
-                } as React.CSSProperties
-              }
+        }
+        channelHeader={
+          isDm ? (
+            <ChannelHeader
+              type="dm"
+              name={TEAMMATE.name}
+              avatarSrc={avatarAiko}
+              avatarStatus
+              customStatus={teammateOffHours ? OUTSIDE_HOURS_STATUS : undefined}
+            />
+          ) : (
+            <ChannelHeader
+              type="channel"
+              name="UX Design"
+              memberCount={12}
+              pinnedCount={1}
+            />
+          )
+        }
+        overlay={
+          <SettingsModal
+            key={p.settingsKey}
+            open={p.settingsOpen}
+            container={shellEl}
+            onClose={p.onCloseSettings}
+            startExpanded={p.settingsExpanded}
+            schedule={p.schedule}
+            clock24={p.clock24}
+            onSave={p.onSaveSchedule}
+            walkthroughActive={p.walkthroughActive}
+            seedOn={p.walkthroughActive}
+          />
+        }
+      >
+        <ChannelShellMessages>
+          <MessageSeparator type="date" label="Today" />
+          <Message
+            avatarSrc={avatarAiko}
+            avatarAlt="Aiko Tan"
+            username="Aiko Tan"
+            timestamp="9:12 AM"
+            customStatus={
+              isDm && teammateOffHours ? OUTSIDE_HOURS_STATUS : undefined
+            }
+          >
+            <p className={messageStyles['message__body-text']}>
+              Pushed the new settings layouts to Figma. Feedback welcome before
+              the end of the day.
+            </p>
+          </Message>
+          {isDm ? (
+            <Message
+              avatarSrc={avatarLeonard}
+              avatarAlt="Leonard Riley"
+              username="Leonard Riley"
+              timestamp="9:40 AM"
             >
-              <div className={layoutStyles['channel-shell__messages-list']}>
-                <MessageSeparator type="date" label="Today" />
-                <Message
-                  avatarSrc={avatarAiko}
-                  avatarAlt="Aiko Tan"
-                  username="Aiko Tan"
-                  timestamp="9:12 AM"
-                  customStatus={
-                    isDm && teammateOffHours ? OUTSIDE_HOURS_STATUS : undefined
-                  }
-                >
-                  <p className={layoutStyles['channel-shell__post-text']}>
-                    Pushed the new settings layouts to Figma. Feedback welcome
-                    before the end of the day.
-                  </p>
-                </Message>
-                {isDm ? (
-                  <Message
-                    avatarSrc={avatarLeonard}
-                    avatarAlt="Leonard Riley"
-                    username="Leonard Riley"
-                    timestamp="9:40 AM"
-                  >
-                    <p className={layoutStyles['channel-shell__post-text']}>
-                      Thanks Aiko, I will take a look after the stand-up.
-                    </p>
-                  </Message>
-                ) : (
-                  <Message
-                    avatarSrc={avatarDavid}
-                    avatarAlt="David Liang"
-                    username="David Liang"
-                    timestamp="9:40 AM"
-                  >
-                    <p className={layoutStyles['channel-shell__post-text']}>
-                      Looks great. I will go through it after the stand-up.
-                    </p>
-                  </Message>
-                )}
-              </div>
-            </Scrollbar>
-            <div className={layoutStyles['channel-shell__message-input']}>
-              {isDm && !isWithinRange(p.teammateLocalTime, TEAMMATE.hours) && (
-                <LateHoursNotice
-                  name={TEAMMATE.name}
-                  time={formatTime(p.teammateLocalTime, p.clock24)}
-                />
-              )}
-              <MessageInput
-                placeholder={`Message ${isDm ? TEAMMATE.name : 'UX Design'}`}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <SettingsModal
-        key={p.settingsKey}
-        open={p.settingsOpen}
-        container={shellEl}
-        onClose={p.onCloseSettings}
-        startExpanded={p.settingsExpanded}
-        schedule={p.schedule}
-        clock24={p.clock24}
-        onSave={p.onSaveSchedule}
-        walkthroughActive={p.walkthroughActive}
-        seedOn={p.walkthroughActive}
-      />
+              <p className={messageStyles['message__body-text']}>
+                Thanks Aiko, I will take a look after the stand-up.
+              </p>
+            </Message>
+          ) : (
+            <Message
+              avatarSrc={avatarDavid}
+              avatarAlt="David Liang"
+              username="David Liang"
+              timestamp="9:40 AM"
+            >
+              <p className={messageStyles['message__body-text']}>
+                Looks great. I will go through it after the stand-up.
+              </p>
+            </Message>
+          )}
+        </ChannelShellMessages>
+        <ChannelShellComposer>
+          {lateHours && (
+            <LateHoursNotice
+              name={TEAMMATE.name}
+              time={formatTime(p.teammateLocalTime, p.clock24)}
+            />
+          )}
+          <MessageInput
+            placeholder={`Message ${isDm ? TEAMMATE.name : 'UX Design'}`}
+          />
+        </ChannelShellComposer>
+      </ChannelShell>
     </div>
   );
 }

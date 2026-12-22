@@ -86,7 +86,7 @@ export const workingHoursWalkthrough: WalkthroughDocument = {
       bullets: [
         'Days: Every day, Weekdays (Monday - Friday), or Custom Schedule.',
         'Custom Schedule shows every day of the week: tick the days you work and set a range for each.',
-        'Times move in half-hour steps; the default is 8:00 AM to 8:00 PM.',
+        'Times move in half-hour steps; the default is 8:00 AM to 6:00 PM.',
       ],
       scene: 'settings',
       sceneState: { settings: 'editing' },

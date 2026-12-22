@@ -51,6 +51,7 @@ export function SettingsModal({
 }: Props) {
   const [expanded, setExpanded] = useState(startExpanded);
   const [draft, setDraft] = useState<ScheduleState>(schedule);
+  const [workingHoursSeen, setWorkingHoursSeen] = useState(startExpanded);
 
   // Re-seed whenever the modal is (re)opened from a different entry point.
   useEffect(() => {
@@ -64,6 +65,7 @@ export function SettingsModal({
             : opened
           : schedule,
       );
+      if (startExpanded) setWorkingHoursSeen(true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, startExpanded]);
@@ -97,10 +99,12 @@ export function SettingsModal({
               onDraftChange={setDraft}
               clock24={clock24}
               expanded={expanded}
+              showNewBadge={!workingHoursSeen}
               invalid={isInvalid(draft)}
               noDays={noDays}
               onEdit={() => {
                 setDraft(scheduleDraft(schedule));
+                setWorkingHoursSeen(true);
                 setExpanded(true);
               }}
               onSave={() => {

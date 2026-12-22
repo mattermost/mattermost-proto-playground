@@ -8,6 +8,7 @@ import { Icon } from '@mattermost/compass-ui/components/icon';
 import { MenuGroupHeading } from '@mattermost/compass-ui/components/menu-group-heading';
 import { MenuItem } from '@mattermost/compass-ui/components/menu-item';
 import { PopoverMenuDivider } from '@mattermost/compass-ui/components/popover-menu';
+import { Tag } from '@mattermost/compass-ui/components/tag';
 import styles from './SettingsSidebar.module.scss';
 
 const CORE_TABS = [
@@ -25,8 +26,10 @@ const PLUGIN_TABS = [
 /** Only the Availability tab is built; every other tab is inert chrome. */
 export default function SettingsSidebar({
   activeId = 'availability',
+  showAvailabilityNew = false,
 }: {
   activeId?: string;
+  showAvailabilityNew?: boolean;
 }) {
   const renderTab = (tab: {
     id: string;
@@ -37,6 +40,11 @@ export default function SettingsSidebar({
       key={tab.id}
       label={tab.label}
       leadingVisual={<Icon glyph={tab.glyph} size="16" />}
+      trailingVisual={
+        tab.id === 'availability' && showAvailabilityNew ? (
+          <Tag label="New" type="success" casing="all-caps" size="x-small" />
+        ) : undefined
+      }
       active={tab.id === activeId}
       className={[
         styles['settings-sidebar__item'],

@@ -37,68 +37,12 @@
   width: 100%;
   flex: 1 1 auto;
   min-height: 0;
-  max-width: 1440px;
-  max-height: 800px;
-  overflow: hidden;
-  background: var(--sidebar-bg);
-  color: var(--center-channel-color);
-  border-radius: var(--radius-xl);
-  border: 1px solid rgba(var(--center-channel-color-rgb), 0.12);
-  box-shadow: var(--elevation-6);
-
-  &__global-header {
-    position: relative;
-    flex: 0 0 auto;
-  }
-
+  // ChannelShell draws the frame; this wrapper only anchors the Settings scrim.
   &__menu-anchor {
     position: absolute;
     top: 100%;
     right: var(--spacing-s);
     z-index: 20;
-  }
-
-  &__body {
-    flex: 1 1 auto;
-    min-height: 0;
-    display: flex;
-    align-items: stretch;
-    padding: 0 4px 4px;
-    background: var(--sidebar-header-bg);
-  }
-
-  &__outer-panel {
-    flex: 1 1 auto;
-    display: flex;
-    min-width: 0;
-    min-height: 0;
-    overflow: hidden;
-    border-radius: var(--radius-l);
-    border: 1px solid rgba(var(--center-channel-color-rgb), 0.08);
-    background: var(--sidebar-bg);
-  }
-
-  &__channels-sidebar {
-    flex: 0 0 auto;
-    display: flex;
-    min-height: 0;
-
-    > * {
-      height: 100%;
-    }
-  }
-
-  &__center {
-    position: relative;
-    flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    min-height: 0;
-    overflow: hidden;
-    background: var(--center-channel-bg);
-    box-shadow: var(--elevation-1);
-    border-radius: var(--radius-l);
   }
 }
 
@@ -123,24 +67,60 @@
   flex-direction: column;
   gap: var(--spacing-xxl);
 
-  &__days {
-    list-style: none;
-    margin: 0;
-    padding: var(--spacing-s) 0 0;
+  &__hours {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-xs);
   }
 
+  &__time-zone {
+    margin: 0;
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+
+  &__days {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
   &__day {
     display: flex;
     align-items: center;
-    gap: var(--spacing-xxl);
+    gap: var(--spacing-m);
+    // Matches the medium time fields, so "Off" rows keep the same height.
+    box-sizing: content-box;
+    min-height: 40px;
+    padding: var(--spacing-xs) var(--spacing-s);
+    margin: 0 calc(var(--spacing-s) * -1);
+    transition: background-color 120ms ease;
+
+    & + & {
+      border-top: 1px solid rgba(var(--center-channel-color-rgb), 0.08);
+    }
+
+    &:hover {
+      background: rgba(var(--center-channel-color-rgb), 0.04);
+    }
+
+    &:hover .copy-hours,
+    &:focus-within .copy-hours {
+      opacity: 1;
+    }
+  }
+
+  &__off {
+    font-size: var(--font-size-100);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
   }
 
   // Fixed-width label column so every row's time range lines up.
   &__day-check {
-    flex: 0 0 120px;
+    flex: 0 0 68px;
   }
 }
 
@@ -166,9 +146,14 @@
     color: var(--center-channel-color);
   }
 
-  // Per-day rows in a custom schedule use fixed-width fields.
-  &--compact &__fields > :not(.time-range__to) {
-    flex: 0 0 146px;
+  // Per-day rows in a custom schedule fill the remaining row width.
+  &--compact {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  &--compact &__fields {
+    gap: var(--spacing-m);
   }
 
   &__error {
@@ -176,6 +161,35 @@
     font-size: var(--font-size-75);
     line-height: var(--line-height-75);
     color: var(--error-text);
+  }
+}
+
+.copy-hours {
+  display: inline-flex;
+  opacity: 0;
+  transition: opacity 120ms ease;
+
+  &--open {
+    opacity: 1;
+  }
+
+  // Above the settings modal scrim.
+  &__popover {
+    position: fixed;
+    z-index: var(--z-menu);
+  }
+
+  &__days {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-s);
+    padding: var(--spacing-xs) var(--spacing-l) var(--spacing-m);
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: var(--spacing-xs) var(--spacing-l);
   }
 }
 
