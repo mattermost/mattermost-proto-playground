@@ -5,9 +5,23 @@
 // Page
 // ---------------------------------------------------------------------------
 .page {
+  height: 100%;
+  background-color: rgba(var(--center-channel-color-rgb), 0.04);
+
+  // Scrollbar's content is auto height; pass the page height down so the
+  // content can fill it.
+  > :global(.simplebar-wrapper)
+    > :global(.simplebar-mask)
+    > :global(.simplebar-offset)
+    > :global(.simplebar-content-wrapper)
+    > :global(.simplebar-content) {
+    height: 100%;
+  }
+}
+
+.page-content {
   position: relative;
   height: 100%;
-  overflow: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -15,7 +29,6 @@
   gap: var(--spacing-m);
   padding: var(--spacing-xxl);
   box-sizing: border-box;
-  background-color: rgba(var(--center-channel-color-rgb), 0.04);
 }
 
 .controls {
@@ -150,10 +163,10 @@
   &--compact {
     flex: 1 1 0;
     min-width: 0;
-  }
 
-  &--compact &__fields {
-    gap: var(--spacing-m);
+    .time-range__fields {
+      gap: var(--spacing-m);
+    }
   }
 
   &__error {

@@ -42,6 +42,8 @@
     }
 
     &:disabled {
+      // Opaque, so the opacity below is the only fade.
+      color: var(--center-channel-color);
       opacity: 0.4;
       cursor: default;
     }

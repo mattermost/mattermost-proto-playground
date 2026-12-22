@@ -35,9 +35,11 @@
   }
 
   // Large field is 48px with 12px padding; the 28px button needs 2px less on each side.
-  &--large &__emoji {
-    margin-top: calc(-1 * var(--spacing-xxxxs));
-    margin-bottom: calc(-1 * var(--spacing-xxxxs));
+  &--large {
+    .custom-status__emoji {
+      margin-top: calc(-1 * var(--spacing-xxxxs));
+      margin-bottom: calc(-1 * var(--spacing-xxxxs));
+    }
   }
 
   &__text {
@@ -52,12 +54,13 @@
     opacity: 0;
     transform: scale(0.9);
     transition:
-      opacity var(--duration-quick) var(--ease-entrance),
-      transform var(--duration-quick) var(--ease-entrance);
+      opacity var(--duration-quick) var(--ease-exit),
+      transform var(--duration-quick) var(--ease-exit);
 
     &--visible {
       opacity: 1;
       transform: scale(1);
+      transition-timing-function: var(--ease-entrance);
     }
   }
 

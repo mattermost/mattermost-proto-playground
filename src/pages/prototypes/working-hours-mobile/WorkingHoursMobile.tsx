@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Scrollbar } from '@mattermost/compass-ui/components/scrollbar';
 import { DeviceFrame } from '@mattermost/compass-proto';
 import { TimeSwitch } from '@/pages/prototypes/working-hours/components/TimeSwitch';
 import SceneSwitcher from '@/components/navigation/SceneSwitcher/SceneSwitcher';
@@ -101,66 +102,70 @@ export default function WorkingHoursMobile() {
   }, [scene, goToScene, setCenterSlot]);
 
   return (
-    <div className={styles['page']}>
-      <div className={styles['page__mobile']}>
-        <DeviceFrame insetContent={false} statusBarStyle="light">
-          <MobileFlow
-            page={page}
-            onPageChange={setPage}
-            schedule={schedule}
-            onScheduleChange={setSchedule}
-            clock24={clock24}
-            status={status}
-            dndUntil={dndUntil}
-            customStatus={customStatus}
-            teammateLocalTime={
-              teammateOutside ? TEAMMATE.localOutside : TEAMMATE.localInside
-            }
-            onPickStatus={pickStatus}
-          />
-        </DeviceFrame>
-      </div>
-      <div
-        className={[styles['controls'], styles['controls--floating']].join(' ')}
-        role="group"
-        aria-label="Prototype controls"
-      >
-        <TimeSwitch
-          label="Simulated time"
-          value={effectiveOutside ? 'outside' : 'inside'}
-          options={[
-            {
-              id: 'inside',
-              label: sim.inside
-                ? `${formatMoment(sim.inside, clock24)} (in hours)`
-                : 'In hours (no working days)',
-              disabled: !sim.inside,
-            },
-            {
-              id: 'outside',
-              label: `${formatMoment(sim.outside, clock24)} (off hours)`,
-            },
-          ]}
-          onChange={(id) => setClockOutside(id === 'outside')}
-        />
-        {scene === 'dm' && (
+    <Scrollbar className={styles['page']}>
+      <div className={styles['page-content']}>
+        <div className={styles['page-content__mobile']}>
+          <DeviceFrame insetContent={false} statusBarStyle="light">
+            <MobileFlow
+              page={page}
+              onPageChange={setPage}
+              schedule={schedule}
+              onScheduleChange={setSchedule}
+              clock24={clock24}
+              status={status}
+              dndUntil={dndUntil}
+              customStatus={customStatus}
+              teammateLocalTime={
+                teammateOutside ? TEAMMATE.localOutside : TEAMMATE.localInside
+              }
+              onPickStatus={pickStatus}
+            />
+          </DeviceFrame>
+        </div>
+        <div
+          className={[styles['controls'], styles['controls--floating']].join(
+            ' ',
+          )}
+          role="group"
+          aria-label="Prototype controls"
+        >
           <TimeSwitch
-            label={`${TEAMMATE.name}'s local time`}
-            value={teammateOutside ? 'late' : 'working'}
+            label="Simulated time"
+            value={effectiveOutside ? 'outside' : 'inside'}
             options={[
               {
-                id: 'working',
-                label: `${formatTime(TEAMMATE.localInside, clock24)} (working hours)`,
+                id: 'inside',
+                label: sim.inside
+                  ? `${formatMoment(sim.inside, clock24)} (in hours)`
+                  : 'In hours (no working days)',
+                disabled: !sim.inside,
               },
               {
-                id: 'late',
-                label: `${formatTime(TEAMMATE.localOutside, clock24)} (late)`,
+                id: 'outside',
+                label: `${formatMoment(sim.outside, clock24)} (off hours)`,
               },
             ]}
-            onChange={(id) => setTeammateOutside(id === 'late')}
+            onChange={(id) => setClockOutside(id === 'outside')}
           />
-        )}
+          {scene === 'dm' && (
+            <TimeSwitch
+              label={`${TEAMMATE.name}'s local time`}
+              value={teammateOutside ? 'late' : 'working'}
+              options={[
+                {
+                  id: 'working',
+                  label: `${formatTime(TEAMMATE.localInside, clock24)} (working hours)`,
+                },
+                {
+                  id: 'late',
+                  label: `${formatTime(TEAMMATE.localOutside, clock24)} (late)`,
+                },
+              ]}
+              onChange={(id) => setTeammateOutside(id === 'late')}
+            />
+          )}
+        </div>
       </div>
-    </div>
+    </Scrollbar>
   );
 }

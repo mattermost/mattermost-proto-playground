@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Scrollbar } from '@mattermost/compass-ui/components/scrollbar';
 import SceneSwitcher from '@/components/navigation/SceneSwitcher/SceneSwitcher';
 import { TimeSwitch } from './components/TimeSwitch';
 import { usePrototypeChrome } from '@/contexts/PrototypeChromeContext';
@@ -200,35 +201,37 @@ export default function WorkingHours() {
   );
 
   return (
-    <div className={styles['page']}>
-      <DesktopScene
-        schedule={schedule}
-        clock24={clock24}
-        status={status}
-        dndUntil={dndUntil}
-        menuOpen={menuOpen}
-        submenuInitiallyOpen={submenuInitiallyOpen}
-        settingsOpen={settingsOpen}
-        settingsExpanded={settingsExpanded}
-        customStatus={customStatus}
-        view={scene === 'dm' ? 'dm' : 'channel'}
-        teammateLocalTime={
-          teammateOutside ? TEAMMATE.localOutside : TEAMMATE.localInside
-        }
-        onClearCustomStatus={() => setStatusCleared(true)}
-        onToggleMenu={() => setMenuOpen((o) => !o)}
-        onCloseMenu={() => {
-          setMenuOpen(false);
-          setSubmenuInitiallyOpen(false);
-        }}
-        onOpenSettings={openSettings}
-        onCloseSettings={() => setSettingsOpen(false)}
-        onPickStatus={pickStatus}
-        onSaveSchedule={setSchedule}
-        walkthroughActive={walkthroughActive}
-        settingsKey={settingsKey}
-      />
-      {controls}
-    </div>
+    <Scrollbar className={styles['page']}>
+      <div className={styles['page-content']}>
+        <DesktopScene
+          schedule={schedule}
+          clock24={clock24}
+          status={status}
+          dndUntil={dndUntil}
+          menuOpen={menuOpen}
+          submenuInitiallyOpen={submenuInitiallyOpen}
+          settingsOpen={settingsOpen}
+          settingsExpanded={settingsExpanded}
+          customStatus={customStatus}
+          view={scene === 'dm' ? 'dm' : 'channel'}
+          teammateLocalTime={
+            teammateOutside ? TEAMMATE.localOutside : TEAMMATE.localInside
+          }
+          onClearCustomStatus={() => setStatusCleared(true)}
+          onToggleMenu={() => setMenuOpen((o) => !o)}
+          onCloseMenu={() => {
+            setMenuOpen(false);
+            setSubmenuInitiallyOpen(false);
+          }}
+          onOpenSettings={openSettings}
+          onCloseSettings={() => setSettingsOpen(false)}
+          onPickStatus={pickStatus}
+          onSaveSchedule={setSchedule}
+          walkthroughActive={walkthroughActive}
+          settingsKey={settingsKey}
+        />
+        {controls}
+      </div>
+    </Scrollbar>
   );
 }
