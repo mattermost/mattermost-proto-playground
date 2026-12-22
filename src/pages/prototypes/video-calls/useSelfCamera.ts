@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
+import { isCameraShortcut } from './callShortcuts';
 import type { MediaPrefs } from '@/types/videoCall';
 import { useLocalCamera } from './hooks/useLocalCamera';
 import { useMediaDevices } from './hooks/useMediaDevices';
@@ -26,6 +27,8 @@ export function useSelfCamera(
   media: MediaPrefs,
   actions: VideoCallActions,
   walkthroughActive: boolean,
+  /** The camera shortcut only works while a video call or its pre-join is up. */
+  shortcutEnabled = false,
 ): SelfCamera {
   const devices = useMediaDevices({ enabled: media.useWebcam });
   const realCameraId = devices.cameras.some(
@@ -66,6 +69,17 @@ export function useSelfCamera(
       actions.setMedia({ cameraOn: true, useWebcam: !walkthroughActive });
     }
   }, [media.cameraOn, actions, walkthroughActive]);
+
+  useEffect(() => {
+    if (!shortcutEnabled) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (!isCameraShortcut(e)) return;
+      e.preventDefault();
+      toggle();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [shortcutEnabled, toggle]);
 
   return {
     stream: camera.stream,

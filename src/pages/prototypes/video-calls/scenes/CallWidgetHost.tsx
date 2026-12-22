@@ -295,6 +295,7 @@ function CardWidget({
       selfAvatarSrc={SELF.avatarSrc}
       micLevel={micLevel}
       people={people}
+      startPeople={state.callContext === 'channel' ? [] : people}
       onPrimary={actions.confirmPreJoin}
       peerName={PEER.name}
       peerAvatarSrc={PEER.avatarSrc}

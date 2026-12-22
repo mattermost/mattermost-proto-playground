@@ -50,3 +50,16 @@ export function hasSeenCallChat(startedAt: number | null): boolean {
 export function markCallChatSeen(startedAt: number | null): void {
   seenFor = startedAt;
 }
+
+export function markCallChatUnseen(startedAt: number | null): void {
+  if (seenFor === startedAt) seenFor = undefined;
+}
+
+let demoReplyFor: number | null | undefined;
+
+/** True the first time it is called for a given call; guards the scripted reply. */
+export function claimDemoReply(startedAt: number | null): boolean {
+  if (demoReplyFor === startedAt) return false;
+  demoReplyFor = startedAt;
+  return true;
+}
