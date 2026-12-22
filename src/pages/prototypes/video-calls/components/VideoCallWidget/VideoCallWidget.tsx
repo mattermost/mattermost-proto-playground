@@ -837,6 +837,7 @@ export function VideoCallWidget({
           compact && styles['video-call-widget__controls--compact'],
           phase === 'pre-join' &&
             styles['video-call-widget__controls--with-actions'],
+          noPreview && styles['video-call-widget__controls--no-preview'],
         )}
       >
         <WidgetMediaControls

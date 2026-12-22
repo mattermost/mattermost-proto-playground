@@ -563,6 +563,12 @@
       padding-bottom: var(--spacing-xs);
     }
 
+    // Audio-only pre-join: no preview above, so the header's own bottom padding
+    // is the whole gap to the mic controls.
+    &--no-preview {
+      padding-top: 0;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       transition: none;
     }
