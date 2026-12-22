@@ -292,6 +292,10 @@ export function VideoCallWidget({
   const hideCamera = mode !== 'video';
   const showPeople =
     phase === 'pre-join' && joinMode === 'join' && people.length > 0;
+  // Starting a DM or group call: the people you are about to call sit beside
+  // the title. Joining shows them in the "N people in the call" row instead.
+  const showHeaderPeople =
+    phase === 'pre-join' && !showPeople && people.length > 0;
 
   const remote = participants.filter((p) => !p.self);
   const self = participants.find((p) => p.self);
@@ -333,11 +337,33 @@ export function VideoCallWidget({
 
   const lead =
     phase === 'pre-join' ? (
-      <h2 className={styles['video-call-widget__title']}>
-        {joinMode === 'start'
-          ? l.titleStart(channelName)
-          : l.titleJoin(channelName)}
-      </h2>
+      <span className={styles['video-call-widget__lead-compact']}>
+        {showHeaderPeople &&
+          (people.length === 1 ? (
+            <UserAvatar
+              size="32"
+              src={people[0].src}
+              alt=""
+              name={people[0].name}
+            />
+          ) : (
+            <PortalAvatarGroup
+              className={styles['video-call-widget__lead-group']}
+              avatars={people.map((p) => ({
+                key: p.key,
+                src: p.src,
+                name: p.name,
+              }))}
+              max={2}
+              size="32"
+            />
+          ))}
+        <h2 className={styles['video-call-widget__title']}>
+          {joinMode === 'start'
+            ? l.titleStart(channelName)
+            : l.titleJoin(channelName)}
+        </h2>
+      </span>
     ) : phase === 'calling' && !compact ? (
       <h2
         className={styles['video-call-widget__title']}
