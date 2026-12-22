@@ -77,6 +77,21 @@
     min-width: 0;
   }
 
+  // Idle live audio call: avatars overlap far more than the default group so
+  // the stack stays narrow. Compass hashes its class names, so match by part.
+  &__lead-group {
+    flex: 0 0 auto;
+    padding-right: 0;
+
+    :global([class*='user-avatar-group__item']) {
+      margin-right: calc(-1 * var(--spacing-xl));
+    }
+
+    :global([class*='user-avatar-group__item']:last-child) {
+      margin-right: 0;
+    }
+  }
+
   &__lead-text {
     display: flex;
     flex-direction: column;

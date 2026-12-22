@@ -350,6 +350,9 @@ export function VideoCallWidget({
       (() => {
         const ringing = phase === 'calling' || phase === 'joining';
         const talking = !ringing && !isPhone && !!talkingName;
+        // Nobody talking in a live audio call: the group of people in it, so the
+        // fixed channel name has a matching picture.
+        const showGroup = !ringing && !isPhone && !talking;
         const name =
           isPhone || ringing
             ? peerName
@@ -384,7 +387,20 @@ export function VideoCallWidget({
               : elapsedLabel;
         return (
           <span className={styles['video-call-widget__lead-compact']}>
-            <UserAvatar size="32" src={src} alt="" name={name} />
+            {showGroup ? (
+              <UserAvatarGroup
+                className={styles['video-call-widget__lead-group']}
+                avatars={participants.map((p) => ({
+                  key: p.id,
+                  src: p.avatarSrc,
+                  name: p.name,
+                }))}
+                max={2}
+                size="32"
+              />
+            ) : (
+              <UserAvatar size="32" src={src} alt="" name={name} />
+            )}
             <span className={styles['video-call-widget__lead-text']}>
               <span
                 className={[
