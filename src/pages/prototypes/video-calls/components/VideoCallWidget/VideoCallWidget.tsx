@@ -797,6 +797,7 @@ export function VideoCallWidget({
         className={cx(
           styles['video-call-widget__header'],
           compact && styles['video-call-widget__header--compact'],
+          showHeaderPeople && styles['video-call-widget__header--people'],
         )}
       >
         <PhaseCrossfade phaseKey={phase} align="fill">

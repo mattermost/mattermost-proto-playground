@@ -31,6 +31,12 @@
     padding-block: var(--spacing-xxs) var(--spacing-xxxs);
   }
 
+  // Pre-join with avatars: the avatar sits as close to the edge as the expand
+  // button does on the right.
+  &__header--people {
+    padding-left: var(--spacing-xs);
+  }
+
   &__lead {
     display: flex;
     flex: 1 1 auto;
