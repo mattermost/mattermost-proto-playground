@@ -68,7 +68,8 @@
     font-size: var(--font-size-75);
     white-space: nowrap;
     cursor: pointer;
-    animation: call-controls-preview-in 160ms ease-out;
+    animation: call-controls-preview-in var(--duration-quick)
+      var(--ease-entrance);
 
     // Caret pointing at the chat button.
     &::after {

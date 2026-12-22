@@ -157,7 +157,7 @@ export default function CallWindowHost({
   useEffect(() => {
     if (startedAt == null) return;
     const t = window.setTimeout(() => {
-      if (paneRef.current === 'chat' || !claimDemoReply(startedAt)) return;
+      if (!claimDemoReply(startedAt)) return;
       receiveChat(
         'Marco Rinaldi',
         avatarMarco,
@@ -168,7 +168,7 @@ export default function CallWindowHost({
   }, [startedAt, receiveChat]);
 
   const replyTimer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(replyTimer.current), []);
+  useEffect(() => () => window.clearTimeout(replyTimer.current), [startedAt]);
 
   const sendChat = useCallback(
     (text: string) => {
