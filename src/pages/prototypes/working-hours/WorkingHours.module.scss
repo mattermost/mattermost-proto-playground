@@ -1,0 +1,231 @@
+@use '@/styles/tokens.scss' as *;
+@use '@/styles/mixins.scss' as *;
+
+// ---------------------------------------------------------------------------
+// Page
+// ---------------------------------------------------------------------------
+.page {
+  height: 100%;
+  background-color: rgba(var(--center-channel-color-rgb), 0.04);
+
+  // Scrollbar's content is auto height; pass the page height down so the
+  // content can fill it.
+  > :global(.simplebar-wrapper)
+    > :global(.simplebar-mask)
+    > :global(.simplebar-offset)
+    > :global(.simplebar-content-wrapper)
+    > :global(.simplebar-content) {
+    height: 100%;
+  }
+}
+
+.page-content {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: var(--spacing-m);
+  padding: var(--spacing-xxl);
+  box-sizing: border-box;
+}
+
+.controls {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-m);
+  color: var(--center-channel-color);
+}
+
+// ---------------------------------------------------------------------------
+// Desktop shell (mirrors the composed layout used by other prototypes)
+// ---------------------------------------------------------------------------
+.shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  // ChannelShell draws the frame; this wrapper only anchors the Settings scrim.
+  &__menu-anchor {
+    position: absolute;
+    top: 100%;
+    right: var(--spacing-s);
+    z-index: 20;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Account menu host (UserAccountMenu is chrome only)
+// ---------------------------------------------------------------------------
+.account-menu {
+  position: relative;
+
+  // The shell is 264px and its right edge matches the account button. The
+  // popover otherwise sizes to its content and sits on the left of that shell.
+  :global([class*='popover-menu--parent']) {
+    width: 100%;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Schedule form (desktop)
+// ---------------------------------------------------------------------------
+.schedule-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xxl);
+
+  &__hours {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+  }
+
+  &__time-zone {
+    margin: 0;
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+
+  &__days {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__day {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-m);
+    // Matches the medium time fields, so "Off" rows keep the same height.
+    box-sizing: content-box;
+    min-height: 40px;
+    padding: var(--spacing-xs) var(--spacing-s);
+    margin: 0 calc(var(--spacing-s) * -1);
+    transition: background-color 120ms ease;
+
+    & + & {
+      border-top: 1px solid rgba(var(--center-channel-color-rgb), 0.08);
+    }
+
+    &:hover {
+      background: rgba(var(--center-channel-color-rgb), 0.04);
+    }
+
+    &:hover .copy-hours,
+    &:focus-within .copy-hours {
+      opacity: 1;
+    }
+  }
+
+  &__off {
+    font-size: var(--font-size-100);
+    color: rgba(var(--center-channel-color-rgb), 0.72);
+  }
+
+  // Fixed-width label column so every row's time range lines up.
+  &__day-check {
+    flex: 0 0 68px;
+  }
+}
+
+.time-range {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xxs);
+
+  &__fields {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xxl);
+
+    > * {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+  }
+
+  &__to {
+    flex: 0 0 auto;
+    font-size: var(--font-size-100);
+    color: var(--center-channel-color);
+  }
+
+  // Per-day rows in a custom schedule fill the remaining row width.
+  &--compact {
+    flex: 1 1 0;
+    min-width: 0;
+
+    .time-range__fields {
+      gap: var(--spacing-m);
+    }
+  }
+
+  &__error {
+    margin: 0;
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+    color: var(--error-text);
+  }
+}
+
+.copy-hours {
+  display: inline-flex;
+  opacity: 0;
+  transition: opacity 120ms ease;
+
+  &--open {
+    opacity: 1;
+  }
+
+  // Above the settings modal scrim.
+  &__popover {
+    position: fixed;
+    z-index: var(--z-menu);
+  }
+
+  &__days {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-s);
+    padding: var(--spacing-xs) var(--spacing-l) var(--spacing-m);
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: var(--spacing-xs) var(--spacing-l);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Late-hours notice above the message input in a DM
+// ---------------------------------------------------------------------------
+.late-notice {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xxxxs);
+  // Sits inside the composer wrapper, which already supplies the side padding.
+  padding: var(--spacing-s) 0;
+  font-size: var(--font-size-75);
+  line-height: var(--line-height-75);
+  color: rgba(var(--center-channel-color-rgb), 0.75);
+
+  &__icon {
+    flex: 0 0 auto;
+    display: inline-flex;
+    color: rgba(var(--center-channel-color-rgb), 0.75);
+  }
+
+  strong {
+    font-weight: var(--font-weight-semibold);
+  }
+}

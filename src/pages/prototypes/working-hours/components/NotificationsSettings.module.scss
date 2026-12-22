@@ -1,0 +1,75 @@
+.notifications-settings {
+  // Content inset: 28px top, 32px sides and bottom.
+  padding: calc(var(--spacing-xxl) + var(--spacing-xxxs)) var(--spacing-xxxl)
+    var(--spacing-xxxl);
+
+  &__title {
+    margin: 0 0 var(--spacing-xl);
+    font-size: var(--font-size-300);
+    font-weight: var(--font-weight-semibold);
+    color: var(--center-channel-color);
+  }
+
+  &__list {
+    border-top: 1px solid rgba(var(--center-channel-color-rgb), 0.12);
+  }
+
+  &__editor {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  // The fields stay mounted so turning the switch off collapses them in place.
+  &__details {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--duration-moderate)
+      var(--ease-transition);
+
+    &--expanded {
+      grid-template-rows: 1fr;
+    }
+  }
+
+  &__details-inner {
+    min-height: 0;
+    overflow: hidden;
+    // Room for outer focus rings without releasing overflow: hidden.
+    padding-inline: var(--spacing-xxxs);
+    margin-inline: calc(-1 * var(--spacing-xxxs));
+  }
+
+  &__details-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xxl);
+    // The space above the fields is inside the collapse, so it goes with them.
+    padding-top: var(--spacing-xxl);
+    padding-bottom: var(--spacing-xxxs);
+  }
+
+  &__options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xxl);
+  }
+
+  &__status-option {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    transition: gap var(--duration-quick) var(--ease-transition);
+
+    &--open {
+      gap: var(--spacing-xxl);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__details,
+    &__status-option {
+      transition: none;
+    }
+  }
+}

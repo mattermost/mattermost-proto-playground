@@ -168,6 +168,8 @@ Orchestration hooks in this repo live in `src/hooks/` (`useExitAnimation`, `useO
 
 **Channels sidebar fixtures:** At most one row may be `active`. A favorited channel or DM appears **only** under Favorites — never also in its home category (Channels, DMs, etc.). Prefer `activeChannelName` on `ChannelsSidebar` (or a single `active` flag in a custom model) over setting `active` on multiple rows that share a name.
 
+**Desktop channel shells:** Compose full desktop channel scenes with `ChannelShell` (`@mattermost/compass-proto`) rather than hand-rolling `.shell` / `.shell__center` CSS. Do not import `layoutStyles['channel-shell__*']` outside `ChannelShell` — those classes assume `ChannelShell`'s container positioning and clipping (`position: relative`, `overflow: hidden`). If a scene needs a slot `ChannelShell` lacks, extend `ChannelShell` in `compass-design`.
+
 ### Overlay wiring
 
 `Tooltip`, `PopoverMenu`, and `ProfilePopover` are **visual chrome only**. The host owns:
