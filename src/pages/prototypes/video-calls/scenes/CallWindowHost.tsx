@@ -8,6 +8,8 @@ import {
 } from 'react';
 import { CallInfoPanel } from '@mattermost/compass-proto';
 import avatarLeonard from '@/assets/avatars/Leonard Riley.png';
+import avatarMarco from '@/assets/avatars/Marco Rinaldi.png';
+import avatarSofia from '@/assets/avatars/Sofia Bauer.png';
 import {
   DIAL_IN_NUMBER,
   DIAL_IN_PIN,
@@ -28,6 +30,8 @@ import {
   getCallChat,
   hasSeenCallChat,
   markCallChatSeen,
+  markCallChatUnseen,
+  claimDemoReply,
 } from './callChat';
 import CallMoreMenu from './CallMoreMenu';
 import ExitingPopover from './ExitingPopover';
@@ -104,6 +108,68 @@ export default function CallWindowHost({
     }
   }, [state.pane, startedAt]);
 
+  // Simulated incoming reply: with the pane closed it raises the unread dot and
+  // a one-line preview beside the chat button, which fades after a few seconds.
+  const [preview, setPreview] = useState<{
+    id: string;
+    username: string;
+    text: string;
+  } | null>(null);
+  const paneRef = useRef(state.pane);
+  paneRef.current = state.pane;
+
+  const receiveChat = useCallback(
+    (username: string, avatarSrc: string | undefined, text: string) => {
+      const id = `in-${Date.now()}`;
+      setMessages(
+        appendCallChat(startedAt, {
+          id,
+          username,
+          avatarSrc,
+          timestamp: new Date().toLocaleTimeString([], {
+            hour: 'numeric',
+            minute: '2-digit',
+          }),
+          text,
+        }),
+      );
+      if (paneRef.current !== 'chat') {
+        markCallChatUnseen(startedAt);
+        setChatSeen(false);
+        setPreview({ id, username, text });
+      }
+    },
+    [startedAt],
+  );
+
+  useEffect(() => {
+    if (state.pane === 'chat') setPreview(null);
+  }, [state.pane]);
+
+  useEffect(() => {
+    if (!preview) return;
+    const t = window.setTimeout(() => setPreview(null), 6000);
+    return () => window.clearTimeout(t);
+  }, [preview]);
+
+  // Once per call, a reply lands a few seconds in so the preview can be seen
+  // without typing anything first.
+  useEffect(() => {
+    if (startedAt == null) return;
+    const t = window.setTimeout(() => {
+      if (paneRef.current === 'chat' || !claimDemoReply(startedAt)) return;
+      receiveChat(
+        'Marco Rinaldi',
+        avatarMarco,
+        'Just pushed the latest build, can you all take a look when you have a moment?',
+      );
+    }, 6000);
+    return () => window.clearTimeout(t);
+  }, [startedAt, receiveChat]);
+
+  const replyTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(replyTimer.current), []);
+
   const sendChat = useCallback(
     (text: string) => {
       setMessages(
@@ -119,8 +185,16 @@ export default function CallWindowHost({
         }),
       );
       setDraft('');
+      window.clearTimeout(replyTimer.current);
+      replyTimer.current = window.setTimeout(() => {
+        receiveChat(
+          'Sofia Bauer',
+          avatarSofia,
+          'Thanks! Can you also share the link to the prototype when you get a chance?',
+        );
+      }, 3000);
     },
-    [startedAt],
+    [startedAt, receiveChat],
   );
 
   // Self webcam (opt-in) -----------------------------------------------------
@@ -456,6 +530,7 @@ export default function CallWindowHost({
           onToggleHand: actions.toggleHand,
           chatOpen: state.pane === 'chat',
           chatUnread: !chatSeen,
+          chatPreview: preview,
           onToggleChat: () => {
             closeMenu();
             actions.togglePane('chat');

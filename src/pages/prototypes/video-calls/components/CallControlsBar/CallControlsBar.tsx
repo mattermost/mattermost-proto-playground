@@ -77,6 +77,12 @@ export interface CallControlsBarProps {
   /** Blue unread dot on the chat button. */
   chatUnread?: boolean;
   onToggleChat: () => void;
+  /**
+   * One-line preview of a newly arrived chat message, shown above the chat
+   * button while the chat pane is closed. The host owns when it appears and
+   * dismisses it.
+   */
+  chatPreview?: { id: string; username: string; text: string } | null;
 
   moreOpen?: boolean;
   onToggleMore: () => void;
@@ -142,6 +148,7 @@ export function CallControlsBar({
   chatOpen = false,
   chatUnread = false,
   onToggleChat,
+  chatPreview = null,
   moreOpen = false,
   onToggleMore,
   moreMenu,
@@ -291,16 +298,39 @@ export function CallControlsBar({
           onClick={onToggleHand}
         />
 
-        <IconButton
-          size="medium"
-          style="inverted"
-          active={chatOpen}
-          unreadBadge={chatUnread && !chatOpen}
-          aria-label={l.chat}
-          title={l.chat}
-          icon={<Icon size="20" glyph={<MessageTextOutlineIcon />} />}
-          onClick={onToggleChat}
-        />
+        <div className={styles['call-controls-bar__slot']}>
+          <IconButton
+            size="medium"
+            style="inverted"
+            active={chatOpen}
+            unreadBadge={chatUnread && !chatOpen}
+            aria-label={l.chat}
+            title={l.chat}
+            icon={<Icon size="20" glyph={<MessageTextOutlineIcon />} />}
+            onClick={onToggleChat}
+          />
+          <div
+            className={styles['call-controls-bar__preview-region']}
+            role="status"
+            aria-live="polite"
+          >
+            {chatPreview && !chatOpen && (
+              <button
+                key={chatPreview.id}
+                type="button"
+                className={styles['call-controls-bar__preview']}
+                onClick={onToggleChat}
+              >
+                <span className={styles['call-controls-bar__preview-name']}>
+                  {chatPreview.username}
+                </span>
+                <span className={styles['call-controls-bar__preview-text']}>
+                  {chatPreview.text}
+                </span>
+              </button>
+            )}
+          </div>
+        </div>
 
         <div className={styles['call-controls-bar__slot']}>
           <IconButton

@@ -41,6 +41,63 @@
     transform: translateX(-50%);
   }
 
+  // New-message preview above the chat button: a single truncated line.
+  &__preview-region {
+    position: absolute;
+    bottom: calc(100% + var(--spacing-s));
+    left: 50%;
+    z-index: 6;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  &__preview {
+    pointer-events: auto;
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-xs);
+    max-width: 280px;
+    padding: var(--spacing-xs) var(--spacing-s);
+    border: 0;
+    border-radius: var(--radius-m);
+    background-color: var(--neutral-0);
+    color: var(--neutral-900, #1b1d22);
+    box-shadow: var(--elevation-3, 0 8px 24px rgb(0 0 0 / 24%));
+    font: inherit;
+    font-size: var(--font-size-75);
+    white-space: nowrap;
+    cursor: pointer;
+    animation: call-controls-preview-in 160ms ease-out;
+
+    // Caret pointing at the chat button.
+    &::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      width: 8px;
+      height: 8px;
+      transform: translate(-50%, -4px) rotate(45deg);
+      background-color: inherit;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  &__preview-name {
+    flex: 0 0 auto;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  &__preview-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   // Shared button chrome (copied from CallPopout so the bar reads identically).
   // Scoped to the bar's own buttons (direct children / segment groups) so it can
   // never leak into popover content such as menu items (the old white-on-white bug).
@@ -139,5 +196,17 @@
       );
       color: var(--neutral-0);
     }
+  }
+}
+
+@keyframes call-controls-preview-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
