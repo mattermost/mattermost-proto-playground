@@ -4,6 +4,7 @@ import MobileHomeChannel from '@/pages/prototypes/mobile-home-channel/MobileHome
 import WorkingHours from '@/pages/prototypes/working-hours/WorkingHours';
 import WorkingHoursMobile from '@/pages/prototypes/working-hours-mobile/WorkingHoursMobile';
 import OutboundCalls from '@/pages/prototypes/outbound-calls/OutboundCalls';
+import UniversalSearch from '@/pages/prototypes/universal-search/UniversalSearch';
 import VideoCalls from '@/pages/prototypes/video-calls/VideoCalls';
 
 export type PrototypeEntry = {
@@ -43,6 +44,12 @@ export const PROTOTYPES: PrototypeEntry[] = [
     label: 'Outbound Calls',
     path: '/prototypes/outbound-calls',
     component: OutboundCalls,
+  },
+  {
+    id: 'universal-search',
+    label: 'Universal Search',
+    path: '/prototypes/universal-search',
+    component: UniversalSearch,
   },
   {
     id: 'video-calls',

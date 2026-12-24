@@ -129,13 +129,6 @@ export default function QuickSwitcher({
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
-      const isModK = e.key === 'k' && (e.metaKey || e.ctrlKey);
-      if (isModK) {
-        e.preventDefault();
-        onOpenChange(!open);
-        return;
-      }
-
       if (!open || !rendered) return;
 
       if (e.key === 'Escape') {
