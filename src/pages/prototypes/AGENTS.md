@@ -175,12 +175,24 @@ Orchestration hooks in this repo live in `src/hooks/` (`useExitAnimation`, `useO
 `Tooltip`, `PopoverMenu`, and `ProfilePopover` are **visual chrome only**. The host owns:
 
 - Open / close state
-- `createPortal` to `document.body` (or a dedicated overlay root)
+- `createPortal` to `document.body` (or a dedicated overlay root). For a `Modal` inside a prototype shell, portal into the shell instead; see **Modals inside a prototype shell** below
 - Position and stacking
 - Focus, Escape, and outside click (`useOutsideClose`)
 - Exit animation (`useExitAnimation`) so the surface unmounts after the close motion
 
 `Modal` is different: it owns dialog-level focus and keyboard behavior (initial focus, Tab trap, Escape via `onClose` / `closeOnEscape`, focus restore on unmount). The host still owns portal, overlay/backdrop, scroll lock, stacking, and open state. Prefer `open` + `onExited` for the built-in enter/exit transition, or mount/unmount with `useExitAnimation` if the host drives motion. Do not wrap `Modal` in extra dialog chrome or reimplement a focus trap.
+
+#### Modals inside a prototype shell
+
+Portaling to `document.body` is wrong for a `Modal` inside a prototype: the scrim covers the whole browser window, including `PrototypeTopNav` and the area around the app frame, instead of staying clipped to the shell. Scope it to the shell:
+
+- Put a state-held ref on the shell element (`const [shellEl, setShellEl] = useState<HTMLDivElement | null>(null)` with `ref={setShellEl}`), not a `useRef`, so the portal re-renders once the node exists.
+- Give that element `position: relative` and `overflow: hidden` (it also needs a definite size) so the absolutely positioned scrim has something to fill and clip to.
+- Pass `container={shellEl}` and `lockScroll={false}` to `ModalOverlay` (or to the prototype's modal wrapper that forwards them). `container={null}` renders nothing until the node exists, which is the intended behavior.
+- Override the scrim to `position: absolute` through `style` / `overlayStyle`. The default is `fixed`, which ignores the container and covers the viewport anyway.
+- If the shell has its own stacking (walkthrough layer, floating windows), pass `zIndex` explicitly rather than relying on `--z-modal`.
+
+Working examples: `working-hours/scenes/DesktopScene.tsx` with `working-hours/components/SettingsModal.tsx`, and `video-calls/VideoCalls.tsx`. Mobile uses `MobileModalStage` instead; see below.
 
 **Exceptions:** `Combobox`, `Select`, and `DateRangePicker` own their menus. Mobile sheets use `MobileModal` + `MobileModalStage` (from `@mattermost/compass-proto`; see **Mobile Channel → Modal** below).
 
