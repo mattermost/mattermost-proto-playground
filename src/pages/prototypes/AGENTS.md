@@ -187,10 +187,12 @@ Orchestration hooks in this repo live in `src/hooks/` (`useExitAnimation`, `useO
 Portaling to `document.body` is wrong for a `Modal` inside a prototype: the scrim covers the whole browser window, including `PrototypeTopNav` and the area around the app frame, instead of staying clipped to the shell. Scope it to the shell:
 
 - Put a state-held ref on the shell element (`const [shellEl, setShellEl] = useState<HTMLDivElement | null>(null)` with `ref={setShellEl}`), not a `useRef`, so the portal re-renders once the node exists.
-- Give that element `position: relative` and `overflow: hidden` (it also needs a definite size) so the absolutely positioned scrim has something to fill and clip to.
+- Give that element `position: relative` and `overflow: hidden` so the absolutely positioned scrim has something to fill and clip to. The element must be the **visible app frame**, not a wider page wrapper: size it (max width and height, same corner radius as `ChannelShell`) and make the shell fill it, as `video-calls` does with its frame. A wrapper wider than the rendered shell passes every other check but still dims the whole stage.
 - Pass `container={shellEl}` and `lockScroll={false}` to `ModalOverlay` (or to the prototype's modal wrapper that forwards them). `container={null}` renders nothing until the node exists, which is the intended behavior.
 - Override the scrim to `position: absolute` through `style` / `overlayStyle`. The default is `fixed`, which ignores the container and covers the viewport anyway.
 - If the shell has its own stacking (walkthrough layer, floating windows), pass `zIndex` explicitly rather than relying on `--z-modal`.
+
+Verify in the browser before finishing: open the modal, then compare the bounding rects of the scrim, the container, and the outermost shell element. They must match. If the scrim is larger than the visible app, the container is the wrong element. Do not mark this done from reading the code.
 
 Working examples: `working-hours/scenes/DesktopScene.tsx` with `working-hours/components/SettingsModal.tsx`, and `video-calls/VideoCalls.tsx`. Mobile uses `MobileModalStage` instead; see below.
 
