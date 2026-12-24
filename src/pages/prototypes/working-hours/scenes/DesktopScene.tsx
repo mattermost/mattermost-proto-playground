@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import {
   buildDefaultChannelsSidebarModel,
   ChannelHeader,
@@ -70,7 +70,6 @@ export function DesktopScene(p: Props) {
   const isDm = p.view === 'dm';
   const teammateOffHours = !isWithinRange(p.teammateLocalTime, TEAMMATE.hours);
   // Scope the Settings scrim to the shell so the prototype chrome stays usable.
-  const [shellEl, setShellEl] = useState<HTMLDivElement | null>(null);
 
   const sidebarModel = useMemo(() => {
     const model = buildDefaultChannelsSidebarModel({
@@ -105,7 +104,7 @@ export function DesktopScene(p: Props) {
   const lateHours = isDm && !isWithinRange(p.teammateLocalTime, TEAMMATE.hours);
 
   return (
-    <div className={styles['shell']} ref={setShellEl}>
+    <div className={styles['shell']}>
       <ChannelShell
         userAvatarSrc={avatarLeonard}
         userAvatarAlt="Leonard Riley"
@@ -160,7 +159,6 @@ export function DesktopScene(p: Props) {
           <SettingsModal
             key={p.settingsKey}
             open={p.settingsOpen}
-            container={shellEl}
             onClose={p.onCloseSettings}
             startExpanded={p.settingsExpanded}
             schedule={p.schedule}
