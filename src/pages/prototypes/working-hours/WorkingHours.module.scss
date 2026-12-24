@@ -49,8 +49,25 @@
   flex-direction: column;
   width: 100%;
   flex: 1 1 auto;
+  min-width: 0;
   min-height: 0;
-  // ChannelShell draws the frame; this wrapper only anchors the Settings scrim.
+  max-width: 1440px;
+  max-height: 800px;
+  overflow: hidden;
+  // Same corner radius as ChannelShell, so the Settings scrim is clipped to the app.
+  border-radius: var(--radius-xl);
+
+  // The wrapper owns the frame size; ChannelShell fills it so the scrim and the
+  // visible app share the same edges.
+  :global([class*='channel-shell']:not([class*='channel-shell__'])) {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+
   &__menu-anchor {
     position: absolute;
     top: 100%;
