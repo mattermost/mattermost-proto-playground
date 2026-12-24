@@ -50,7 +50,7 @@
   width: 100%;
   flex: 1 1 auto;
   min-height: 0;
-  // ChannelShell draws the frame; this wrapper only anchors the Settings scrim.
+  // ChannelShell draws the frame and is the overlay root for the Settings scrim.
   &__menu-anchor {
     position: absolute;
     top: 100%;

@@ -175,24 +175,25 @@ Orchestration hooks in this repo live in `src/hooks/` (`useExitAnimation`, `useO
 `Tooltip`, `PopoverMenu`, and `ProfilePopover` are **visual chrome only**. The host owns:
 
 - Open / close state
-- `createPortal` to `document.body` (or a dedicated overlay root). For a `Modal` inside a prototype shell, portal into the shell instead; see **Modals inside a prototype shell** below
+- `createPortal` to `document.body` (or a dedicated overlay root). For a `Modal` or a menu inside a prototype shell, use the shell's overlay root instead; see **Modals and menus inside a prototype shell** below
 - Position and stacking
 - Focus, Escape, and outside click (`useOutsideClose`)
 - Exit animation (`useExitAnimation`) so the surface unmounts after the close motion
 
 `Modal` is different: it owns dialog-level focus and keyboard behavior (initial focus, Tab trap, Escape via `onClose` / `closeOnEscape`, focus restore on unmount). The host still owns portal, overlay/backdrop, scroll lock, stacking, and open state. Prefer `open` + `onExited` for the built-in enter/exit transition, or mount/unmount with `useExitAnimation` if the host drives motion. Do not wrap `Modal` in extra dialog chrome or reimplement a focus trap.
 
-#### Modals inside a prototype shell
+#### Modals and menus inside a prototype shell
 
-Portaling to `document.body` is wrong for a `Modal` inside a prototype: the scrim covers the whole browser window, including `PrototypeTopNav` and the area around the app frame, instead of staying clipped to the shell. Scope it to the shell:
+Never portal a prototype's modal or menu to `document.body`: the scrim would cover the whole browser window, including `PrototypeTopNav`, instead of staying clipped to the app. `ChannelShell` (its root) and `DeviceFrame` (its screen) are the visible, clipped frame and provide it as the **overlay root**. Anything rendered inside them can read it with `useOverlayRoot()`.
 
-- Put a state-held ref on the shell element (`const [shellEl, setShellEl] = useState<HTMLDivElement | null>(null)` with `ref={setShellEl}`), not a `useRef`, so the portal re-renders once the node exists.
-- Give that element `position: relative` and `overflow: hidden` (it also needs a definite size) so the absolutely positioned scrim has something to fill and clip to.
-- Pass `container={shellEl}` and `lockScroll={false}` to `ModalOverlay` (or to the prototype's modal wrapper that forwards them). `container={null}` renders nothing until the node exists, which is the intended behavior.
-- Override the scrim to `position: absolute` through `style` / `overlayStyle`. The default is `fixed`, which ignores the container and covers the viewport anyway.
-- If the shell has its own stacking (walkthrough layer, floating windows), pass `zIndex` explicitly rather than relying on `--z-modal`.
+- **Modals:** render them inside the shell (`ChannelShell`'s `overlay` slot, or as children of `DeviceFrame`). `UserSettingsModal` and `SearchModal` then stage in the frame on their own: `absolute`, no page scroll lock. For a bare `ModalOverlay`, spread `useOverlayStage()` onto it, or pass `useOverlayRoot()` as `container` with `lockScroll={false}` and `position: absolute` in `style`. Do not hold your own `shellEl` state.
+- **Menus opened from a modal or popover:** use `PortalMenu` from `@mattermost/compass-proto`. It portals into the frame, anchors to its trigger, flips and clamps to the frame's edges, and closes on Escape without closing the surrounding `Modal`. Do not render the menu inline (the modal body clips it) and do not portal it to `document.body` (it escapes the frame).
+- **Stacking:** pass `zIndex` explicitly if the shell has its own layers (walkthrough, floating windows) rather than relying on `--z-modal`.
+- **Custom shells** that are not `ChannelShell` or `DeviceFrame`: wrap the frame in `OverlayRootProvider`. The frame must be the visible app, not a wider page wrapper: `position: relative`, `overflow: hidden`, the same corner radius, sized to what you see.
 
-Working examples: `working-hours/scenes/DesktopScene.tsx` with `working-hours/components/SettingsModal.tsx`, and `video-calls/VideoCalls.tsx`. Mobile uses `MobileModalStage` instead; see below.
+Verify in the browser before finishing: open the modal, then compare the bounding rects of the scrim and the visible shell frame. They must match (the scrim may sit inside the frame's border). If the scrim is larger than the visible app, the root is the wrong element. Do not mark this done from reading the code. Open a menu from inside the modal and check that it can extend past the modal edge and still stays within the shell.
+
+Working example: `working-hours/scenes/DesktopScene.tsx` with `working-hours/components/SettingsModal.tsx`. Mobile uses `MobileModalStage` instead; see below.
 
 **Exceptions:** `Combobox`, `Select`, and `DateRangePicker` own their menus. Mobile sheets use `MobileModal` + `MobileModalStage` (from `@mattermost/compass-proto`; see **Mobile Channel → Modal** below).
 

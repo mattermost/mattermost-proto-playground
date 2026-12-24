@@ -19,7 +19,6 @@ import {
 type Props = {
   open: boolean;
   /** Element the scrim is staged in (keeps it inside the prototype shell). */
-  container: HTMLElement | null;
   onClose: () => void;
   /** Open with the Working Hours section expanded (profile-menu entry). */
   startExpanded: boolean;
@@ -86,7 +85,6 @@ function isInvalid(s: ScheduleState): boolean {
 /** Settings modal with only the Notifications → Working hours section built. */
 export function SettingsModal({
   open,
-  container,
   onClose,
   startExpanded,
   schedule,
@@ -127,10 +125,7 @@ export function SettingsModal({
     <UserSettingsModal
       open={open}
       onClose={onClose}
-      container={container}
-      lockScroll={false}
       zIndex={walkthroughActive ? 40 : undefined}
-      overlayStyle={{ position: 'absolute' }}
       navGroups={NAV_GROUPS}
       activeNavId="availability"
     >
