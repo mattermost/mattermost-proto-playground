@@ -1,0 +1,43 @@
+@keyframes connection-dot-in {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+
+.connection-dot {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  // 48 pt touch target around a 10 pt dot; negative margins keep the layout
+  // as tight as the dot.
+  width: var(--spacing-xxxxl);
+  height: var(--spacing-xxxxl);
+  margin: calc(var(--spacing-l) * -1) calc(var(--spacing-m) * -1);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--sidebar-text-active-border);
+    outline-offset: -8px;
+    border-radius: var(--radius-pill);
+  }
+
+  &__dot {
+    width: var(--spacing-s);
+    height: var(--spacing-s);
+    border-radius: var(--radius-pill);
+    animation: connection-dot-in var(--duration-quick) var(--ease-entrance);
+
+    &--congested {
+      background: var(--oxide-error);
+    }
+
+    &--offline {
+      background: var(--oxide-offline);
+    }
+  }
+}

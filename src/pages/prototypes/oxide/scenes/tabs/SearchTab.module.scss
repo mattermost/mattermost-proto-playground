@@ -1,0 +1,88 @@
+.search-tab {
+  &__options {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: var(--spacing-xs);
+  }
+
+  &__heading {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    margin: 0;
+    padding: 0 var(--spacing-l);
+    font-size: var(--font-size-100);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-100);
+  }
+
+  &__option,
+  &__file {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-m);
+    width: 100%;
+    padding: var(--spacing-s) var(--spacing-l);
+    border: 0;
+    background: transparent;
+    color: var(--center-channel-color);
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-200);
+    line-height: var(--line-height-200);
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      background: rgba(var(--center-channel-color-rgb), 0.08);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--oxide-primary);
+      outline-offset: -2px;
+    }
+
+    strong {
+      font-weight: var(--font-weight-semibold);
+    }
+  }
+
+  &__plus {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-s);
+    background: rgba(var(--center-channel-color-rgb), 0.06);
+    color: rgba(var(--center-channel-color-rgb), 0.64);
+  }
+
+  &__file {
+    padding-block: var(--spacing-m);
+    border-bottom: 1px solid var(--oxide-divider);
+    color: rgba(var(--center-channel-color-rgb), 0.64);
+  }
+
+  &__file-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__file-name {
+    overflow: hidden;
+    color: var(--center-channel-color);
+    font-size: var(--font-size-100);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-100);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__file-meta {
+    color: var(--oxide-on-surface-muted);
+    font-size: var(--font-size-75);
+    line-height: var(--line-height-75);
+  }
+}

@@ -1,0 +1,29 @@
+.oxide-tab-scaffold {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+
+  &__content {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  // Android: the docked bar owns the gesture inset, so screens above it have
+  // no bottom safe area.
+  &--android &__content {
+    --device-safe-bottom: 0px;
+  }
+
+  // iOS: the floating bar sits over the screen; lists pad by this much.
+  &--ios {
+    --oxide-tab-bar-clearance: calc(
+      62px + max(var(--device-safe-bottom), var(--spacing-xs)) +
+        var(--spacing-l)
+    );
+  }
+}

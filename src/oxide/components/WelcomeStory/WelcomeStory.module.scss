@@ -1,0 +1,147 @@
+@keyframes welcome-page-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--spacing-xxxl));
+  }
+}
+
+@keyframes welcome-art-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+@keyframes welcome-art-float {
+  50% {
+    transform: translateY(calc(var(--spacing-xxxs) * -1));
+  }
+}
+
+.welcome-story {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--spacing-xxl);
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+
+  &__pages {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  &__page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 340px;
+    text-align: center;
+    animation: welcome-page-in var(--duration-moderate) var(--ease-entrance);
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  &__art {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 200px;
+    margin-bottom: var(--spacing-xxxl);
+    animation:
+      welcome-art-in var(--duration-moderate) var(--ease-entrance)
+        var(--duration-quick) backwards,
+      // Idle float: a slow ambient loop, not a state transition (no token).
+      welcome-art-float 4.5s var(--ease-transition)
+        calc(var(--duration-moderate) * 2) infinite;
+
+    svg {
+      max-width: 300px;
+      height: auto;
+      // Device bodies lift off Denim (onboarding.md: Black 40%, radius 7, y 4).
+      filter: drop-shadow(
+        0 var(--spacing-xxxs) var(--spacing-xxs) rgba(0, 0, 0, 0.4)
+      );
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  &__title {
+    // Reserve two lines so the art sits at the same height on every page.
+    min-height: calc(var(--line-height-800) * 2);
+    margin: 0;
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-800);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-800);
+    letter-spacing: -0.8px;
+    color: var(--oxide-on-dark-text);
+    text-wrap: balance;
+
+    mark {
+      background: none;
+      color: var(--oxide-marigold);
+    }
+  }
+
+  &__body {
+    min-height: calc(var(--line-height-200) * 3);
+    margin: var(--spacing-m) 0 0;
+    font-size: var(--font-size-200);
+    line-height: var(--line-height-200);
+    color: var(--oxide-on-dark-text-muted);
+  }
+
+  &__progress {
+    display: flex;
+    gap: var(--spacing-xxs);
+  }
+
+  &__segment {
+    position: relative;
+    width: 40px;
+    height: var(--spacing-xl);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+
+    &::before {
+      position: absolute;
+      top: 50%;
+      right: 0;
+      left: 0;
+      height: 3px;
+      border-radius: var(--radius-pill);
+      background: rgba(var(--oxide-white-rgb), 0.2);
+      transform: translateY(-50%);
+      content: '';
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--oxide-sky);
+      outline-offset: 2px;
+      border-radius: var(--radius-s);
+    }
+  }
+
+  &__segment-fill {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    left: 0;
+    height: 3px;
+    margin-top: -1.5px;
+    border-radius: var(--radius-pill);
+    background: var(--oxide-white);
+    transform-origin: left center;
+  }
+}

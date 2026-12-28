@@ -1,0 +1,58 @@
+@keyframes brand-loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes brand-loader-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+.brand-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-m);
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--spacing-xxl);
+  color: var(--oxide-on-dark-text);
+  text-align: center;
+  animation: brand-loader-in var(--duration-moderate) var(--ease-entrance);
+
+  &__logo {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 96px;
+    height: 96px;
+    border-radius: var(--radius-pill);
+    background: var(--oxide-on-dark-well);
+  }
+
+  &__ring {
+    position: absolute;
+    inset: 0;
+    border: 3px solid transparent;
+    border-top-color: var(--oxide-marigold);
+    border-radius: var(--radius-pill);
+    animation: brand-loader-spin 1s linear infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  &__message {
+    margin: 0;
+    font-size: var(--font-size-200);
+    line-height: var(--line-height-200);
+    color: var(--oxide-on-dark-text-muted);
+  }
+}

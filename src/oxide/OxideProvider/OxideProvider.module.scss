@@ -1,0 +1,99 @@
+// Oxide brand + derived theme roles, as CSS custom properties.
+//
+// Oxide's `BrandTokens` (android/.../ui/theme/Brand.kt) map onto Compass
+// palette tokens. Server-theme roles (`OxideColors`) are the regular Compass
+// theme variables (`--sidebar-bg`, `--center-channel-bg`, `--button-bg`, …),
+// so the playground theme switcher restyles Oxide like a server theme does.
+// The provider is `display: contents`: it adds no box, but everything inside
+// it (phone, sheets, drawers) inherits the tokens.
+
+.oxide-provider {
+  // Brand — onboarding, CTAs, non-theme chrome.
+  --oxide-denim: var(--color-indigo-500);
+  --oxide-denim-rgb: var(--color-indigo-500-rgb);
+  --oxide-denim-team-bar: var(--color-indigo-600);
+  --oxide-denim-button: var(--color-blue-500);
+  --oxide-denim-active-border: var(--color-blue-300);
+  --oxide-marigold: var(--color-yellow-400);
+  --oxide-marigold-rgb: var(--color-yellow-400-rgb);
+  --oxide-black: var(--color-neutral-1100);
+  --oxide-white: var(--color-neutral-0);
+  --oxide-white-rgb: var(--color-neutral-0-rgb);
+  // Stand-in: Sky #C5D2EC has no Compass token; blue-100 is the nearest.
+  --oxide-sky: var(--color-blue-100);
+  --oxide-illustration-navy: var(--color-indigo-400);
+
+  // On-dark roles (onboarding.md "On-dark tokens").
+  --oxide-on-dark-text: var(--oxide-white);
+  --oxide-on-dark-text-muted: rgba(var(--oxide-white-rgb), 0.72);
+  // Spec value is 48%; held at the 72% text floor for legibility.
+  --oxide-on-dark-text-faint: rgba(var(--oxide-white-rgb), 0.72);
+  --oxide-on-dark-field-fill: rgba(var(--oxide-white-rgb), 0.08);
+  --oxide-on-dark-field-border: rgba(var(--oxide-white-rgb), 0.24);
+  --oxide-on-dark-field-border-focus: var(--oxide-sky);
+  // Stand-in: #FFA3A3 has no Compass token; red-100 is the nearest.
+  --oxide-on-dark-error: var(--color-red-100);
+  --oxide-on-dark-divider: rgba(var(--oxide-white-rgb), 0.16);
+  --oxide-on-dark-well: rgba(var(--oxide-white-rgb), 0.14);
+  --oxide-on-dark-outline: rgba(var(--oxide-white-rgb), 0.32);
+
+  // Theme-derived roles Oxide adds on top of the server theme (Theme.kt).
+  --oxide-sidebar-header-text-muted: rgba(var(--sidebar-text-rgb), 0.78);
+  --oxide-sidebar-inactive: rgba(var(--sidebar-text-rgb), 0.64);
+  --oxide-surface-elevated: color-mix(
+    in srgb,
+    var(--center-channel-bg) 97%,
+    var(--center-channel-color)
+  );
+  --oxide-chip-bg: color-mix(
+    in srgb,
+    var(--center-channel-bg) 91%,
+    var(--center-channel-color)
+  );
+  --oxide-divider: rgba(var(--center-channel-color-rgb), 0.16);
+  --oxide-on-surface-muted: rgba(var(--center-channel-color-rgb), 0.72);
+  --oxide-on-surface-faint: rgba(var(--center-channel-color-rgb), 0.72);
+  // Team rail: sidebar darkened ~10% (Brand.teamRailDarken).
+  --oxide-team-rail: color-mix(in srgb, var(--sidebar-bg) 90%, black);
+
+  // OxideColors roles that are plain Compass theme variables, aliased so kit
+  // styles read like the shells' code.
+  --oxide-primary: var(--button-bg);
+  --oxide-primary-rgb: var(--button-bg-rgb);
+  --oxide-on-primary: var(--button-color);
+  --oxide-error: var(--error-text, var(--color-danger));
+  --oxide-error-rgb: var(--error-text-color-rgb, var(--color-danger-rgb));
+  --oxide-link: var(--link-color);
+  --oxide-new-message: var(--new-message-separator);
+  --oxide-offline: var(--color-neutral-400);
+  --oxide-sidebar-header-muted: rgba(var(--sidebar-text-rgb), 0.72);
+
+  // Docked Android tab bar: the page canvas darkened 14%
+  // (BottomNavDarken), or lightened 8% on a near-black canvas.
+  --oxide-nav-fill: color-mix(in srgb, var(--center-channel-bg) 86%, black);
+  --oxide-nav-fill-home: color-mix(
+    in srgb,
+    var(--sidebar-header-bg) 86%,
+    black
+  );
+
+  // iOS 26 glass: frosted fill over a blur. Light glass on center-channel
+  // canvases, dark glass over the Home sidebar.
+  --oxide-glass-fill: rgba(var(--center-channel-bg-rgb), 0.72);
+  --oxide-glass-fill-home: rgba(var(--sidebar-header-bg-rgb), 0.64);
+  --oxide-glass-border: rgba(var(--center-channel-color-rgb), 0.08);
+  --oxide-glass-border-home: rgba(var(--sidebar-text-rgb), 0.16);
+
+  display: contents;
+
+  &[data-oxide-canvas='dark'] {
+    --oxide-nav-fill: color-mix(in srgb, var(--center-channel-bg) 92%, white);
+    --oxide-team-rail: color-mix(in srgb, var(--sidebar-bg) 95%, white);
+  }
+
+  &[data-oxide-sidebar='light'] {
+    --oxide-nav-fill-home: var(--oxide-nav-fill);
+    --oxide-glass-fill-home: var(--oxide-glass-fill);
+    --oxide-glass-border-home: var(--oxide-glass-border);
+  }
+}

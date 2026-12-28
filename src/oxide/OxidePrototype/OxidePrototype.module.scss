@@ -1,0 +1,31 @@
+.oxide-prototype {
+  height: 100%;
+  background-color: rgba(var(--center-channel-color-rgb), 0.04);
+
+  // Scrollbar's content is auto height; pass the page height down so the
+  // stage can centre the phone.
+  > :global(.simplebar-wrapper)
+    > :global(.simplebar-mask)
+    > :global(.simplebar-offset)
+    > :global(.simplebar-content-wrapper)
+    > :global(.simplebar-content) {
+    height: 100%;
+  }
+
+  &__stage {
+    display: flex;
+    align-items: center;
+    justify-content: safe center;
+    min-height: 100%;
+    padding: var(--spacing-xxl);
+    box-sizing: border-box;
+  }
+
+  &__controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+    align-items: center;
+    justify-content: center;
+  }
+}

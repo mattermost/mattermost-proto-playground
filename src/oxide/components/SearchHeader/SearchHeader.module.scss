@@ -1,0 +1,88 @@
+.search-header {
+  flex-shrink: 0;
+  padding: calc(var(--device-safe-top) + var(--spacing-m)) var(--spacing-l)
+    var(--spacing-l);
+  background: var(--sidebar-header-bg);
+  color: var(--sidebar-header-text-color);
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    margin: 0 0 var(--spacing-m);
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-600);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-600);
+  }
+
+  &__field {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    height: var(--spacing-xxxxl);
+    padding: 0 var(--spacing-xxxs) 0 var(--spacing-m);
+    border-radius: var(--radius-m);
+    background: rgba(var(--sidebar-text-rgb), 0.12);
+    color: rgba(var(--sidebar-text-rgb), 0.72);
+    transition: box-shadow var(--duration-quick) var(--ease-transition);
+
+    &--focused {
+      box-shadow: inset 0 0 0 2px var(--sidebar-text-active-border);
+    }
+
+    &--disabled {
+      opacity: 0.56;
+    }
+  }
+
+  &__icon {
+    display: inline-flex;
+  }
+
+  &__icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--spacing-xxxl);
+    height: var(--spacing-xxxl);
+    margin-left: calc(var(--spacing-xxs) * -1);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+
+    &:last-child {
+      margin-left: 0;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--sidebar-text-active-border);
+    }
+  }
+
+  &__input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--sidebar-header-text-color);
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-200);
+    caret-color: var(--sidebar-header-text-color);
+    outline: none;
+    appearance: none;
+
+    &::placeholder {
+      color: rgba(var(--sidebar-text-rgb), 0.64);
+    }
+
+    &::-webkit-search-cancel-button {
+      display: none;
+    }
+  }
+}

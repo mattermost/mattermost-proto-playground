@@ -1,0 +1,53 @@
+.oxide-empty-state {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  min-height: 100%;
+  padding: var(--spacing-xxxxxl) var(--spacing-xxl);
+  color: var(--center-channel-color);
+  text-align: center;
+
+  &__circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 80px;
+    height: 80px;
+    margin-bottom: var(--spacing-xs);
+    border-radius: var(--radius-pill);
+    background: var(--oxide-chip-bg);
+    color: rgba(var(--center-channel-color-rgb), 0.64);
+  }
+
+  &__title {
+    margin: 0;
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-300);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-300);
+  }
+
+  &__subtitle {
+    max-width: 280px;
+    margin: 0 0 var(--spacing-xs);
+    color: var(--oxide-on-surface-muted);
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
+  }
+
+  &--sidebar {
+    color: var(--sidebar-text);
+
+    .oxide-empty-state__circle {
+      background: rgba(var(--sidebar-text-rgb), 0.08);
+      color: rgba(var(--sidebar-text-rgb), 0.64);
+    }
+
+    .oxide-empty-state__subtitle {
+      color: var(--oxide-sidebar-header-muted);
+    }
+  }
+}

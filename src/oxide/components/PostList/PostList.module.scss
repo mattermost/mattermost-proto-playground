@@ -1,0 +1,13 @@
+.post-list {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 100%;
+  padding: var(--spacing-xs) 0;
+
+  &__separator {
+    margin: var(--spacing-xs) var(--spacing-l);
+    // MessageSeparator is width: 100%; keep the inset inside the column.
+    max-width: calc(100% - 2 * var(--spacing-l));
+  }
+}

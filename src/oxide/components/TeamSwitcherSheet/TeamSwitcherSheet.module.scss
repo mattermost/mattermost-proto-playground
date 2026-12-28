@@ -1,0 +1,63 @@
+.team-switcher-sheet {
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-m);
+    width: 100%;
+    min-height: 52px;
+    padding: var(--spacing-xxs) var(--spacing-xl);
+    border: 0;
+    background: transparent;
+    color: var(--sidebar-text);
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-200);
+    line-height: var(--line-height-200);
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      background: rgba(var(--sidebar-text-rgb), 0.08);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--sidebar-text-active-border);
+      outline-offset: -2px;
+    }
+
+    &--active {
+      font-weight: var(--font-weight-semibold);
+    }
+
+    &--footer {
+      margin-top: var(--spacing-xs);
+      border-top: 1px solid rgba(var(--sidebar-text-rgb), 0.12);
+      color: rgba(var(--sidebar-text-rgb), 0.72);
+    }
+  }
+
+  &__name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__slot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--spacing-xxl);
+  }
+
+  &__check {
+    color: var(--sidebar-text-active-border);
+  }
+
+  &__dot {
+    width: var(--spacing-xs);
+    height: var(--spacing-xs);
+    border-radius: var(--radius-pill);
+    background: var(--sidebar-text-active-border);
+  }
+}

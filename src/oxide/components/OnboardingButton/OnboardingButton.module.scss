@@ -1,0 +1,46 @@
+// Compass Button exposes its colours as custom properties; set them here.
+// `:is(button)` lifts specificity over the Button's own emphasis classes.
+
+.onboarding-button {
+  &:is(button) {
+    --focus-ring-color: var(--oxide-sky);
+
+    font-size: var(--font-size-200);
+  }
+
+  &--primary:is(button),
+  &--secondary:is(button) {
+    width: 100%;
+    min-height: var(--spacing-xxxxxl);
+    border-radius: var(--radius-l);
+  }
+
+  &--primary:is(button) {
+    --button-bg-rest: var(--oxide-marigold);
+    --button-bg-hover: color-mix(in srgb, var(--oxide-marigold) 92%, black);
+    --button-bg-active: color-mix(in srgb, var(--oxide-marigold) 84%, black);
+    --button-fg-rest: var(--oxide-black);
+    --button-bg-disabled: rgba(var(--oxide-white-rgb), 0.12);
+    --button-fg-disabled: rgba(var(--oxide-white-rgb), 0.4);
+  }
+
+  &--secondary:is(button) {
+    --button-bg-rest: transparent;
+    --button-bg-hover: rgba(var(--oxide-white-rgb), 0.08);
+    --button-bg-active: rgba(var(--oxide-white-rgb), 0.16);
+    --button-fg-rest: var(--oxide-on-dark-text);
+
+    box-shadow: inset 0 0 0 1px var(--oxide-on-dark-outline);
+  }
+
+  &--link:is(button) {
+    --button-fg-rest: var(--oxide-sky);
+    --button-fg-hover: var(--oxide-white);
+    --button-fg-active: var(--oxide-white);
+
+    // Compass pins link buttons to the start; centre them in column layouts.
+    align-self: center;
+    min-height: 44px;
+    font-size: var(--font-size-100);
+  }
+}

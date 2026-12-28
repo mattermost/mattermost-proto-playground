@@ -224,6 +224,10 @@ Invented UI must:
 - Meet text ≥ **0.72** / icon ≥ **0.56** opacity floors
 - Not invent Button, input, badge, or modal chrome that Compass already ships
 
+### Oxide prototypes
+
+Prototypes of the Oxide mobile client (Android and iOS) are built from the Oxide kit, `@/oxide` (`src/oxide/`), not from Compass mobile components. `OxidePrototype` replaces `DeviceFrame` and the scene switcher wiring. Follow [src/oxide/AGENTS.md](../../oxide/AGENTS.md); the **Oxide sample** (`oxide/`) is the reference.
+
 ## Scene navigation (default)
 
 URLs in `src/manifests/prototypes.ts` use **`PrototypeTopNav`** (back, title, center slot, theme) — not full Compass `TopNav`.
