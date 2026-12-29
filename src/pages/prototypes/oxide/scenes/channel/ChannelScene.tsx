@@ -2,17 +2,21 @@ import { useState } from 'react';
 import CreationOutlineIcon from '@mattermost/compass-icons/components/creation-outline';
 import MagnifyIcon from '@mattermost/compass-icons/components/magnify';
 import PhoneIcon from '@mattermost/compass-icons/components/phone';
+import PhoneHangupIcon from '@mattermost/compass-icons/components/phone-hangup';
 import PhoneInTalkIcon from '@mattermost/compass-icons/components/phone-in-talk';
 import {
   ComposeBar,
   ConnectionBanner,
   ConversationHeader,
+  CurrentCallBar,
+  JoinCallBanner,
   OxideIconButton,
   OxideOverflowMenu,
   OxideScreen,
   PostList,
   channelPosts,
   oxideChannel,
+  type OxideCalls,
   type OxideOutbox,
   type OxidePost,
 } from '@/oxide';
@@ -28,6 +32,12 @@ type ChannelSceneProps = {
   onToggleFollow: (rootId: string) => void;
   onOpenThread: (rootId: string) => void;
   onSearchChannel: (channelName: string) => void;
+  /** Shared call state (`useOxideCall`). */
+  calls: OxideCalls;
+  /** Start this channel's call, or join the one running here. */
+  onJoinCall: () => void;
+  /** Bring up the call screen for the call I am in. */
+  onOpenCall: () => void;
 };
 
 const KIND_LABEL = {
@@ -48,6 +58,9 @@ export default function ChannelScene({
   onToggleFollow,
   onOpenThread,
   onSearchChannel,
+  calls,
+  onJoinCall,
+  onOpenCall,
 }: ChannelSceneProps) {
   const channel = oxideChannel(channelId);
   const posts = channelPosts(outbox.posts, channelId);
@@ -56,6 +69,18 @@ export default function ChannelScene({
   const [attachOpen, setAttachOpen] = useState(false);
 
   const isDm = channel.kind === 'direct' || channel.kind === 'group';
+
+  // Header call entry (CallEntry.kt): in this call a DM returns to the
+  // screen and other channels offer Leave; else Join a running call or Start.
+  const running = calls.runningIn(channelId);
+  const inThisCall = calls.current?.channelId === channelId;
+  const callEntry = inThisCall
+    ? channel.kind === 'direct'
+      ? { label: 'Return to call', glyph: <PhoneInTalkIcon />, run: onOpenCall }
+      : { label: 'Leave call', glyph: <PhoneHangupIcon />, run: calls.leave }
+    : running
+      ? { label: 'Join call', glyph: <PhoneInTalkIcon />, run: onJoinCall }
+      : { label: 'Start call', glyph: <PhoneIcon />, run: onJoinCall };
   const firstUnread = channel.unread
     ? posts.find((p) => p.userId !== 'me' && !p.day)?.id
     : undefined;
@@ -77,10 +102,9 @@ export default function ChannelScene({
             actions={
               <>
                 <OxideIconButton
-                  glyph={
-                    channel.callActive ? <PhoneInTalkIcon /> : <PhoneIcon />
-                  }
-                  label={channel.callActive ? 'Join call' : 'Start call'}
+                  glyph={callEntry.glyph}
+                  label={callEntry.label}
+                  onClick={callEntry.run}
                 />
                 <OxideOverflowMenu
                   label="More channel actions"
@@ -101,7 +125,28 @@ export default function ChannelScene({
             }
           />
         }
-        subheader={<ConnectionBanner queued={outbox.pending} />}
+        subheader={
+          <>
+            <ConnectionBanner queued={outbox.pending} />
+            {running && !inThisCall ? (
+              <JoinCallBanner
+                participantIds={running.participants.map((p) => p.userId)}
+                startedAt={running.startedAt}
+                now={calls.now}
+                onJoin={onJoinCall}
+              />
+            ) : null}
+            {calls.current ? (
+              <CurrentCallBar
+                call={calls.current}
+                now={calls.now}
+                onOpen={onOpenCall}
+                onToggleMute={calls.toggleMute}
+                onLeave={calls.leave}
+              />
+            ) : null}
+          </>
+        }
         footer={
           <ComposeBar
             placeholder={`Write to ${channel.name}`}

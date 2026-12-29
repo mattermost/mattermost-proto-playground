@@ -53,6 +53,13 @@ export * from './components/PostList';
 export * from './components/GatedImage';
 export * from './components/ComposeBar';
 
+// Calls
+export * from './components/JoinCallBanner';
+export * from './components/CurrentCallBar';
+export * from './components/CallParticipant';
+export * from './components/CallScreen';
+export * from './hooks/useOxideCall';
+
 // Overlays
 export * from './components/OxideSheet';
 export * from './components/OxideSheetAction';

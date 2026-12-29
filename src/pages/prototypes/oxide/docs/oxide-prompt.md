@@ -45,3 +45,17 @@ Decisions confirmed in that session:
   `@mattermost/compass-ui`. Compass supplies
   theme and colour tokens, Compass icons, and existing primitives where they
   fit.
+
+## Follow-up feedback (29 Dec 2026)
+
+- The phone was too big for the page. It should be smaller, or zoom to fit the
+  available screen.
+- The Android tab bar looked odd (grey bar, hairline, pill), and it was unclear
+  whether the real app draws it that way.
+- The calls experience was missing.
+
+What changed: `OxidePrototype` fits the phone to the page, with a Fit / 100%
+control. The tab bar was checked against `OxideHomeScaffold.kt`: the grey fill
+(page colour darkened 14%) and the hairline are how the current Android shell
+draws it. Calls were added from `ui/calls/` (spec §12): the header call
+button, the Join banner, the current call bar and the call screen.

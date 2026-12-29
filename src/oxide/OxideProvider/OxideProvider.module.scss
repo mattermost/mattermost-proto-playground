@@ -68,6 +68,45 @@
   --oxide-offline: var(--color-neutral-400);
   --oxide-sidebar-header-muted: rgba(var(--sidebar-text-rgb), 0.72);
 
+  // Calls (calls/, CallContent.kt): the call screen and current call bar sit
+  // on the sidebar header colours. These themes have no -rgb form of the
+  // header text or presence colours, so the tints mix with transparent.
+  --oxide-online: var(--online-indicator);
+  --oxide-away: var(--away-indicator);
+  --oxide-dnd: var(--dnd-indicator);
+  --oxide-call-bg: var(--sidebar-header-bg);
+  --oxide-call-fg: var(--sidebar-header-text-color);
+  --oxide-call-fg-muted: color-mix(
+    in srgb,
+    var(--sidebar-header-text-color) 72%,
+    transparent
+  );
+  --oxide-call-panel: color-mix(
+    in srgb,
+    var(--sidebar-header-text-color) 8%,
+    transparent
+  );
+  --oxide-call-well: color-mix(
+    in srgb,
+    var(--sidebar-header-text-color) 12%,
+    transparent
+  );
+  --oxide-call-chip: color-mix(
+    in srgb,
+    var(--sidebar-header-text-color) 16%,
+    transparent
+  );
+  --oxide-online-halo-outer: color-mix(
+    in srgb,
+    var(--online-indicator) 24%,
+    transparent
+  );
+  --oxide-online-halo-inner: color-mix(
+    in srgb,
+    var(--online-indicator) 32%,
+    transparent
+  );
+
   // Docked Android tab bar: the page canvas darkened 14%
   // (BottomNavDarken), or lightened 8% on a near-black canvas.
   --oxide-nav-fill: color-mix(in srgb, var(--center-channel-bg) 86%, black);

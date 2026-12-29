@@ -89,7 +89,7 @@ All components have typed props with JSDoc; hover them in the editor.
 
 **Setup**
 
-- `OxidePrototype`: the phone stage, provider and top-nav switchers. Wrap every Oxide prototype in it.
+- `OxidePrototype`: the phone stage, provider and top-nav switchers. Wrap every Oxide prototype in it. The phone fits the page by default; the Fit / 100% control in the stage corner draws it at full size.
 - `OxidePhone`, `AndroidFrame`: the device frames (`OxidePrototype` picks one).
 
 **Onboarding** (brand surface)
@@ -128,9 +128,17 @@ All components have typed props with JSDoc; hover them in the editor.
 - `GatedImage`: an image that follows the `autoLoadImages` gate.
 - `ComposeBar`: the composer (docked on Android, floating on iOS).
 
+**Calls**
+
+- `useOxideCall`: the simulated call. Join or start, timer, rotating speaker, mute, raise hand, reactions, speaker; Offline shows Reconnecting…. Call it once and pass it down.
+- `JoinCallBanner`: the green "Join call" strip under the channel header while a call I'm not in is running.
+- `CurrentCallBar`: the call I'm in, docked under the channel header: who is talking, Mute, Leave; tap opens the call screen.
+- `CallScreen`: the full call screen (participant grid, controls, React row, People sheet). It portals into the phone.
+- `CallParticipant`: one person on the call screen, with speaking halos, mute badge, reaction or raised hand.
+
 **Overlays** (they portal into the phone; render them anywhere inside `OxidePrototype`)
 
-- `OxideSheet` + `OxideSheetAction`: a bottom sheet and its rows.
+- `OxideSheet` + `OxideSheetAction`: a bottom sheet and its rows (a glyph or a person's `avatar` leads).
 - `OxideAlertDialog`: confirm dialog (Material dialog on Android, alert on iOS).
 - `ServersDrawer`, `TeamSwitcherSheet`: servers and teams.
 

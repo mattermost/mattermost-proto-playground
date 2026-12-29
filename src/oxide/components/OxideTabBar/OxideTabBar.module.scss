@@ -47,15 +47,20 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition:
-      background-color var(--duration-quick) var(--ease-transition),
-      transform var(--duration-quick) var(--ease-transition);
+    transition: background-color var(--duration-quick) var(--ease-transition);
   }
 
+  &__icon {
+    display: inline-flex;
+    transition: transform var(--duration-quick) var(--ease-transition);
+  }
+
+  // Overhangs the glyph's top-end corner (OxideHomeScaffold.kt: x 11dp past
+  // the glyph's end, y -7dp), so a wide "99+" never moves the label.
   &__badge {
     position: absolute;
-    top: calc(var(--spacing-xxs) * -1);
-    left: 50%;
+    top: -7px;
+    left: calc(50% + 4px);
   }
 
   &__label {
@@ -90,9 +95,13 @@
       border-radius: var(--radius-pill);
     }
 
+    // Material indicator pill; only the glyph grows (scale 1.08 in Compose).
     .oxide-tab-bar__tab--selected .oxide-tab-bar__glyph {
       background: var(--tab-indicator);
-      transform: scale(1.04);
+    }
+
+    .oxide-tab-bar__tab--selected .oxide-tab-bar__icon {
+      transform: scale(1.08);
     }
   }
 

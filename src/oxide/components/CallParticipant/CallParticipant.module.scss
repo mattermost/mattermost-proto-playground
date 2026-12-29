@@ -1,0 +1,118 @@
+@keyframes call-participant-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+// ParticipantCard.kt + CallAvatar.kt. Card width 132, padding v 8; the
+// avatar box is avatar + 4 halos (6dp, or 3dp when compact).
+.call-participant {
+  --call-avatar: 96px;
+  --call-halo: 6px;
+  --call-mute-badge: 36px;
+  --call-top-badge: 40px;
+  --call-ring: 3px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 132px; // ParticipantGrid.kt CardWidth; no token
+  padding: var(--spacing-xs) 0;
+  color: var(--oxide-call-fg);
+  font-family: var(--font-family-body);
+
+  &--compact {
+    --call-avatar: 72px;
+    --call-halo: 3px;
+    --call-mute-badge: 28px;
+    --call-top-badge: 32px;
+    --call-ring: 2px;
+  }
+
+  &__avatar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--call-avatar) + var(--call-halo) * 4);
+    height: calc(var(--call-avatar) + var(--call-halo) * 4);
+    border-radius: var(--radius-pill);
+    transition: box-shadow var(--duration-quick) var(--ease-transition);
+  }
+
+  // Two halos: online@32% inside online@24%.
+  &--speaking &__avatar {
+    box-shadow:
+      inset 0 0 0 var(--call-halo) var(--oxide-online-halo-outer),
+      inset 0 0 0 calc(var(--call-halo) * 2) var(--oxide-online-halo-inner);
+  }
+
+  &__mute,
+  &__top {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-pill);
+  }
+
+  &__mute {
+    right: 0;
+    bottom: 0;
+    width: var(--call-mute-badge);
+    height: var(--call-mute-badge);
+    border: var(--call-ring) solid var(--oxide-call-bg);
+    background:
+      linear-gradient(var(--oxide-call-chip), var(--oxide-call-chip)),
+      var(--oxide-call-bg);
+    color: var(--oxide-call-fg);
+    box-sizing: border-box;
+
+    &--live {
+      background: var(--oxide-online);
+      color: var(--oxide-call-bg);
+    }
+  }
+
+  &__top {
+    top: 0;
+    right: 0;
+    width: var(--call-top-badge);
+    height: var(--call-top-badge);
+    border: var(--call-ring) solid var(--oxide-call-bg);
+    background: var(--oxide-call-bg);
+    box-sizing: border-box;
+    animation: call-participant-pop var(--duration-quick) var(--ease-entrance);
+  }
+
+  &__emoji {
+    font-size: calc(var(--call-top-badge) * 0.55);
+    line-height: 1;
+  }
+
+  &__hand {
+    display: inline-flex;
+    color: var(--oxide-away);
+  }
+
+  &__name {
+    max-width: 100%;
+    padding: 0 var(--spacing-xs);
+    overflow: hidden;
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    box-sizing: border-box;
+  }
+
+  &__host {
+    color: var(--oxide-call-fg-muted);
+    font-size: var(--font-size-50);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-50, 16px);
+    letter-spacing: 0.04em;
+  }
+}

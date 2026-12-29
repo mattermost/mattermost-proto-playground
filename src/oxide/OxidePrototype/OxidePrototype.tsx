@@ -1,4 +1,10 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { Scrollbar } from '@mattermost/compass-ui/components/scrollbar';
 import SceneSwitcher, {
   type SceneSwitcherScene,
@@ -16,6 +22,17 @@ const PLATFORMS: { id: OxidePlatform; label: string }[] = [
   { id: 'android', label: 'Android' },
   { id: 'ios', label: 'iOS' },
 ];
+
+const ZOOMS: { id: OxideStageZoom; label: string }[] = [
+  { id: 'fit', label: 'Fit' },
+  { id: 'actual', label: '100%' },
+];
+
+/** `fit` shrinks the phone to the page; `actual` draws it at 1 CSS px per dp/pt. */
+export type OxideStageZoom = 'fit' | 'actual';
+
+/** Space kept around the phone when it is fitted to the page. */
+const STAGE_GUTTER = 32;
 
 const POSTURES: { id: OxideNetworkPosture; label: string }[] = [
   { id: 'good', label: 'Online' },
@@ -71,6 +88,36 @@ export default function OxidePrototype({
   const { setCenterSlot } = usePrototypeChrome();
   const [platform, setPlatform] = useState<OxidePlatform>(defaultPlatform);
   const [posture, setPosture] = useState<OxideNetworkPosture>(defaultPosture);
+  const [zoom, setZoom] = useState<OxideStageZoom>('fit');
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const phoneRef = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState({ scale: 1, width: 0, height: 0 });
+
+  // Fit the phone to the page. Layout sizes (offset*, ResizeObserver) ignore
+  // the transform, so measuring the scaled phone never feeds back.
+  useLayoutEffect(() => {
+    const viewport = viewportRef.current;
+    const phone = phoneRef.current;
+    if (!viewport || !phone) return undefined;
+    const measure = () => {
+      const width = phone.offsetWidth;
+      const height = phone.offsetHeight;
+      const scale =
+        zoom === 'fit' && width > 0 && height > 0
+          ? Math.min(
+              1,
+              (viewport.clientWidth - STAGE_GUTTER * 2) / width,
+              (viewport.clientHeight - STAGE_GUTTER * 2) / height,
+            )
+          : 1;
+      setFit({ scale: Math.max(scale, 0.25), width, height });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(viewport);
+    ro.observe(phone);
+    return () => ro.disconnect();
+  }, [zoom, platform]);
 
   useEffect(() => {
     setCenterSlot(
@@ -116,13 +163,47 @@ export default function OxidePrototype({
       posture={posture}
       onPostureChange={setPosture}
     >
-      <Scrollbar className={styles['oxide-prototype']}>
-        <div className={styles['oxide-prototype__stage']}>
-          <OxidePhone statusBarStyle={statusBarStyle} navBarStyle={navBarStyle}>
-            {children}
-          </OxidePhone>
+      <div className={styles['oxide-prototype']} ref={viewportRef}>
+        <Scrollbar className={styles['oxide-prototype__scroll']}>
+          <div className={styles['oxide-prototype__stage']}>
+            <div
+              className={styles['oxide-prototype__fit']}
+              style={
+                fit.width > 0
+                  ? {
+                      width: fit.width * fit.scale,
+                      height: fit.height * fit.scale,
+                    }
+                  : undefined
+              }
+            >
+              <div
+                ref={phoneRef}
+                className={styles['oxide-prototype__phone']}
+                style={{ transform: `scale(${fit.scale})` }}
+              >
+                <OxidePhone
+                  statusBarStyle={statusBarStyle}
+                  navBarStyle={navBarStyle}
+                >
+                  {children}
+                </OxidePhone>
+              </div>
+            </div>
+          </div>
+        </Scrollbar>
+        <div className={styles['oxide-prototype__zoom']}>
+          <SceneSwitcher
+            scenes={ZOOMS}
+            activeId={zoom}
+            onChange={(id) => setZoom(id as OxideStageZoom)}
+            ariaLabel="Phone size"
+          />
+          <span className={styles['oxide-prototype__zoom-value']}>
+            {Math.round(fit.scale * 100)}%
+          </span>
         </div>
-      </Scrollbar>
+      </div>
     </OxideProvider>
   );
 }

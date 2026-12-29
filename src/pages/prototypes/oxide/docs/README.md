@@ -39,18 +39,19 @@ on-dark error `#FFA3A3` → `--color-red-100`.
 
 ## Scenes
 
-| Scene      | What to try                                                                                                           |
-| ---------- | --------------------------------------------------------------------------------------------------------------------- |
-| Onboarding | Notice, welcome story, server URL (`offline` or `example.org` in the URL show errors), login (`wrong` password), team |
-| Home       | Team switcher, servers drawer, `…` menu (Network mode, About), unread filter, long-press a channel                    |
-| Channel    | Send while Offline, switch back to Online, send `#fail`, long-press a post, open the thread                           |
-| Thread     | Follow chip, reply                                                                                                    |
-| Search     | Search options, `in:` / `from:`, Messages / Files; Congested gates search                                             |
-| Activity   | Filter chips, unread toggle, mark all read                                                                            |
-| Saved      | Save a post from its actions sheet                                                                                    |
-| You        | Status sheet, Switch server, Log out (confirm returns to onboarding)                                                  |
+| Scene      | What to try                                                                                                                    |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Onboarding | Notice, welcome story, server URL (`offline` or `example.org` in the URL show errors), login (`wrong` password), team          |
+| Home       | Team switcher, servers drawer, `…` menu (Network mode, About), unread filter, long-press a channel                             |
+| Channel    | Send while Offline, switch back to Online, send `#fail`, long-press a post, open the thread                                    |
+| Thread     | Follow chip, reply                                                                                                             |
+| Call       | Joins the Logistics call: mute, React (raise hand, reactions), People, Speaker, Minimize to the bar, Leave; Offline reconnects |
+| Search     | Search options, `in:` / `from:`, Messages / Files; Congested gates search                                                      |
+| Activity   | Filter chips, unread toggle, mark all read                                                                                     |
+| Saved      | Save a post from its actions sheet                                                                                             |
+| You        | Status sheet, Switch server, Log out (confirm returns to onboarding)                                                           |
 
 ## Not covered
 
-Boards and the Apps Framework are Oxide non-goals. Calls screens, Agents chat,
+Boards and the Apps Framework are Oxide non-goals. Calls covers joining, the call screen and the current call bar, but not host controls, recording, captions, audio routes or incoming-call banners. Agents chat,
 Playbooks runs and Settings sub-pages appear only as entry points.

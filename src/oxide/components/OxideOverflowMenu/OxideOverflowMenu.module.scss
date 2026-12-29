@@ -1,4 +1,21 @@
 // Material dropdowns are a little wider than webapp menus.
 .oxide-overflow-menu {
   min-width: 200px;
+
+  // Covers the phone screen at 1:1 with the page, undoing the stage scale.
+  &__stage {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: var(--z-menu);
+    width: calc(100% * var(--oxide-stage-scale, 1));
+    height: calc(100% * var(--oxide-stage-scale, 1));
+    transform: scale(calc(1 / var(--oxide-stage-scale, 1)));
+    transform-origin: 0 0;
+    pointer-events: none;
+
+    > * {
+      pointer-events: auto;
+    }
+  }
 }

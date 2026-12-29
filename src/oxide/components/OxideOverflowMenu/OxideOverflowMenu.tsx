@@ -1,6 +1,13 @@
-import { useRef, useState, type ReactNode } from 'react';
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
+import { createPortal } from 'react-dom';
 import DotsHorizontalIcon from '@mattermost/compass-icons/components/dots-horizontal';
-import { PortalMenu } from '@mattermost/compass-proto';
+import { PortalMenu, useOverlayRoot } from '@mattermost/compass-proto';
 import { Icon } from '@mattermost/compass-ui/components/icon';
 import { MenuItem } from '@mattermost/compass-ui/components/menu-item';
 import { OxideIconButton, type OxideIconButtonTone } from '../OxideIconButton';
@@ -34,6 +41,17 @@ export default function OxideOverflowMenu({
   const [open, setOpen] = useState(false);
   const anchorRef = useRef<HTMLButtonElement>(null);
   const hasGlyphs = items.some((item) => item.glyph);
+  const root = useOverlayRoot();
+  const [stage, setStage] = useState<HTMLDivElement | null>(null);
+  const [scale, setScale] = useState(1);
+
+  // OxidePrototype may shrink the phone with a transform. PortalMenu places
+  // the menu from on-screen rects, so it gets an unscaled layer over the
+  // phone screen to work in, and the menu is zoomed back to the phone's size.
+  useLayoutEffect(() => {
+    if (!open || !root || root.offsetWidth === 0) return;
+    setScale(root.getBoundingClientRect().width / root.offsetWidth);
+  }, [open, root]);
 
   return (
     <>
@@ -46,14 +64,25 @@ export default function OxideOverflowMenu({
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
       />
+      {root
+        ? createPortal(
+            <div
+              ref={setStage}
+              className={styles['oxide-overflow-menu__stage']}
+              style={{ '--oxide-stage-scale': scale } as CSSProperties}
+            />,
+            root,
+          )
+        : null}
       <PortalMenu
+        container={stage}
         open={open}
         anchorRef={anchorRef}
         align="end"
         label={label}
         onClose={() => setOpen(false)}
       >
-        <div className={styles['oxide-overflow-menu']}>
+        <div className={styles['oxide-overflow-menu']} style={{ zoom: scale }}>
           {items.map((item) => (
             <MenuItem
               key={item.label}

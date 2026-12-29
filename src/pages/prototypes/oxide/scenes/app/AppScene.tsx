@@ -1,12 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { MobileNavStack } from '@mattermost/compass-proto';
 import {
+  CallScreen,
   NetworkModeSheet,
   NetworkStatusSheet,
   OXIDE_POSTS,
   OXIDE_SERVERS,
   OxideTabScaffold,
   ServersDrawer,
+  useOxideCall,
   useOxideOutbox,
   type OxideHomeTab,
   type OxidePost,
@@ -34,6 +36,8 @@ export type AppNav = {
   screen: AppScreen;
   channelId: string;
   threadId: string;
+  /** The full call screen is up (minimized: false, the call goes on). */
+  call: boolean;
 };
 
 type AppSceneProps = {
@@ -53,6 +57,7 @@ export default function AppScene({
   onLogOut,
 }: AppSceneProps) {
   const outbox = useOxideOutbox(OXIDE_POSTS);
+  const calls = useOxideCall();
   const [overlay, setOverlay] = useState<AppOverlay>(null);
   const [savedIds, setSavedIds] = useState(() =>
     OXIDE_POSTS.filter((p) => p.saved).map((p) => p.id),
@@ -87,6 +92,17 @@ export default function AppScene({
 
   const openChannel = (channelId: string) =>
     onNavChange({ channelId, screen: 'channel' });
+
+  // Start or join the open channel's call, then show the call screen.
+  const joinCall = (channelId: string) => {
+    calls.join(channelId);
+    onNavChange({ call: true });
+  };
+  // The Call entry point opens the screen with no call yet: join it.
+  const { current, join } = calls;
+  useEffect(() => {
+    if (nav.call && !current) join(nav.channelId);
+  }, [nav.call, nav.channelId, current, join]);
   const openThread = (threadId: string, from: AppScreen) => {
     const root = posts.find((p) => p.id === threadId);
     setThreadBack(from);
@@ -177,6 +193,9 @@ export default function AppScene({
           followedThreadIds={followedThreadIds}
           onToggleFollow={toggleFollow}
           onOpenThread={(id) => openThread(id, 'channel')}
+          calls={calls}
+          onJoinCall={() => joinCall(nav.channelId)}
+          onOpenCall={() => onNavChange({ call: true })}
           onSearchChannel={() => {
             setSearchQuery(`in:${nav.channelId} `);
             onNavChange({ tab: 'search', screen: 'tabs' });
@@ -217,6 +236,24 @@ export default function AppScene({
       >
         {renderScreen}
       </MobileNavStack>
+      <CallScreen
+        open={nav.call}
+        call={calls.current}
+        now={calls.now}
+        onCollapse={() => onNavChange({ call: false })}
+        onLeave={() => {
+          calls.leave();
+          onNavChange({ call: false });
+        }}
+        onToggleMute={calls.toggleMute}
+        onToggleHand={calls.toggleHand}
+        onReact={calls.react}
+        onToggleSpeaker={calls.toggleSpeaker}
+        onThread={() => {
+          if (calls.current) openChannel(calls.current.channelId);
+          onNavChange({ call: false });
+        }}
+      />
       <ServersDrawer
         open={overlay === 'servers'}
         onClose={close}

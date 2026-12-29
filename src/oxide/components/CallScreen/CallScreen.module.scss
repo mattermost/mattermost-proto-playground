@@ -1,0 +1,319 @@
+@keyframes call-screen-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes call-screen-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes call-screen-pulse {
+  to {
+    opacity: 0.4;
+  }
+}
+
+// CallContent.kt: full screen on the sidebar header colours, under the status
+// bar (z 3) and below sheets (z 40).
+.call-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--device-safe-top);
+  background: var(--oxide-call-bg);
+  color: var(--oxide-call-fg);
+  font-family: var(--font-family-body);
+  animation: call-screen-in var(--duration-moderate) var(--ease-transition);
+
+  &--exiting {
+    animation: call-screen-out var(--duration-moderate) var(--ease-transition)
+      forwards;
+  }
+
+  // CallHeader.kt: 52 high, padding h 24, columns 1 : 2 : 1.
+  &__header {
+    display: grid;
+    flex-shrink: 0;
+    grid-template-columns: 1fr 2fr 1fr;
+    align-items: center;
+    height: 52px; // CallHeader.kt; no token
+    padding: 0 var(--spacing-xxl);
+  }
+
+  &__status {
+    justify-self: start;
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
+  }
+
+  &__clock {
+    font-weight: var(--font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__connecting {
+    // CallClock.kt pulses over 800ms; no token that long.
+    animation: call-screen-pulse calc(var(--duration-moderate) * 8 / 3)
+      var(--ease-transition) infinite alternate;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  &__title {
+    justify-self: center;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  &__channel,
+  &__hands {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__channel {
+    color: var(--oxide-call-fg-muted);
+    font-size: var(--font-size-100);
+    line-height: var(--line-height-100);
+  }
+
+  &__hands {
+    padding: var(--spacing-xxs) var(--spacing-m);
+    border-radius: var(--radius-xl);
+    background: var(--oxide-call-chip);
+    font-size: var(--font-size-100);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-100);
+  }
+
+  &__collapse {
+    display: inline-flex;
+    justify-self: end;
+    align-items: center;
+    justify-content: center;
+    width: var(--spacing-xxxxxl);
+    height: var(--spacing-xxxxxl);
+    margin-inline-end: calc(var(--spacing-xs) * -1);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--oxide-call-fg);
+    }
+  }
+
+  &__grid {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+
+  &__grid-scroll {
+    height: 100%;
+
+    > :global(.simplebar-wrapper)
+      > :global(.simplebar-mask)
+      > :global(.simplebar-offset)
+      > :global(.simplebar-content-wrapper)
+      > :global(.simplebar-content) {
+      height: 100%;
+    }
+  }
+
+  // Wrapping, centred grid; scrolls when the cards do not fit.
+  &__cards {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: center;
+    min-height: 100%;
+  }
+
+  // ReactionStream.kt: 48 high row of emoji · count chips.
+  &__stream {
+    display: flex;
+    flex-shrink: 0;
+    gap: var(--spacing-xs);
+    align-items: center;
+    justify-content: center;
+    height: var(--spacing-xxxxxl);
+    padding: 0 var(--spacing-l);
+  }
+
+  &__stream-chip {
+    display: inline-flex;
+    gap: var(--spacing-xxxs);
+    align-items: center;
+    padding: var(--spacing-xxxs) var(--spacing-s);
+    border-radius: var(--radius-xl);
+    background: var(--oxide-call-chip);
+    font-size: var(--font-size-100);
+    animation: call-screen-in var(--duration-quick) var(--ease-entrance);
+  }
+
+  &__stream-emoji {
+    font-size: var(--font-size-300);
+    line-height: 1;
+  }
+
+  // CallControls.kt: top radius 20, fg@8%, padding 16, gap 12.
+  &__controls {
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    gap: var(--spacing-m);
+    padding: var(--spacing-l) var(--spacing-l)
+      calc(var(--spacing-l) + var(--device-safe-bottom));
+    border-radius: var(--spacing-xl) var(--spacing-xl) 0 0;
+    background: var(--oxide-call-panel);
+  }
+
+  &__reactions {
+    display: flex;
+    gap: var(--spacing-xs);
+    align-items: center;
+
+    &--disabled {
+      opacity: 0.5;
+    }
+  }
+
+  &__hand,
+  &__emoji,
+  &__mute,
+  &__round-button {
+    border: 0;
+    color: inherit;
+    font-family: inherit;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--oxide-call-fg);
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      cursor: default;
+    }
+  }
+
+  &__hand {
+    display: inline-flex;
+    flex: 1;
+    gap: var(--spacing-xs);
+    align-items: center;
+    justify-content: center;
+    height: var(--spacing-xxxxxl);
+    border-radius: var(--spacing-xxl);
+    background: var(--oxide-call-well);
+    font-size: var(--font-size-100);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  &__hand-glyph {
+    display: inline-flex;
+    color: var(--oxide-away);
+
+    &--raised {
+      color: var(--oxide-call-fg);
+    }
+  }
+
+  &__emoji {
+    flex-shrink: 0;
+    width: var(--spacing-xxxxxl);
+    height: var(--spacing-xxxxxl);
+    padding: 0;
+    border-radius: var(--radius-pill);
+    background: var(--oxide-call-well);
+    font-size: var(--font-size-300);
+    line-height: 1;
+  }
+
+  // MuteButton.kt: full width, 56 high, radius 20; green and dark ink when live.
+  &__mute {
+    display: flex;
+    gap: var(--spacing-xs);
+    align-items: center;
+    justify-content: center;
+    height: 56px; // MuteButton.kt; no token
+    border-radius: var(--spacing-xl);
+    background: var(--oxide-call-well);
+    font-size: var(--font-size-200);
+    font-weight: var(--font-weight-semibold);
+    transition: background-color var(--duration-quick) var(--ease-transition);
+
+    &:disabled {
+      opacity: 0.5;
+    }
+
+    &--live {
+      background: var(--oxide-online);
+      color: var(--oxide-call-bg);
+    }
+  }
+
+  &__buttons {
+    display: flex;
+    justify-content: space-evenly;
+  }
+
+  // RoundButton.kt: 60 circle, 32 glyph, 12 SemiBold label 4 below.
+  &__round {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xxxs);
+    align-items: center;
+
+    &--disabled {
+      opacity: 0.5;
+    }
+  }
+
+  &__round-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px; // RoundButton.kt; no token
+    height: 60px;
+    padding: 0;
+    border-radius: var(--radius-pill);
+    transition:
+      background-color var(--duration-quick) var(--ease-transition),
+      color var(--duration-quick) var(--ease-transition);
+
+    &--well {
+      background: var(--oxide-call-well);
+    }
+
+    &--filled {
+      background: var(--oxide-call-fg);
+      color: var(--oxide-call-bg);
+    }
+
+    &--leave {
+      background: var(--oxide-dnd);
+      color: var(--oxide-white);
+    }
+  }
+
+  &__round-label {
+    font-size: var(--font-size-75);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-75);
+    white-space: nowrap;
+  }
+}

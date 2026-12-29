@@ -311,6 +311,43 @@ export function oxideChannel(id: string): OxideChannel {
   return OXIDE_CHANNELS[id] ?? OXIDE_CHANNELS['town-square'];
 }
 
+// ─── Calls ────────────────────────────────────────────────────────────────────
+
+/** Someone in a call (core `CallParticipantUi`). */
+export interface OxideCallParticipant {
+  userId: string;
+  muted: boolean;
+  /** When the hand went up (ms); unset when lowered. */
+  raisedHandAt?: number;
+  /** Emoji shown on the tile for a few seconds after a reaction. */
+  reaction?: string;
+}
+
+/** A call already running in a channel when the prototype opens. */
+export interface OxideRunningCall {
+  channelId: string;
+  /** Minutes before load that it started (the timer counts from here). */
+  startedMinutesAgo: number;
+  hostId: string;
+  participants: OxideCallParticipant[];
+}
+
+/** Logistics has a call going (its row shows the call glyph). */
+export const OXIDE_RUNNING_CALLS: OxideRunningCall[] = [
+  {
+    channelId: 'logistics',
+    startedMinutesAgo: 12,
+    hostId: 'marco',
+    participants: [
+      { userId: 'marco', muted: false },
+      { userId: 'sofia', muted: false },
+      { userId: 'lukas', muted: true },
+      { userId: 'david', muted: true, raisedHandAt: 1 },
+      { userId: 'isabella', muted: true },
+    ],
+  },
+];
+
 export interface OxideCategory {
   id: string;
   /** Shown uppercase by the sidebar. */

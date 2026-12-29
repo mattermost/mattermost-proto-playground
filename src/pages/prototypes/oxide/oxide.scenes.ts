@@ -1,13 +1,15 @@
 import type { OxideHomeTab } from '@/oxide';
 
 /** Scene-switcher entry points of the Oxide sample. */
-export type SceneId = 'onboarding' | OxideHomeTab | 'channel' | 'thread';
+export type SceneId =
+  'onboarding' | OxideHomeTab | 'channel' | 'thread' | 'call';
 
 export const SCENES: { id: SceneId; label: string }[] = [
   { id: 'onboarding', label: 'Onboarding' },
   { id: 'home', label: 'Home' },
   { id: 'channel', label: 'Channel' },
   { id: 'thread', label: 'Thread' },
+  { id: 'call', label: 'Call' },
   { id: 'search', label: 'Search' },
   { id: 'activity', label: 'Activity' },
   { id: 'saved', label: 'Saved' },

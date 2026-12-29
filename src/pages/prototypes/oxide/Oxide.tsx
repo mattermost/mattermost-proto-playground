@@ -18,13 +18,16 @@ export default function Oxide() {
     screen: 'tabs',
     channelId: 'incident-response',
     threadId: 'ir-1',
+    call: false,
   });
 
   const activeScene: SceneId = !signedIn
     ? 'onboarding'
-    : nav.screen === 'tabs'
-      ? nav.tab
-      : nav.screen;
+    : nav.call
+      ? 'call'
+      : nav.screen === 'tabs'
+        ? nav.tab
+        : nav.screen;
 
   const changeNav = useCallback(
     (next: Partial<AppNav>) => setNav((n) => ({ ...n, ...next })),
@@ -38,9 +41,20 @@ export default function Oxide() {
       return;
     }
     setSignedIn(true);
+    if (next === 'call') {
+      // Joins the call running in Logistics.
+      setNav((n) => ({
+        ...n,
+        screen: 'channel',
+        channelId: 'logistics',
+        call: true,
+      }));
+      return;
+    }
     if (next === 'channel' || next === 'thread') {
       setNav((n) => ({
         ...n,
+        call: false,
         screen: next,
         // The thread scene opens the sample thread in its channel.
         ...(next === 'thread'
@@ -49,7 +63,7 @@ export default function Oxide() {
       }));
       return;
     }
-    setNav((n) => ({ ...n, tab: next, screen: 'tabs' }));
+    setNav((n) => ({ ...n, tab: next, screen: 'tabs', call: false }));
   }, []);
 
   return (

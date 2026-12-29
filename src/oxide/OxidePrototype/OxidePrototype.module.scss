@@ -1,15 +1,20 @@
 .oxide-prototype {
+  position: relative;
   height: 100%;
   background-color: rgba(var(--center-channel-color-rgb), 0.04);
 
-  // Scrollbar's content is auto height; pass the page height down so the
-  // stage can centre the phone.
-  > :global(.simplebar-wrapper)
-    > :global(.simplebar-mask)
-    > :global(.simplebar-offset)
-    > :global(.simplebar-content-wrapper)
-    > :global(.simplebar-content) {
+  &__scroll {
     height: 100%;
+
+    // Scrollbar's content is auto height; pass the page height down so the
+    // stage can centre the phone.
+    > :global(.simplebar-wrapper)
+      > :global(.simplebar-mask)
+      > :global(.simplebar-offset)
+      > :global(.simplebar-content-wrapper)
+      > :global(.simplebar-content) {
+      height: 100%;
+    }
   }
 
   &__stage {
@@ -19,6 +24,37 @@
     min-height: 100%;
     padding: var(--spacing-xxl);
     box-sizing: border-box;
+  }
+
+  // Holds the scaled phone's visual size, so the stage centres and scrolls it.
+  &__fit {
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  &__phone {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    transform-origin: 0 0;
+  }
+
+  &__zoom {
+    position: absolute;
+    right: var(--spacing-l);
+    bottom: var(--spacing-l);
+    display: flex;
+    gap: var(--spacing-xs);
+    align-items: center;
+  }
+
+  &__zoom-value {
+    min-width: 4ch;
+    color: rgba(var(--center-channel-color-rgb), 0.64);
+    font-size: var(--font-size-75);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
   }
 
   &__controls {

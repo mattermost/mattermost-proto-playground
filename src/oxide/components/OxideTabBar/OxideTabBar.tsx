@@ -51,7 +51,9 @@ export default function OxideTabBar({
         onClick={() => onChange(tab.id)}
       >
         <span className={styles['oxide-tab-bar__glyph']}>
-          <Icon glyph={tab.glyph} size="24" />
+          <span className={styles['oxide-tab-bar__icon']}>
+            <Icon glyph={tab.glyph} size="24" />
+          </span>
           {badge > 0 ? (
             <MentionBadge
               className={styles['oxide-tab-bar__badge']}

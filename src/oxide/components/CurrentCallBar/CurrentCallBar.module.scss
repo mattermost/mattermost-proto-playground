@@ -1,0 +1,122 @@
+@keyframes current-call-bar-in {
+  from {
+    opacity: 0;
+  }
+}
+
+// CurrentCallBar.kt: margin h 8 v 4, height 60, radius 8, padding h 10,
+// header bg with an 8% text overlay and a 16% border.
+.current-call-bar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  height: 60px; // CurrentCallBar.kt height; no token
+  margin: var(--spacing-xxxs) var(--spacing-xs);
+  padding: 0 var(--spacing-s);
+  border: 1px solid var(--oxide-call-chip);
+  border-radius: var(--radius-m);
+  background:
+    linear-gradient(var(--oxide-call-panel), var(--oxide-call-panel)),
+    var(--oxide-call-bg);
+  color: var(--oxide-call-fg);
+  font-family: var(--font-family-body);
+  animation: current-call-bar-in var(--duration-quick) var(--ease-entrance);
+
+  &__open {
+    display: flex;
+    flex: 1;
+    gap: var(--spacing-s);
+    align-items: center;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: start;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--oxide-call-fg);
+      outline-offset: -2px;
+      border-radius: var(--radius-m);
+    }
+  }
+
+  &__lead {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--spacing-xxxxl);
+    height: var(--spacing-xxxxl);
+    border-radius: var(--radius-pill);
+    background: var(--oxide-call-chip);
+  }
+
+  // 3dp ring in online@32% around the active speaker.
+  &__speaker {
+    display: inline-flex;
+    border-radius: var(--radius-pill);
+    box-shadow: 0 0 0 3px var(--oxide-online-halo-inner);
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__talking,
+  &__meta {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__talking {
+    font-size: var(--font-size-100);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-100);
+  }
+
+  &__meta {
+    color: var(--oxide-call-fg-muted);
+    font-size: var(--font-size-75);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--line-height-75);
+  }
+
+  &__button {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--spacing-xxxxl);
+    height: var(--spacing-xxxxl);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--oxide-call-well);
+    color: inherit;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--oxide-call-fg);
+      outline-offset: 2px;
+    }
+
+    &--leave {
+      background: var(--oxide-dnd);
+      color: var(--oxide-white);
+    }
+  }
+
+  &__divider {
+    flex-shrink: 0;
+    width: 1px;
+    height: var(--spacing-xxl);
+    margin: 0 var(--spacing-xxs);
+    background: var(--oxide-call-chip);
+  }
+}
