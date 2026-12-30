@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
 import BookOutlineIcon from '@mattermost/compass-icons/components/book-outline';
 import FileTextOutlineIcon from '@mattermost/compass-icons/components/file-text-outline';
+import ProductBoardsIcon from '@mattermost/compass-icons/components/product-boards';
+import ProductChannelsIcon from '@mattermost/compass-icons/components/product-channels';
 import { EmptyState } from '@mattermost/compass-ui/components/empty-state';
 import { Icon } from '@mattermost/compass-ui/components/icon';
 import {
-  BullseyeArrowIcon,
   ChannelHeader,
   ChannelsSidebar,
   ChannelsSidebarAddButton,
@@ -18,7 +19,6 @@ import {
   confluxPageById,
   confluxSpacePages,
   createAvatarRegistry,
-  MessageProcessingOutlineIcon,
   ProductRail,
   ProductRailTeamButton,
   ProductShell,
@@ -33,18 +33,21 @@ import styles from '../Conflux.module.scss';
 /** Products in the rail; only Docs is built in this prototype. */
 export type DocsProduct = 'channels' | 'boards' | 'docs';
 
+// The webapp rail: product glyphs at 20px in a 36px tile.
 const PRODUCTS: (ProductRailItemData & { id: DocsProduct })[] = [
   {
     id: 'channels',
     label: 'Channels',
-    icon: <MessageProcessingOutlineIcon size={24} />,
+    icon: <ProductChannelsIcon size={20} />,
   },
-  { id: 'boards', label: 'Boards', icon: <BullseyeArrowIcon size={24} /> },
-  { id: 'docs', label: 'Docs', icon: <FileTextOutlineIcon size={24} /> },
+  { id: 'boards', label: 'Boards', icon: <ProductBoardsIcon size={20} /> },
+  { id: 'docs', label: 'Docs', icon: <FileTextOutlineIcon size={20} /> },
 ];
 
+// Two teams, so the rail's team button shows the stacked card behind the current team.
 const TEAMS: ProductRailTeam[] = [
   { id: 'mattermost', name: 'Mattermost', initials: 'MA' },
+  { id: 'design', name: 'Design', initials: 'DE' },
 ];
 
 const TREE_ID = 'conflux-space-tree';
@@ -160,7 +163,8 @@ export function DocsScene({
 
   return (
     <ProductShell
-      product={product}
+      // The webapp keeps the Channels header (search, mentions, saved) in every product.
+      product="channels"
       userAvatarSrc={avatarLeonard}
       userAvatarAlt="Leonard Riley"
       productRail={
