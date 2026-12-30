@@ -29,7 +29,6 @@ fix the kit in compass-design.
 | Space channel row with a book icon and a chevron            | `ChannelsSidebar` row: `customLeadingVisual` + `ConfluxSpaceToggle`          |
 | Page tree under the space (children slot)                   | `ConfluxPageTree` in the row's `children`                                    |
 | "Add Spaces" at the end of the group                        | `ChannelsSidebarAddButton` in the group `footer`                             |
-| Space home (hero, metrics, prompts, Recently updated)       | `ConfluxSpaceHome`                                                           |
 | Space home page ("Set as space home")                       | `ConfluxPageView` with `space` and `home`; the tree uses `confluxSpacePages` |
 | Page view (page bar, breadcrumbs, title, document, minimap) | `ConfluxPageView`                                                            |
 | Page share modal (`PageShareModal`)                         | `ConfluxShareModal` with `CONFLUX_PEOPLE`, in `ProductShell`'s `overlay`     |
@@ -38,13 +37,12 @@ fix the kit in compass-design.
 
 ## Scenes
 
-| Scene        | What to try                                                                                                                                                                                 |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Space home   | The space with a home page (Welcome), as live spaces have: page bar with Set status, the space hero, then the page. Shared "Can view", so no toolbar. Welcome leaves the tree and the count |
-| No home page | A space with no home page: the top bar (Quick find, New page, Share), hero, prompts and Recently updated                                                                                    |
-| Page         | Onboarding, which has no status (Set status). Open a page in the tree; its ancestors expand                                                                                                 |
-| Subpage      | Release process (In review) under Engineering: breadcrumbs back to Engineering and the space home                                                                                           |
-| Share        | Release process with its share modal: search people, pick some (chips), set their role, Share; Open / Restricted; Can edit                                                                  |
+| Scene      | What to try                                                                                                                                                                                 |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Space home | The space with a home page (Welcome), as live spaces have: page bar with Set status, the space hero, then the page. Shared "Can view", so no toolbar. Welcome leaves the tree and the count |
+| Page       | Onboarding, which has no status (Set status). Open a page in the tree; its ancestors expand                                                                                                 |
+| Subpage    | Release process (In review) under Engineering: breadcrumbs back to Engineering and the space home                                                                                           |
+| Share      | Release process with its share modal: search people, pick some (chips), set their role, Share; Open / Restricted; Can edit                                                                  |
 
 Channels and Boards in the product rail show an empty state. The formatting toolbar folds
 its buttons into + as the page bar narrows, as the plugin does: widen or narrow the window to see it.
@@ -54,5 +52,6 @@ its buttons into + as the page bar narrows, as the plugin does: widen or narrow 
 Editing (the collaborative editor; the toolbar buttons and the slash and insert menus do
 nothing), comments and inline comments, version history, templates, the space share
 modal, "Who has access" and attribute-based page restrictions,
-drag-and-drop in the tree, and the page and status menus. Their buttons are
+drag-and-drop in the tree, the page and status menus, and a space with no home page
+yet (the kit's `ConfluxSpaceHome`, which spaces show before anyone writes an overview). Their buttons are
 present but do nothing.

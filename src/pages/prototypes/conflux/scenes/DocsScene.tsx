@@ -9,13 +9,11 @@ import {
   ChannelsSidebar,
   ChannelsSidebarAddButton,
   CONFLUX_PAGES,
-  CONFLUX_RECENT_PAGES,
   CONFLUX_SPACE,
   ConfluxPageTree,
   CONFLUX_PEOPLE,
   ConfluxPageView,
   ConfluxShareModal,
-  ConfluxSpaceHome,
   ConfluxSpaceToggle,
   confluxPageById,
   confluxSpacePages,
@@ -29,6 +27,7 @@ import {
   type ProductRailTeam,
 } from '@mattermost/compass-proto';
 import avatarLeonard from '@/assets/avatars/Leonard Riley.png';
+import { HOME_PAGE_ID } from '../conflux.scenes';
 import styles from '../Conflux.module.scss';
 
 /** Products in the rail; only Docs is built in this prototype. */
@@ -50,6 +49,12 @@ const TEAMS: ProductRailTeam[] = [
 
 const TREE_ID = 'conflux-space-tree';
 
+/** The space with its home page set, as "Set as space home" leaves it. */
+const SPACE = { ...CONFLUX_SPACE, homePageId: HOME_PAGE_ID };
+const HOME_PAGE = confluxPageById(CONFLUX_PAGES, HOME_PAGE_ID)!;
+// The home page leaves the tree and its sub-pages move up, as in the plugin.
+const TREE_PAGES = confluxSpacePages(CONFLUX_PAGES, HOME_PAGE_ID);
+
 // compass-proto doesn't bundle images: map the fixture people to their photos.
 const AVATARS = createAvatarRegistry(
   import.meta.glob('@/assets/avatars/*.png', {
@@ -61,7 +66,7 @@ const AVATARS = createAvatarRegistry(
 type Props = {
   product: DocsProduct;
   onProductChange: (product: DocsProduct) => void;
-  /** The open page; `undefined` shows the space home. */
+  /** The open page; `undefined` shows the space's home page. */
   openId: string | undefined;
   onOpen: (id: string | undefined) => void;
   expandedIds: string[];
@@ -72,8 +77,6 @@ type Props = {
   /** The open page's share modal. */
   shareOpen: boolean;
   onShareOpenChange: (open: boolean) => void;
-  /** The space's home page, if it has one: shown when the space opens. */
-  homePageId: string | undefined;
 };
 
 /**
@@ -92,21 +95,10 @@ export function DocsScene({
   onToggleSpace,
   shareOpen,
   onShareOpenChange,
-  homePageId,
 }: Props) {
-  const space = useMemo(
-    () => (homePageId ? { ...CONFLUX_SPACE, homePageId } : CONFLUX_SPACE),
-    [homePageId],
-  );
   const page = confluxPageById(CONFLUX_PAGES, openId);
-  const homePage = confluxPageById(CONFLUX_PAGES, homePageId);
-  // The home page leaves the tree and its sub-pages move up, as in the plugin.
-  const treePages = useMemo(
-    () => confluxSpacePages(CONFLUX_PAGES, homePageId),
-    [homePageId],
-  );
-  // The page the share modal and page bar act on: the open page, or the home page.
-  const shownPage = page ?? homePage;
+  // The page the share modal acts on: the open page, or the home page.
+  const shownPage = page ?? HOME_PAGE;
 
   const sidebarModel = useMemo<ChannelsSidebarModel>(
     () => ({
@@ -146,7 +138,7 @@ export function DocsScene({
                   <div className={styles['conflux__space-tree-inner']}>
                     <ConfluxPageTree
                       label={CONFLUX_SPACE.name}
-                      pages={treePages}
+                      pages={TREE_PAGES}
                       activeId={page?.id}
                       expandedIds={expandedIds}
                       onToggle={onTogglePage}
@@ -161,15 +153,7 @@ export function DocsScene({
         },
       ],
     }),
-    [
-      page,
-      treePages,
-      spaceOpen,
-      expandedIds,
-      onOpen,
-      onTogglePage,
-      onToggleSpace,
-    ],
+    [page, spaceOpen, expandedIds, onOpen, onTogglePage, onToggleSpace],
   );
 
   const isDocs = product === 'docs';
@@ -191,15 +175,13 @@ export function DocsScene({
       }
       // Rendered in the shell so its scrim stays inside the app frame.
       overlay={
-        shownPage && (
-          <ConfluxShareModal
-            open={shareOpen}
-            pageTitle={shownPage.title}
-            people={CONFLUX_PEOPLE}
-            avatars={AVATARS}
-            onClose={() => onShareOpenChange(false)}
-          />
-        )
+        <ConfluxShareModal
+          open={shareOpen}
+          pageTitle={shownPage.title}
+          people={CONFLUX_PEOPLE}
+          avatars={AVATARS}
+          onClose={() => onShareOpenChange(false)}
+        />
       }
       sidebar={
         isDocs ? (
@@ -230,31 +212,25 @@ export function DocsScene({
                 key={page.id}
                 page={page}
                 pages={CONFLUX_PAGES}
-                space={space}
-                onHome={() => onOpen(undefined)}
-                onOpen={onOpen}
-                onShare={() => onShareOpenChange(true)}
-              />
-            ) : homePage ? (
-              // The space's home page: the space's hero over the page, under
-              // the page bar. Shared "Can view" like the user's live spaces,
-              // so it has no formatting toolbar.
-              <ConfluxPageView
-                key={homePage.id}
-                page={homePage}
-                pages={CONFLUX_PAGES}
-                space={space}
-                home
-                canEdit={false}
+                space={SPACE}
                 onHome={() => onOpen(undefined)}
                 onOpen={onOpen}
                 onShare={() => onShareOpenChange(true)}
               />
             ) : (
-              <ConfluxSpaceHome
-                space={space}
-                pages={CONFLUX_RECENT_PAGES}
+              // The space's home page: the space's hero over the page, under
+              // the page bar. Shared "Can view" like the user's live spaces,
+              // so it has no formatting toolbar.
+              <ConfluxPageView
+                key={HOME_PAGE.id}
+                page={HOME_PAGE}
+                pages={CONFLUX_PAGES}
+                space={SPACE}
+                home
+                canEdit={false}
+                onHome={() => onOpen(undefined)}
                 onOpen={onOpen}
+                onShare={() => onShareOpenChange(true)}
               />
             )}
           </div>

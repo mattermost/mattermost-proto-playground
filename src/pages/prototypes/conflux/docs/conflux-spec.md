@@ -66,7 +66,10 @@ Measured live on Release process (1600 viewport).
 | General access | footer with divider: globe, "Open ⌄" 14/600 at 75,196, "Anyone in" + link "this space" 12/600, "Can edit ⌄" at 571,197                   |
 | Options        | Open / Restricted; Can edit, Can comment, Can view; More actions: Apply to sub-pages, Copy parent’s access                               |
 
-## Space home
+## Space home with no home page
+
+Not in a scene: the kit's `ConfluxSpaceHome`, which a space shows before it has a
+home page.
 
 | Part             | Value                                                                 |
 | ---------------- | --------------------------------------------------------------------- |
