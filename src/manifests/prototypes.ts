@@ -5,6 +5,7 @@ import WorkingHours from '@/pages/prototypes/working-hours/WorkingHours';
 import WorkingHoursMobile from '@/pages/prototypes/working-hours-mobile/WorkingHoursMobile';
 import OutboundCalls from '@/pages/prototypes/outbound-calls/OutboundCalls';
 import VideoCalls from '@/pages/prototypes/video-calls/VideoCalls';
+import Oxide from '@/pages/prototypes/oxide/Oxide';
 
 export type PrototypeEntry = {
   id: string;
@@ -49,6 +50,12 @@ export const PROTOTYPES: PrototypeEntry[] = [
     label: 'Video Calls',
     path: '/prototypes/video-calls',
     component: VideoCalls,
+  },
+  {
+    id: 'oxide',
+    label: 'Oxide sample',
+    path: '/prototypes/oxide',
+    component: Oxide,
   },
 ];
 

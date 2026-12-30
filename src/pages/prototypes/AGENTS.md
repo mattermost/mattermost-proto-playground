@@ -224,6 +224,17 @@ Invented UI must:
 - Meet text ≥ **0.72** / icon ≥ **0.56** opacity floors
 - Not invent Button, input, badge, or modal chrome that Compass already ships
 
+### Oxide prototypes
+
+Prototypes of the Oxide mobile client (Android and iOS) are built from the Oxide kit in `@mattermost/compass-proto`, not from the Compass `Mobile*` components. The kit's source, rules and component list are in compass-design (`packages/compass-proto/src/oxide/`, its `README.md`, and the Oxide kit section of `packages/compass-proto/AGENTS.md`). The **Oxide sample** (`oxide/`) is the reference.
+
+- Wrap the prototype in `OxidePrototype` from `@/components/layout/OxidePrototype`. It replaces `DeviceFrame` and the scene switcher wiring: it owns the phone stage, the provider, the theme mapping, and the Platform and Network switchers, and registers the avatars and sample photo with the kit. Pass `scenes` / `scene` / `onSceneChange` for a scene switcher; do not call `setCenterSlot` yourself.
+- Import kit components from `@mattermost/compass-proto`. Build scenes from kit components first, then Compass, then primitives.
+- Do not branch on platform in scenes. If Android and iOS differ, the difference belongs in a kit component, so fix it in compass-design.
+- Hooks that read the network (`useOxide`, `useOxideOutbox`) must run inside `OxidePrototype`: put app state in a child component (see the sample's `scenes/app/AppScene.tsx`). Call `useOxideOutbox` once and pass its result down.
+- Copy comes from the Oxide shells; the sample's `docs/oxide-spec.md` lists labels, empty states and dialog text.
+- A kit change is a compass-design PR. The playground links compass-proto from the sibling checkout, so no release is needed: build it (`npm run build` in `packages/compass-proto`) and the playground picks it up.
+
 ## Scene navigation (default)
 
 URLs in `src/manifests/prototypes.ts` use **`PrototypeTopNav`** (back, title, center slot, theme) — not full Compass `TopNav`.

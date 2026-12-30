@@ -1,0 +1,22 @@
+.find-channels-sheet {
+  &__field {
+    padding: 0 var(--spacing-l) var(--spacing-xs);
+  }
+
+  &__label {
+    margin: 0;
+    padding: var(--spacing-l) var(--spacing-xl) var(--spacing-xxs);
+    color: rgba(var(--sidebar-text-rgb), 0.72);
+    font-size: var(--font-size-75);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-75);
+    letter-spacing: 0.02em;
+  }
+
+  &__empty {
+    margin: 0;
+    padding: var(--spacing-xl);
+    color: rgba(var(--sidebar-text-rgb), 0.72);
+    text-align: center;
+  }
+}

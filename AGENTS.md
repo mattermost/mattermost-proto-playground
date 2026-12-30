@@ -28,6 +28,8 @@ Look up the component first (cheat sheet → installed `.d.ts` → sibling guide
 
 Playground `src/components/` is for catalog chrome and layout only.
 
+**Exception — Oxide:** prototypes of the Oxide mobile client use the Oxide kit, which lives in `@mattermost/compass-proto` (`packages/compass-proto/src/oxide/` in compass-design), not the Compass mobile components. The playground adds only `OxidePrototype` (`src/components/layout/OxidePrototype/`). See [src/pages/prototypes/AGENTS.md](src/pages/prototypes/AGENTS.md#oxide-prototypes).
+
 Lookup protocol, choose-this-not-that, overlays, and when to invent UI: [src/pages/prototypes/AGENTS.md](src/pages/prototypes/AGENTS.md#imports).
 
 ### Import convention
@@ -96,6 +98,7 @@ Use `@coderabbitai review` only for new commits it has not reviewed.
 
 - [src/pages/prototypes/AGENTS.md](src/pages/prototypes/AGENTS.md) — Prototypes
 - [src/pages/prototypes/AGENTS.md#prototype-docs](src/pages/prototypes/AGENTS.md#prototype-docs) — Per-prototype `docs/` (requirements, PRFAQ, specs); read first
+- [src/pages/prototypes/AGENTS.md#oxide-prototypes](src/pages/prototypes/AGENTS.md#oxide-prototypes) — Oxide mobile prototypes (kit in compass-proto)
 - [docs/COMPASS-REPO-SPLIT.md](docs/COMPASS-REPO-SPLIT.md) — Split plan
 - [.agents/skills/scaffold-prototype/SKILL.md](.agents/skills/scaffold-prototype/SKILL.md) — Scaffolding a multi-scene prototype
 - [compass-build](https://github.com/mattermost/compass-design/blob/main/skills/compass-toolkit/skills/compass-build/SKILL.md) — Compass rules for prototype scene UI

@@ -1,0 +1,25 @@
+.you-tab {
+  &__dot {
+    display: block;
+    width: 14px;
+    height: 14px;
+    margin: auto;
+    border-radius: var(--radius-pill);
+
+    &--online {
+      background: var(--online-indicator);
+    }
+
+    &--away {
+      background: var(--away-indicator);
+    }
+
+    &--dnd {
+      background: var(--dnd-indicator);
+    }
+
+    &--offline {
+      background: rgba(var(--center-channel-color-rgb), 0.35);
+    }
+  }
+}
