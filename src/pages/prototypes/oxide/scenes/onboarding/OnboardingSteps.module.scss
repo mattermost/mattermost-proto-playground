@@ -1,5 +1,5 @@
 // Step-level layout for the sample onboarding flow. Screen chrome, fields and
-// buttons come from the Oxide kit (`@/oxide`).
+// buttons come from the Oxide kit (`@mattermost/compass-proto`).
 
 .onboarding-steps {
   &__lockup {
@@ -92,10 +92,18 @@
     flex-direction: column;
   }
 
+  // 24 above Connect: the body's 16 gap plus 8.
+  &__connect {
+    display: flex;
+    flex-direction: column;
+    margin-top: var(--spacing-xs);
+  }
+
   &__disclosure {
     display: inline-flex;
     align-items: center;
-    align-self: flex-start;
+    // Centred on the brand layout (AdvancedOptions.kt).
+    align-self: center;
     gap: var(--spacing-xxs);
     min-height: 44px;
     padding: 0;

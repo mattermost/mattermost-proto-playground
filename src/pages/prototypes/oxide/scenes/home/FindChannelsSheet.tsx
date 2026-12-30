@@ -1,6 +1,11 @@
 import { useState } from 'react';
 import { MobileSearchField } from '@mattermost/compass-proto';
-import { ChannelRow, OXIDE_CHANNELS, OxideSheet, oxideUser } from '@/oxide';
+import {
+  ChannelRow,
+  OXIDE_CHANNELS,
+  OxideSheet,
+  oxideUser,
+} from '@mattermost/compass-proto';
 import styles from './FindChannelsSheet.module.scss';
 
 type FindChannelsSheetProps = {

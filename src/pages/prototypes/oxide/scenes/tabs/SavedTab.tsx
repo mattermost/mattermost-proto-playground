@@ -8,7 +8,7 @@ import {
   oxideChannel,
   oxideUser,
   type OxidePost,
-} from '@/oxide';
+} from '@mattermost/compass-proto';
 
 type SavedTabProps = {
   posts: OxidePost[];
@@ -25,6 +25,7 @@ export default function SavedTab({
   const saved = posts.filter((p) => p.saved).reverse();
   return (
     <OxideScreen
+      surface="page"
       header={
         <OxideTopBar title="Saved" onConnectionClick={onConnectionClick} />
       }
@@ -35,6 +36,7 @@ export default function SavedTab({
           return (
             <FeedRow
               key={post.id}
+              list="saved"
               name={author.name}
               avatarSrc={author.avatar}
               time={post.time}

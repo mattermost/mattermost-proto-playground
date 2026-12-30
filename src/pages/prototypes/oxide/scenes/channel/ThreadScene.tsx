@@ -11,7 +11,7 @@ import {
   threadReplies,
   type OxideOutbox,
   type OxidePost,
-} from '@/oxide';
+} from '@mattermost/compass-proto';
 import { FailedSendSheet, PostActionsSheet } from './PostSheets';
 import styles from './ThreadScene.module.scss';
 

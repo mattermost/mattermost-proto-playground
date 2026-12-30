@@ -1,5 +1,8 @@
 import { useCallback, useRef, useState } from 'react';
-import { OnboardingSurface, type OnboardingMotion } from '@/oxide';
+import {
+  OnboardingSurface,
+  type OnboardingMotion,
+} from '@mattermost/compass-proto';
 import ConnectStep from './ConnectStep';
 import LoginStep from './LoginStep';
 import NoticeStep from './NoticeStep';

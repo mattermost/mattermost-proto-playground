@@ -1,12 +1,12 @@
 import { useCallback, useState } from 'react';
-import { OxidePrototype } from '@/oxide';
+import { OxidePrototype } from '@/components/layout/OxidePrototype';
 import { SCENES, type SceneId } from './oxide.scenes';
 import AppScene, { type AppNav } from './scenes/app/AppScene';
 import OnboardingScene from './scenes/onboarding/OnboardingScene';
 
 /**
  * Oxide sample: first run and the signed-in app, built only from the Oxide
- * kit (`@/oxide`). Copy this folder to start a new Oxide prototype.
+ * kit (in `@mattermost/compass-proto`). Copy this folder to start a new Oxide prototype.
  *
  * The orchestrator keeps only what the scene switcher needs (signed in,
  * tab, screen, open channel / thread). App data lives in `AppScene`.
@@ -45,6 +45,7 @@ export default function Oxide() {
       // Joins the call running in Logistics.
       setNav((n) => ({
         ...n,
+        tab: 'home',
         screen: 'channel',
         channelId: 'logistics',
         call: true,
@@ -54,6 +55,8 @@ export default function Oxide() {
     if (next === 'channel' || next === 'thread') {
       setNav((n) => ({
         ...n,
+        // Opened from Home; iOS shows the tab bar under the conversation.
+        tab: 'home',
         call: false,
         screen: next,
         // The thread scene opens the sample thread in its channel.
@@ -71,6 +74,8 @@ export default function Oxide() {
       scenes={SCENES}
       scene={activeScene}
       onSceneChange={handleSceneChange}
+      // Onboarding is the denim brand surface in every theme.
+      statusBarStyle={signedIn ? undefined : 'light'}
     >
       {signedIn ? (
         <AppScene

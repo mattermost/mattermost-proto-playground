@@ -6,7 +6,7 @@ import {
   threadReplies,
   type FeedRowKind,
   type OxidePost,
-} from '@/oxide';
+} from '@mattermost/compass-proto';
 
 export type ActivityFilter = 'all' | 'mentions' | 'threads' | 'dms' | 'sent';
 

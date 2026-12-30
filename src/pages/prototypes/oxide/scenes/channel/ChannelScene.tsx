@@ -19,7 +19,7 @@ import {
   type OxideCalls,
   type OxideOutbox,
   type OxidePost,
-} from '@/oxide';
+} from '@mattermost/compass-proto';
 import { AttachSheet, FailedSendSheet, PostActionsSheet } from './PostSheets';
 
 type ChannelSceneProps = {

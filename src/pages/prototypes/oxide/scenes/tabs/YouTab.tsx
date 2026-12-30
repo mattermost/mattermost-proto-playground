@@ -12,11 +12,12 @@ import {
   OxideSheet,
   OxideSheetAction,
   OxideTopBar,
+  YouFooter,
   YouIdentity,
   YouRow,
   YouSection,
   type OxidePresence,
-} from '@/oxide';
+} from '@mattermost/compass-proto';
 import styles from './YouTab.module.scss';
 
 const PRESENCE: { id: OxidePresence; label: string }[] = [
@@ -53,7 +54,14 @@ export default function YouTab({
 
   return (
     <OxideScreen
-      header={<OxideTopBar title="You" onConnectionClick={onConnectionClick} />}
+      surface="page"
+      header={
+        <OxideTopBar
+          title="You"
+          iosTitle="Profile"
+          onConnectionClick={onConnectionClick}
+        />
+      }
     >
       <YouIdentity
         name={OXIDE_ME.name}
@@ -92,13 +100,7 @@ export default function YouTab({
           onClick={() => setLogOutOpen(true)}
         />
       </YouSection>
-      <button
-        type="button"
-        className={styles['you-tab__version']}
-        onClick={onAbout}
-      >
-        Mattermost EXP 0.9.0 (412)
-      </button>
+      <YouFooter onClick={onAbout}>Mattermost EXP 0.9.0 (412)</YouFooter>
 
       <OxideSheet
         open={presenceOpen}

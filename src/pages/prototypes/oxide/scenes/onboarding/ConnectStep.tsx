@@ -9,7 +9,7 @@ import {
   OnboardingField,
   OnboardingScreen,
   type OnboardingMotion,
-} from '@/oxide';
+} from '@mattermost/compass-proto';
 import styles from './OnboardingSteps.module.scss';
 
 type Lookup =
@@ -122,11 +122,6 @@ export default function ConnectStep({
       }
       title="Connect to your server"
       description="Connect to your organization’s own Mattermost server, running on infrastructure you control."
-      bottom={
-        <OnboardingButton disabled={url.trim() === ''} onClick={connect}>
-          Connect
-        </OnboardingButton>
-      }
     >
       <OnboardingField
         label="Server URL"
@@ -210,6 +205,12 @@ export default function ConnectStep({
             </fieldset>
           </div>
         </div>
+      </div>
+      {/* AddServerContent.kt: Connect follows the form, centred with it. */}
+      <div className={styles['onboarding-steps__connect']}>
+        <OnboardingButton disabled={url.trim() === ''} onClick={connect}>
+          Connect
+        </OnboardingButton>
       </div>
     </OnboardingScreen>
   );

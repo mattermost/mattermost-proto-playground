@@ -5,7 +5,7 @@ import {
   OnboardingField,
   OnboardingScreen,
   type OnboardingMotion,
-} from '@/oxide';
+} from '@mattermost/compass-proto';
 import styles from './OnboardingSteps.module.scss';
 
 type LoginStepProps = {

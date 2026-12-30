@@ -13,7 +13,11 @@ import RefreshIcon from '@mattermost/compass-icons/components/refresh';
 import ReplyOutlineIcon from '@mattermost/compass-icons/components/reply-outline';
 import TrashCanOutlineIcon from '@mattermost/compass-icons/components/trash-can-outline';
 import { Icon } from '@mattermost/compass-ui/components/icon';
-import { OxideSheet, OxideSheetAction, type OxidePost } from '@/oxide';
+import {
+  OxideSheet,
+  OxideSheetAction,
+  type OxidePost,
+} from '@mattermost/compass-proto';
 import styles from './PostSheets.module.scss';
 
 const QUICK_REACTIONS = ['👍', '❤️', '😄', '🎉', '✅'];

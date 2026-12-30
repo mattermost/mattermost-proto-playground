@@ -15,7 +15,7 @@ import {
   OxideScreen,
   OxideTopBar,
   mentionText,
-} from '@/oxide';
+} from '@mattermost/compass-proto';
 import {
   matchesFilter,
   type ActivityFilter,
@@ -91,6 +91,7 @@ export default function ActivityTab({
 
   return (
     <OxideScreen
+      surface="feed"
       header={
         <OxideTopBar
           title="Activity"

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { MobileNavStack } from '@mattermost/compass-proto';
 import {
   CallScreen,
@@ -12,7 +12,7 @@ import {
   useOxideOutbox,
   type OxideHomeTab,
   type OxidePost,
-} from '@/oxide';
+} from '@mattermost/compass-proto';
 import styles from '../../Oxide.module.scss';
 import { APP_SCREENS, type AppScreen } from '../../oxide.scenes';
 import ChannelScene from '../channel/ChannelScene';
@@ -182,9 +182,21 @@ export default function AppScene({
     }
   };
 
+  // A channel or thread is pushed on the current tab's stack.
+  const pushedOnTab = (screen: ReactNode) => (
+    <OxideTabScaffold
+      tab={nav.tab}
+      onTabChange={(tab) => onNavChange({ tab, screen: 'tabs' })}
+      activityBadge={activityBadge}
+      pushed
+    >
+      {screen}
+    </OxideTabScaffold>
+  );
+
   const renderScreen = (key: string) => {
     if (key === 'channel') {
-      return (
+      return pushedOnTab(
         <ChannelScene
           channelId={nav.channelId}
           outbox={app}
@@ -200,11 +212,11 @@ export default function AppScene({
             setSearchQuery(`in:${nav.channelId} `);
             onNavChange({ tab: 'search', screen: 'tabs' });
           }}
-        />
+        />,
       );
     }
     if (key === 'thread') {
-      return (
+      return pushedOnTab(
         <ThreadScene
           rootId={nav.threadId}
           outbox={app}
@@ -213,7 +225,7 @@ export default function AppScene({
           following={followedThreadIds.includes(nav.threadId)}
           onToggleFollow={() => toggleFollow(nav.threadId)}
           onOpenChannel={openChannel}
-        />
+        />,
       );
     }
     return (

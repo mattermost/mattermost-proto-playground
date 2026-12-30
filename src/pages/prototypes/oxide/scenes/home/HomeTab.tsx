@@ -23,7 +23,7 @@ import {
   oxideChannel,
   oxideUser,
   type OxideChannel,
-} from '@/oxide';
+} from '@mattermost/compass-proto';
 import FindChannelsSheet from './FindChannelsSheet';
 
 type Overlay = 'teams' | 'plus' | 'find' | { channelId: string } | null;
@@ -143,6 +143,7 @@ export default function HomeTab({
               <SidebarCategory
                 key={category.id}
                 title={category.name}
+                count={channels.length}
                 collapsedChildren={channels.filter(isUnread).map(renderRow)}
               >
                 {channels.map(renderRow)}

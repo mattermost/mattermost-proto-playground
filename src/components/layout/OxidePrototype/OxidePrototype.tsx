@@ -9,14 +9,33 @@ import { Scrollbar } from '@mattermost/compass-ui/components/scrollbar';
 import SceneSwitcher, {
   type SceneSwitcherScene,
 } from '@/components/navigation/SceneSwitcher/SceneSwitcher';
-import { usePrototypeChrome } from '@/contexts/PrototypeChromeContext';
 import {
+  OxidePhone,
   OxideProvider,
+  registerOxideMedia,
   type OxideNetworkPosture,
   type OxidePlatform,
-} from '../OxideProvider';
-import { OxidePhone, type OxideSystemBarStyle } from '../components/OxidePhone';
+  type OxideSystemBarStyle,
+} from '@mattermost/compass-proto';
+import sampleImage from '@/assets/images/sample-image.jpg';
+import { usePrototypeChrome } from '@/contexts/PrototypeChromeContext';
+import { DARK_THEME_IDS, useTheme, type ThemeId } from '@/contexts/theme';
 import styles from './OxidePrototype.module.scss';
+
+// compass-proto doesn't bundle images: give the Oxide fixtures theirs.
+registerOxideMedia({
+  avatars: import.meta.glob('@/assets/avatars/*.png', {
+    eager: true,
+    import: 'default',
+  }) as Record<string, string>,
+  sampleImage,
+});
+
+/**
+ * Themes whose sidebar header is light. Oxide flips Home chrome (tab bar,
+ * glass) to its light scheme on these (`sidebarHeaderIsDark` in Theme.kt).
+ */
+const LIGHT_SIDEBAR_THEMES: ThemeId[] = ['quartz'];
 
 const PLATFORMS: { id: OxidePlatform; label: string }[] = [
   { id: 'android', label: 'Android' },
@@ -86,6 +105,7 @@ export default function OxidePrototype({
   children,
 }: OxidePrototypeProps) {
   const { setCenterSlot } = usePrototypeChrome();
+  const { theme } = useTheme();
   const [platform, setPlatform] = useState<OxidePlatform>(defaultPlatform);
   const [posture, setPosture] = useState<OxideNetworkPosture>(defaultPosture);
   const [zoom, setZoom] = useState<OxideStageZoom>('fit');
@@ -162,6 +182,12 @@ export default function OxidePrototype({
       platform={platform}
       posture={posture}
       onPostureChange={setPosture}
+      appearance={
+        (DARK_THEME_IDS as ThemeId[]).includes(theme) ? 'dark' : 'light'
+      }
+      sidebarAppearance={
+        LIGHT_SIDEBAR_THEMES.includes(theme) ? 'light' : 'dark'
+      }
     >
       <div className={styles['oxide-prototype']} ref={viewportRef}>
         <Scrollbar className={styles['oxide-prototype__scroll']}>

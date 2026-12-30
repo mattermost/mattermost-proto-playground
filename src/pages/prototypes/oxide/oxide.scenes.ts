@@ -1,4 +1,4 @@
-import type { OxideHomeTab } from '@/oxide';
+import type { OxideHomeTab } from '@mattermost/compass-proto';
 
 /** Scene-switcher entry points of the Oxide sample. */
 export type SceneId =

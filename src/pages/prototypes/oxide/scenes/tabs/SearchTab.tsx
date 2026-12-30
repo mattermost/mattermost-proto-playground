@@ -12,11 +12,12 @@ import {
   OxideScreen,
   SearchHeader,
   mentionText,
+  OXIDE_TEAMS,
   oxideChannel,
   oxideUser,
   useOxide,
   type OxidePost,
-} from '@/oxide';
+} from '@mattermost/compass-proto';
 import styles from './SearchTab.module.scss';
 
 const OPTIONS = [
@@ -161,10 +162,12 @@ export default function SearchTab({
             ) : (
               <FeedRow
                 key={post.id}
+                list="search"
                 name={author.name}
                 avatarSrc={author.avatar}
                 time={post.time}
-                context={`in ${oxideChannel(post.channelId).name}`}
+                // Search spans teams, so hits name the team (searchPlaceLine).
+                context={`${oxideChannel(post.channelId).name} · ${OXIDE_TEAMS[0].name}`}
                 body={mentionText(post.body)}
                 onClick={() => onOpen(post)}
               />

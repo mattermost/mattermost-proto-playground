@@ -3,7 +3,7 @@
 Oxide is the alpha Mattermost mobile client for contested and degraded networks:
 a Rust core (`oxide-core`) owns all state, and thin Android (Compose) and iOS
 (SwiftUI) shells render it. This prototype recreates both shells in React,
-using only the shared Oxide kit in [`src/oxide/`](../../../../oxide/README.md).
+using only the shared Oxide kit in `@mattermost/compass-proto` (`packages/compass-proto/src/oxide/` in compass-design).
 
 | Item                    | Link                                                                                                                                                                         | Type        |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
