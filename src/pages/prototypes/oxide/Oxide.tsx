@@ -13,6 +13,9 @@ import OnboardingScene from './scenes/onboarding/OnboardingScene';
  */
 export default function Oxide() {
   const [signedIn, setSignedIn] = useState(false);
+  // After Log out, onboarding reopens on Servers, not the first-run Notice.
+  const [loggedOut, setLoggedOut] = useState(false);
+  const [teamId, setTeamId] = useState('ops');
   const [nav, setNav] = useState<AppNav>({
     tab: 'home',
     screen: 'tabs',
@@ -37,6 +40,8 @@ export default function Oxide() {
   const handleSceneChange = useCallback((id: string) => {
     const next = id as SceneId;
     if (next === 'onboarding') {
+      // The switcher entry is the first run.
+      setLoggedOut(false);
       setSignedIn(false);
       return;
     }
@@ -80,11 +85,23 @@ export default function Oxide() {
       {signedIn ? (
         <AppScene
           nav={nav}
+          initialTeamId={teamId}
           onNavChange={changeNav}
-          onLogOut={() => setSignedIn(false)}
+          onLogOut={() => {
+            setLoggedOut(true);
+            setSignedIn(false);
+          }}
         />
       ) : (
-        <OnboardingScene onFinish={() => setSignedIn(true)} />
+        <OnboardingScene
+          initialStep={loggedOut ? 'servers' : 'notice'}
+          onFinish={(picked) => {
+            // Signing in opens Home in the picked team, whatever was open before.
+            setTeamId(picked);
+            setNav((n) => ({ ...n, tab: 'home', screen: 'tabs', call: false }));
+            setSignedIn(true);
+          }}
+        />
       )}
     </OxidePrototype>
   );

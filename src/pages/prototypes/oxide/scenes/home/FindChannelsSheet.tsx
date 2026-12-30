@@ -31,8 +31,12 @@ export default function FindChannelsSheet({
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
   const channels = q
-    ? Object.values(OXIDE_CHANNELS).filter((c) =>
-        c.name.toLowerCase().includes(q),
+    ? Object.values(OXIDE_CHANNELS).filter(
+        (c) =>
+          c.name.toLowerCase().includes(q) ||
+          // A DM also matches its partner's username.
+          (c.userId !== undefined &&
+            oxideUser(c.userId).username.toLowerCase().includes(q)),
       )
     : RECENT.map((id) => OXIDE_CHANNELS[id]);
 

@@ -28,6 +28,9 @@ const PRESENCE: { id: OxidePresence; label: string }[] = [
 ];
 
 type YouTabProps = {
+  /** Chosen status; lives in AppScene so it survives tab changes. */
+  presence: OxidePresence;
+  onPresenceChange: (presence: OxidePresence) => void;
   serverName: string;
   /** Unsent messages, for the log out warning. */
   unsent: number;
@@ -39,6 +42,8 @@ type YouTabProps = {
 
 /** You tab (YouScreen): identity, status, profile and settings, server, log out. */
 export default function YouTab({
+  presence,
+  onPresenceChange,
   serverName,
   unsent,
   onSwitchServer,
@@ -46,7 +51,6 @@ export default function YouTab({
   onLogOut,
   onConnectionClick,
 }: YouTabProps) {
-  const [presence, setPresence] = useState<OxidePresence>(OXIDE_ME.presence);
   const [presenceOpen, setPresenceOpen] = useState(false);
   const [logOutOpen, setLogOutOpen] = useState(false);
   const presenceLabel =
@@ -119,7 +123,7 @@ export default function YouTab({
             label={option.label}
             selected={presence === option.id}
             onClick={() => {
-              setPresence(option.id);
+              onPresenceChange(option.id);
               setPresenceOpen(false);
             }}
           />

@@ -26,8 +26,8 @@ const ORDER: OnboardingStepId[] = [
 type OnboardingSceneProps = {
   /** First screen. `servers` is the signed-out return after Log out. */
   initialStep?: OnboardingStepId;
-  /** Called when a team is picked: the app opens on Home. */
-  onFinish: () => void;
+  /** Called with the picked team: the app opens on Home in that team. */
+  onFinish: (teamId: string) => void;
 };
 
 /**

@@ -29,6 +29,11 @@ import FindChannelsSheet from './FindChannelsSheet';
 type Overlay = 'teams' | 'plus' | 'find' | { channelId: string } | null;
 
 type HomeTabProps = {
+  /** Active team and channel mute overrides live in AppScene, so they survive tab changes. */
+  teamId: string;
+  onTeamChange: (teamId: string) => void;
+  muted: Record<string, boolean>;
+  onMutedChange: (channelId: string, muted: boolean) => void;
   onOpenChannel: (channelId: string) => void;
   onOpenThreads: () => void;
   /** Channel ids whose last send failed (from the outbox). */
@@ -42,6 +47,10 @@ type HomeTabProps = {
 
 /** Home tab: channel list on the sidebar colour (ChannelListPane.kt). */
 export default function HomeTab({
+  teamId,
+  onTeamChange,
+  muted,
+  onMutedChange,
   onOpenChannel,
   onOpenThreads,
   failedChannelIds,
@@ -51,9 +60,7 @@ export default function HomeTab({
   onAboutClick,
 }: HomeTabProps) {
   const [overlay, setOverlay] = useState<Overlay>(null);
-  const [teamId, setTeamId] = useState('ops');
   const [unreadOnly, setUnreadOnly] = useState(false);
-  const [muted, setMuted] = useState<Record<string, boolean>>({});
   const close = () => setOverlay(null);
 
   const team = OXIDE_TEAMS.find((t) => t.id === teamId) ?? OXIDE_TEAMS[0];
@@ -159,7 +166,7 @@ export default function HomeTab({
         teams={OXIDE_TEAMS.filter((t) => t.joined !== false)}
         activeId={teamId}
         onSelect={(id) => {
-          setTeamId(id);
+          onTeamChange(id);
           close();
         }}
         onJoin={close}
@@ -212,10 +219,10 @@ export default function HomeTab({
                 (muted[longPressed.id] ?? longPressed.muted) ? 'Unmute' : 'Mute'
               }
               onClick={() => {
-                setMuted((m) => ({
-                  ...m,
-                  [longPressed.id]: !(m[longPressed.id] ?? longPressed.muted),
-                }));
+                onMutedChange(
+                  longPressed.id,
+                  !(muted[longPressed.id] ?? longPressed.muted),
+                );
                 close();
               }}
             />

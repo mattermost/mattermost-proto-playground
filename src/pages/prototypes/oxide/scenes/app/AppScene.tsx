@@ -4,6 +4,7 @@ import {
   CallScreen,
   NetworkModeSheet,
   NetworkStatusSheet,
+  OXIDE_ME,
   OXIDE_POSTS,
   OXIDE_SERVERS,
   OxideTabScaffold,
@@ -12,6 +13,7 @@ import {
   useOxideOutbox,
   type OxideHomeTab,
   type OxidePost,
+  type OxidePresence,
 } from '@mattermost/compass-proto';
 import styles from '../../Oxide.module.scss';
 import { APP_SCREENS, type AppScreen } from '../../oxide.scenes';
@@ -42,6 +44,8 @@ export type AppNav = {
 
 type AppSceneProps = {
   nav: AppNav;
+  /** Team picked during onboarding; Home opens on it. */
+  initialTeamId?: string;
   onNavChange: (next: Partial<AppNav>) => void;
   onLogOut: () => void;
 };
@@ -53,6 +57,7 @@ type AppSceneProps = {
  */
 export default function AppScene({
   nav,
+  initialTeamId = 'ops',
   onNavChange,
   onLogOut,
 }: AppSceneProps) {
@@ -66,6 +71,11 @@ export default function AppScene({
   const [readIds, setReadIds] = useState<string[]>([]);
   const [activityFilter, setActivityFilter] = useState<ActivityFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchSubmitted, setSearchSubmitted] = useState('');
+  // Tab bodies unmount on tab change, so their lasting choices live here.
+  const [teamId, setTeamId] = useState(initialTeamId);
+  const [muted, setMuted] = useState<Record<string, boolean>>({});
+  const [presence, setPresence] = useState<OxidePresence>(OXIDE_ME.presence);
   const [threadBack, setThreadBack] = useState<AppScreen>('channel');
   const close = () => setOverlay(null);
   const showNetwork = () => setOverlay('network-status');
@@ -128,6 +138,8 @@ export default function AppScene({
             posts={posts}
             query={searchQuery}
             onQueryChange={setSearchQuery}
+            submitted={searchSubmitted}
+            onSubmittedChange={setSearchSubmitted}
             onOpen={openPost}
             onConnectionClick={showNetwork}
           />
@@ -156,6 +168,8 @@ export default function AppScene({
       case 'you':
         return (
           <YouTab
+            presence={presence}
+            onPresenceChange={setPresence}
             serverName={OXIDE_SERVERS[0].name}
             unsent={outbox.pending + outbox.failed}
             onSwitchServer={() => setOverlay('servers')}
@@ -167,6 +181,12 @@ export default function AppScene({
       default:
         return (
           <HomeTab
+            teamId={teamId}
+            onTeamChange={setTeamId}
+            muted={muted}
+            onMutedChange={(channelId, value) =>
+              setMuted((m) => ({ ...m, [channelId]: value }))
+            }
             onOpenChannel={openChannel}
             onOpenThreads={() => {
               setActivityFilter('threads');

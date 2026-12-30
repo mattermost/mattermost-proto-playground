@@ -29,7 +29,8 @@ const OPTIONS = [
 
 /** Runs a query over the fixture posts: words, `in:channel`, `from:user`, `-word`. */
 function runSearch(posts: OxidePost[], query: string) {
-  const tokens = query.toLowerCase().split(/\s+/).filter(Boolean);
+  // A quoted phrase ("red alert", or -"red alert" to exclude) stays one token.
+  const tokens = query.toLowerCase().match(/-?"[^"]*"?|\S+/g) ?? [];
   return posts
     .filter((post) => {
       if (post.system) return false;
@@ -48,8 +49,10 @@ function runSearch(posts: OxidePost[], query: string) {
           const name = token.slice(5).replace(/^@/, '');
           return !name || oxideUser(post.userId).username.includes(name);
         }
-        if (token.startsWith('-'))
-          return token.length === 1 || !body.includes(token.slice(1));
+        if (token.startsWith('-')) {
+          const excluded = token.slice(1).replace(/"/g, '');
+          return !excluded || !body.includes(excluded);
+        }
         return body.includes(token.replace(/"/g, ''));
       });
     })
@@ -60,6 +63,12 @@ type SearchTabProps = {
   posts: OxidePost[];
   query: string;
   onQueryChange: (query: string) => void;
+  /**
+   * The last submitted search. Kept apart from `query` in AppScene so results
+   * survive tab changes but a prefilled query does not run on its own.
+   */
+  submitted: string;
+  onSubmittedChange: (submitted: string) => void;
   onOpen: (post: OxidePost) => void;
   onConnectionClick: () => void;
 };
@@ -72,11 +81,12 @@ export default function SearchTab({
   posts,
   query,
   onQueryChange,
+  submitted,
+  onSubmittedChange,
   onOpen,
   onConnectionClick,
 }: SearchTabProps) {
   const { gates } = useOxide();
-  const [submitted, setSubmitted] = useState('');
   const [scope, setScope] = useState<'messages' | 'files'>('messages');
 
   const hits = submitted ? runSearch(posts, submitted) : [];
@@ -84,7 +94,7 @@ export default function SearchTab({
 
   const changeQuery = (value: string) => {
     onQueryChange(value);
-    if (!value) setSubmitted('');
+    if (!value) onSubmittedChange('');
   };
 
   let body;
@@ -195,7 +205,7 @@ export default function SearchTab({
         <SearchHeader
           value={query}
           onChange={changeQuery}
-          onSubmit={(value) => setSubmitted(value.trim())}
+          onSubmit={(value) => onSubmittedChange(value.trim())}
           disabled={!gates.searchEnabled}
           onConnectionClick={onConnectionClick}
         />

@@ -97,7 +97,8 @@ export default function ConnectStep({
       });
       return;
     }
-    if (lookup.state === 'failed') return;
+    // Only a server the lookup found can be connected to.
+    if (lookup.state !== 'found') return;
     setConnecting(true);
   };
 
@@ -208,7 +209,14 @@ export default function ConnectStep({
       </div>
       {/* AddServerContent.kt: Connect follows the form, centred with it. */}
       <div className={styles['onboarding-steps__connect']}>
-        <OnboardingButton disabled={url.trim() === ''} onClick={connect}>
+        <OnboardingButton
+          disabled={
+            url.trim() === '' ||
+            lookup.state === 'looking' ||
+            lookup.state === 'failed'
+          }
+          onClick={connect}
+        >
           Connect
         </OnboardingButton>
       </div>
