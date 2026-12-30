@@ -6,6 +6,7 @@ import WorkingHoursMobile from '@/pages/prototypes/working-hours-mobile/WorkingH
 import OutboundCalls from '@/pages/prototypes/outbound-calls/OutboundCalls';
 import VideoCalls from '@/pages/prototypes/video-calls/VideoCalls';
 import Oxide from '@/pages/prototypes/oxide/Oxide';
+import Conflux from '@/pages/prototypes/conflux/Conflux';
 
 export type PrototypeEntry = {
   id: string;
@@ -56,6 +57,12 @@ export const PROTOTYPES: PrototypeEntry[] = [
     label: 'Oxide sample',
     path: '/prototypes/oxide',
     component: Oxide,
+  },
+  {
+    id: 'conflux',
+    label: 'Conflux (Docs)',
+    path: '/prototypes/conflux',
+    component: Conflux,
   },
 ];
 
