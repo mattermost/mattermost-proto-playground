@@ -89,3 +89,16 @@ home page.
 - Section title: "Recently updated".
 - Status labels: "Draft", "In review", "Approved", "Changes requested".
 - Page bar: "Updated just now" (relative time).
+
+## Product rail and header
+
+Measured on the live webapp at 1280×800 with Docs active.
+
+| Element        | Live                                                                                                                                |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Rail           | 72px wide                                                                                                                           |
+| Rail tile      | 64×62: 4px padding, 36×36 icon box (radius 8), 4px gap, 11/14px label at weight 500; tiles 4px apart                                |
+| Rail icons     | 20px `product-channels`, `product-boards`, `file-text-outline`; inactive at 0.75, active white on a 0.16 box                        |
+| Team button    | 40×48: 40px team avatar, initials 14px/600 uppercase, a stacked card peeking 4px below                                              |
+| Global header  | 44px; product menu (grid + "Mattermost" wordmark), search, help, mentions, saved, settings, account; no back/forward in the browser |
+| Header buttons | 28×28 with 18px glyphs at 0.64                                                                                                      |
