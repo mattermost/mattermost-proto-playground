@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { CONFLUX_PAGES, confluxAncestorIds } from '@mattermost/compass-proto';
 import SceneSwitcher from '@/components/navigation/SceneSwitcher/SceneSwitcher';
 import { usePrototypeChrome } from '@/contexts/PrototypeChromeContext';
@@ -21,6 +22,7 @@ const INITIAL_EXPANDED = ['engineering'];
  */
 export default function Conflux() {
   const { setCenterSlot } = usePrototypeChrome();
+  const navigate = useNavigate();
   const [product, setProduct] = useState<DocsProduct>('docs');
   const [openId, setOpenId] = useState<string | undefined>(undefined);
   const [expandedIds, setExpandedIds] = useState<string[]>(INITIAL_EXPANDED);
@@ -44,6 +46,16 @@ export default function Conflux() {
       ...ancestors.filter((ancestor) => !ids.includes(ancestor)),
     ]);
   }, []);
+
+  // Boards is its own prototype, so the rail opens its URL. Channels has none
+  // and stays here with an empty state.
+  const changeProduct = useCallback(
+    (next: DocsProduct) => {
+      if (next === 'boards') navigate('/prototypes/boards');
+      else setProduct(next);
+    },
+    [navigate],
+  );
 
   const togglePage = useCallback((id: string) => {
     setExpandedIds((ids) =>
@@ -83,7 +95,7 @@ export default function Conflux() {
     <div className={styles['conflux']}>
       <DocsScene
         product={product}
-        onProductChange={setProduct}
+        onProductChange={changeProduct}
         openId={openId}
         onOpen={openPage}
         expandedIds={expandedIds}

@@ -44,7 +44,8 @@ fix the kit in compass-design.
 | Subpage    | Release process (In review) under Engineering: breadcrumbs back to Engineering and the space home                                                                                           |
 | Share      | Release process with its share modal: search people, pick some (chips), set their role, Share; Open / Restricted; Can edit                                                                  |
 
-Channels and Boards in the product rail show an empty state. The formatting toolbar folds
+Boards in the product rail opens the Boards prototype (`/prototypes/boards`);
+Channels shows an empty state. The formatting toolbar folds
 its buttons into + as the page bar narrows, as the plugin does: widen or narrow the window to see it.
 
 ## Not covered
