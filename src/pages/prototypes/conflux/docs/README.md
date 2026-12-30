@@ -23,26 +23,28 @@ fix the kit in compass-design.
 
 ## How the prototype maps Conflux
 
-| Conflux                                                     | Here                                                                     |
-| ----------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Products switcher on the left                               | `ProductShell` + `ProductRail` (Channels, Boards, Docs)                  |
-| Space channel row with a book icon and a chevron            | `ChannelsSidebar` row: `customLeadingVisual` + `ConfluxSpaceToggle`      |
-| Page tree under the space (children slot)                   | `ConfluxPageTree` in the row's `children`                                |
-| "Add Spaces" at the end of the group                        | `ChannelsSidebarAddButton` in the group `footer`                         |
-| Space home (hero, metrics, prompts, Recently updated)       | `ConfluxSpaceHome`                                                       |
-| Page view (page bar, breadcrumbs, title, document, minimap) | `ConfluxPageView`                                                        |
-| Page share modal (`PageShareModal`)                         | `ConfluxShareModal` with `CONFLUX_PEOPLE`, in `ProductShell`'s `overlay` |
-| ProseMirror document                                        | `ConfluxDocument`, rendering static blocks from the kit fixtures         |
-| Space pages                                                 | `CONFLUX_PAGES` (Product Handbook: 11 pages, two levels deep)            |
+| Conflux                                                     | Here                                                                         |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Products switcher on the left                               | `ProductShell` + `ProductRail` (Channels, Boards, Docs)                      |
+| Space channel row with a book icon and a chevron            | `ChannelsSidebar` row: `customLeadingVisual` + `ConfluxSpaceToggle`          |
+| Page tree under the space (children slot)                   | `ConfluxPageTree` in the row's `children`                                    |
+| "Add Spaces" at the end of the group                        | `ChannelsSidebarAddButton` in the group `footer`                             |
+| Space home (hero, metrics, prompts, Recently updated)       | `ConfluxSpaceHome`                                                           |
+| Space home page ("Set as space home")                       | `ConfluxPageView` with `space` and `home`; the tree uses `confluxSpacePages` |
+| Page view (page bar, breadcrumbs, title, document, minimap) | `ConfluxPageView`                                                            |
+| Page share modal (`PageShareModal`)                         | `ConfluxShareModal` with `CONFLUX_PEOPLE`, in `ProductShell`'s `overlay`     |
+| ProseMirror document                                        | `ConfluxDocument`, rendering static blocks from the kit fixtures             |
+| Space pages                                                 | `CONFLUX_PAGES` (Product Handbook: 11 pages, two levels deep)                |
 
 ## Scenes
 
-| Scene      | What to try                                                                                                                |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Space home | Open a page from Recently updated; collapse and expand the space with its chevron                                          |
-| Page       | Welcome: callout, lists, tasks. Open a page in the tree; its ancestors expand                                              |
-| Subpage    | Release process (In review) under Engineering: breadcrumbs back to Engineering and the space home                          |
-| Share      | Release process with its share modal: search people, pick some (chips), set their role, Share; Open / Restricted; Can edit |
+| Scene        | What to try                                                                                                                                                                                 |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Space home   | The space with a home page (Welcome), as live spaces have: page bar with Set status, the space hero, then the page. Shared "Can view", so no toolbar. Welcome leaves the tree and the count |
+| No home page | A space with no home page: the top bar (Quick find, New page, Share), hero, prompts and Recently updated                                                                                    |
+| Page         | Onboarding, which has no status (Set status). Open a page in the tree; its ancestors expand                                                                                                 |
+| Subpage      | Release process (In review) under Engineering: breadcrumbs back to Engineering and the space home                                                                                           |
+| Share        | Release process with its share modal: search people, pick some (chips), set their role, Share; Open / Restricted; Can edit                                                                  |
 
 Channels and Boards in the product rail show an empty state. The formatting toolbar folds
 its buttons into + as the page bar narrows, as the plugin does: widen or narrow the window to see it.

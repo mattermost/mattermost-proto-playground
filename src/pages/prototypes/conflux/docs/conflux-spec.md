@@ -38,6 +38,21 @@ measured from the page view's top-left corner, below the channel header.
 | Word count      | 12/20, padding 0 24 16 ("123 words · 456 characters")                                                                                                                                                      |
 | Minimap         | heading outline on the right; hidden at a viewport ≤ 1180 (about 840 of page width)                                                                                                                        |
 
+## Space home page
+
+When a space has a home page, opening the space shows that page instead of the
+top bar. Measured live on a space whose home page is shared "Can view" (1280
+viewport); offsets are from the page view's top-left corner.
+
+| Part        | Value                                                                                                  |
+| ----------- | ------------------------------------------------------------------------------------------------------ |
+| Page bar    | as on any page, y 0, 41 tall; no formatting toolbar when the page isn't editable                       |
+| Set status  | a page with no status: `Button` dim, small, compact, `flag-outline` + label + `chevron-down`, 113 × 28 |
+| Hero        | the space hero, margin 12 12 0 (x 12, y 53), 208 tall                                                  |
+| Document    | 700 column, starting hero bottom + 16, plus the first block's own top margin                           |
+| Not shown   | breadcrumbs, the page's icon and title, the word count                                                 |
+| Tree, count | the home page is left out and its sub-pages move to the top level                                      |
+
 ## Share modal
 
 Measured live on Release process (1600 viewport).
