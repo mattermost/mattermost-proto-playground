@@ -19,22 +19,37 @@ measured from the page view's top-left corner, below the channel header.
 
 ## Page view
 
-| Part            | Value                                                                                      |
-| --------------- | ------------------------------------------------------------------------------------------ |
-| Page bar        | 41 tall, padding 0 12, gap 16; 28 icon buttons, 6 gap                                      |
-| Updated text    | 12/16 at 0.75                                                                              |
-| Status tag      | small `Tag`: Draft, In review (warning), Approved (success), Changes requested (danger)    |
-| Breadcrumbs     | page y 61; home icon › ancestors › current                                                 |
-| Heading         | page y 93; emoji 28 in a 32 box (y 109); title Metropolis 36/44, 600, letter-spacing −0.72 |
-| Document column | 748 wide, padding 16 24 40; starts at page y 155                                           |
-| h2              | 22/28, margin 28 top, 8 bottom                                                             |
-| ul / ol         | margin 8, padding-left 24, item gap 6, disc / decimal markers                              |
-| Task list       | no markers, gap 8, checkbox + text                                                         |
-| Callout         | compass-ui `SectionNotice`, margin 12                                                      |
-| Code block      | Menlo 12/20, center channel at 0.05 background, 1 border at 0.16, padding 10 12, margin 10 |
-| Inline code     | Menlo 12.25, center channel at 0.08 background, radius 2, padding 1 4                      |
-| Word count      | 12/20, padding 0 24 16 ("123 words · 456 characters")                                      |
-| Minimap         | heading outline on the right; hidden at a viewport ≤ 1180 (about 840 of page width)        |
+| Part            | Value                                                                                                                                                                                                      |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page bar        | 41 tall, padding 0 12, gap 16; 28 icon buttons, 6 gap                                                                                                                                                      |
+| Toolbar         | Text style \| Bold, Underline, Italic, More formatting \| Bullet list, Numbered list, Text alignment, Color \| Checklist, Emoji, Insert \| Link                                                            |
+| Toolbar fold    | the plugin's `foldToolbar`: 36 per button, 21 per separator; Link, Checklist, Align, Numbered, Bullet, Italic, Underline fold into + in that order as the slot narrows; Color, Emoji and Insert never fold |
+| Updated text    | 12/16 at 0.75                                                                                                                                                                                              |
+| Status tag      | small `Tag`: Draft, In review (warning), Approved (success), Changes requested (danger)                                                                                                                    |
+| Breadcrumbs     | page y 61; home icon › ancestors › current                                                                                                                                                                 |
+| Heading         | page y 93; emoji 28 in a 32 box (y 109); title Metropolis 36/44, 600, letter-spacing −0.72                                                                                                                 |
+| Document column | 748 wide, padding 16 24 40; starts at page y 155                                                                                                                                                           |
+| h2              | 22/28, margin 28 top, 8 bottom                                                                                                                                                                             |
+| ul / ol         | margin 8, padding-left 24, item gap 6, disc / decimal markers                                                                                                                                              |
+| Task list       | no markers, gap 8, checkbox + text                                                                                                                                                                         |
+| Callout         | compass-ui `SectionNotice`, margin 12                                                                                                                                                                      |
+| Code block      | Menlo 12/20, center channel at 0.05 background, 1 border at 0.16, padding 10 12, margin 10                                                                                                                 |
+| Inline code     | Menlo 12.25, center channel at 0.08 background, radius 2, padding 1 4                                                                                                                                      |
+| Word count      | 12/20, padding 0 24 16 ("123 words · 456 characters")                                                                                                                                                      |
+| Minimap         | heading outline on the right; hidden at a viewport ≤ 1180 (about 840 of page width)                                                                                                                        |
+
+## Share modal
+
+Measured live on Release process (1600 viewport).
+
+| Part           | Value                                                                                                                                    |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Dialog         | 704 × 251, radius 12, shadow 0 20 32 at 0.12                                                                                             |
+| Header         | title `Share “{page}”` Metropolis 22/28 600 at 33,27; More actions 28 at 495; Copy link secondary small 105 × 32 at 531; Close 40 at 643 |
+| Add people     | compass-ui `Combobox`, medium, 638 × 48 at 33,85; results show avatar, name, @username                                                   |
+| Inviting       | chips in the field, "Can edit ⌄" quaternary to its right, footer Cancel (tertiary) and Share (primary)                                   |
+| General access | footer with divider: globe, "Open ⌄" 14/600 at 75,196, "Anyone in" + link "this space" 12/600, "Can edit ⌄" at 571,197                   |
+| Options        | Open / Restricted; Can edit, Can comment, Can view; More actions: Apply to sub-pages, Copy parent’s access                               |
 
 ## Space home
 

@@ -12,10 +12,13 @@ import {
   CONFLUX_RECENT_PAGES,
   CONFLUX_SPACE,
   ConfluxPageTree,
+  CONFLUX_PEOPLE,
   ConfluxPageView,
+  ConfluxShareModal,
   ConfluxSpaceHome,
   ConfluxSpaceToggle,
   confluxPageById,
+  createAvatarRegistry,
   MessageProcessingOutlineIcon,
   ProductRail,
   ProductRailTeamButton,
@@ -46,6 +49,14 @@ const TEAMS: ProductRailTeam[] = [
 
 const TREE_ID = 'conflux-space-tree';
 
+// compass-proto doesn't bundle images: map the fixture people to their photos.
+const AVATARS = createAvatarRegistry(
+  import.meta.glob('@/assets/avatars/*.png', {
+    eager: true,
+    import: 'default',
+  }) as Record<string, string>,
+);
+
 type Props = {
   product: DocsProduct;
   onProductChange: (product: DocsProduct) => void;
@@ -57,6 +68,9 @@ type Props = {
   /** The space's page tree is shown under its row. */
   spaceOpen: boolean;
   onToggleSpace: () => void;
+  /** The open page's share modal. */
+  shareOpen: boolean;
+  onShareOpenChange: (open: boolean) => void;
 };
 
 /**
@@ -73,6 +87,8 @@ export function DocsScene({
   onTogglePage,
   spaceOpen,
   onToggleSpace,
+  shareOpen,
+  onShareOpenChange,
 }: Props) {
   const page = confluxPageById(CONFLUX_PAGES, openId);
 
@@ -149,6 +165,18 @@ export function DocsScene({
           onSelect={(id) => onProductChange(id as DocsProduct)}
         />
       }
+      // Rendered in the shell so its scrim stays inside the app frame.
+      overlay={
+        page && (
+          <ConfluxShareModal
+            open={shareOpen}
+            pageTitle={page.title}
+            people={CONFLUX_PEOPLE}
+            avatars={AVATARS}
+            onClose={() => onShareOpenChange(false)}
+          />
+        )
+      }
       sidebar={
         isDocs ? (
           <ChannelsSidebar
@@ -168,6 +196,9 @@ export function DocsScene({
             // A space channel has no call button in the plugin; `false`
             // suppresses the default one (`null` would fall back to it).
             callButton={false}
+            // Core shows these for a space channel with no header text.
+            headerPlaceholder
+            onPopoutClick={() => {}}
           />
           <div className={styles['conflux__content']}>
             {page ? (
@@ -177,6 +208,7 @@ export function DocsScene({
                 pages={CONFLUX_PAGES}
                 onHome={() => onOpen(undefined)}
                 onOpen={onOpen}
+                onShare={() => onShareOpenChange(true)}
               />
             ) : (
               <ConfluxSpaceHome

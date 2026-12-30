@@ -20,11 +20,13 @@ export default function Conflux() {
   const [openId, setOpenId] = useState<string | undefined>(undefined);
   const [expandedIds, setExpandedIds] = useState<string[]>(INITIAL_EXPANDED);
   const [spaceOpen, setSpaceOpen] = useState(true);
+  const [shareOpen, setShareOpen] = useState(false);
 
   /** Opening a page shows it in the tree: the space and every row above it. */
   const openPage = useCallback((id: string | undefined) => {
     setOpenId(id);
     setProduct('docs');
+    setShareOpen(false);
     if (!id) return;
     setSpaceOpen(true);
     const ancestors = confluxAncestorIds(CONFLUX_PAGES, id);
@@ -42,10 +44,12 @@ export default function Conflux() {
 
   const scene = useMemo<SceneId | undefined>(
     () =>
-      (Object.keys(SCENE_PAGE) as SceneId[]).find(
-        (id) => SCENE_PAGE[id] === openId,
-      ),
-    [openId],
+      shareOpen
+        ? 'share'
+        : (Object.keys(SCENE_PAGE) as SceneId[]).find(
+            (id) => id !== 'share' && SCENE_PAGE[id] === openId,
+          ),
+    [openId, shareOpen],
   );
 
   useEffect(() => {
@@ -53,7 +57,10 @@ export default function Conflux() {
       <SceneSwitcher
         scenes={SCENES}
         activeId={scene ?? ''}
-        onChange={(id) => openPage(SCENE_PAGE[id as SceneId])}
+        onChange={(id) => {
+          openPage(SCENE_PAGE[id as SceneId]);
+          if (id === 'share') setShareOpen(true);
+        }}
         ariaLabel="Conflux entry points"
       />,
     );
@@ -71,6 +78,8 @@ export default function Conflux() {
         onTogglePage={togglePage}
         spaceOpen={spaceOpen}
         onToggleSpace={() => setSpaceOpen((open) => !open)}
+        shareOpen={shareOpen}
+        onShareOpenChange={setShareOpen}
       />
     </div>
   );
