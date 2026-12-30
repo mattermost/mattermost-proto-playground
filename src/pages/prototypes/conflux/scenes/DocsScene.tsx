@@ -98,18 +98,31 @@ export function DocsScene({
               ),
               actionsReveal: 'always',
               onClick: () => onOpen(undefined),
-              children: spaceOpen ? (
-                <div id={TREE_ID}>
-                  <ConfluxPageTree
-                    label={CONFLUX_SPACE.name}
-                    pages={CONFLUX_PAGES}
-                    activeId={page?.id}
-                    expandedIds={expandedIds}
-                    onToggle={onTogglePage}
-                    onOpen={onOpen}
-                  />
+              // Stays mounted so the collapse animates; collapsed, it is hidden
+              // from assistive technology and out of the tab order.
+              children: (
+                <div
+                  id={TREE_ID}
+                  className={`${styles['conflux__space-tree']}${
+                    spaceOpen
+                      ? ` ${styles['conflux__space-tree--expanded']}`
+                      : ''
+                  }`}
+                  aria-hidden={!spaceOpen}
+                  inert={!spaceOpen}
+                >
+                  <div className={styles['conflux__space-tree-inner']}>
+                    <ConfluxPageTree
+                      label={CONFLUX_SPACE.name}
+                      pages={CONFLUX_PAGES}
+                      activeId={page?.id}
+                      expandedIds={expandedIds}
+                      onToggle={onTogglePage}
+                      onOpen={onOpen}
+                    />
+                  </div>
                 </div>
-              ) : undefined,
+              ),
             },
           ],
           footer: <ChannelsSidebarAddButton label="Add Spaces" />,

@@ -23,6 +23,27 @@
     overflow: hidden;
   }
 
+  // The space's page tree stays mounted and slides shut with the space toggle.
+  &__space-tree {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--duration-moderate)
+      var(--ease-transition);
+
+    &--expanded {
+      grid-template-rows: 1fr;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  &__space-tree-inner {
+    min-height: 0;
+    overflow: hidden;
+  }
+
   // Products other than Docs are outside this prototype.
   &__placeholder {
     display: flex;
