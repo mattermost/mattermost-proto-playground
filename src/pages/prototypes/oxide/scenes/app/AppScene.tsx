@@ -230,6 +230,8 @@ export default function AppScene({
           onOpenCall={() => onNavChange({ call: true })}
           onSearchChannel={() => {
             setSearchQuery(`in:${nav.channelId} `);
+            // A new prefilled query: don't show the last search's results under it.
+            setSearchSubmitted('');
             onNavChange({ tab: 'search', screen: 'tabs' });
           }}
         />,
