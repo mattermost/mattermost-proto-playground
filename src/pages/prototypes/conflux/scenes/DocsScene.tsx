@@ -167,6 +167,7 @@ export function DocsScene({
       product="channels"
       userAvatarSrc={avatarLeonard}
       userAvatarAlt="Leonard Riley"
+      globalHeaderProps={{ siteName: 'Mattermost' }}
       productRail={
         <ProductRail
           header={
