@@ -1,0 +1,54 @@
+// The desktop shell fills the page under the prototype top nav.
+.conflux {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+
+  // The centre channel: the space's channel header over the open page or the
+  // space home, which scroll on their own.
+  &__center {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  &__content {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  // The space's page tree stays mounted and slides shut with the space toggle.
+  &__space-tree {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--duration-moderate)
+      var(--ease-transition);
+
+    &--expanded {
+      grid-template-rows: 1fr;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  &__space-tree-inner {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  // Products other than Docs are outside this prototype.
+  &__placeholder {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+  }
+}
