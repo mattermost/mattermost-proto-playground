@@ -22,13 +22,16 @@ export default function Boards() {
   const [product, setProduct] = useState<BoardsProduct>('boards');
   const [viewId, setViewId] = useState(SCENE_VIEW.kanban);
   const [openCardId, setOpenCardId] = useState<string | null>(null);
+  // The card shown in the right-hand sidebar ("Open in sidebar"); `null` for none.
+  const [sidebarCardId, setSidebarCardId] = useState<string | null>(null);
 
   const scene = useMemo<SceneId | undefined>(() => {
     if (openCardId) return 'card';
+    if (sidebarCardId) return 'sidebar';
     return (Object.keys(SCENE_VIEW) as SceneId[]).find(
-      (id) => id !== 'card' && SCENE_VIEW[id] === viewId,
+      (id) => id !== 'card' && id !== 'sidebar' && SCENE_VIEW[id] === viewId,
     );
-  }, [viewId, openCardId]);
+  }, [viewId, openCardId, sidebarCardId]);
 
   // Docs is its own prototype (Conflux), so the rail opens its URL. Channels has
   // none and stays here with an empty state.
@@ -44,6 +47,7 @@ export default function Boards() {
     setProduct('boards');
     setViewId(SCENE_VIEW[id]);
     setOpenCardId(id === 'card' ? SCENE_CARD_ID : null);
+    setSidebarCardId(id === 'sidebar' ? SCENE_CARD_ID : null);
   }, []);
 
   useEffect(() => {
@@ -67,6 +71,8 @@ export default function Boards() {
         onViewChange={setViewId}
         openCardId={openCardId}
         onOpenCardChange={setOpenCardId}
+        sidebarCardId={sidebarCardId}
+        onSidebarCardChange={setSidebarCardId}
       />
     </div>
   );

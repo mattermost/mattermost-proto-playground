@@ -83,3 +83,27 @@ listed. Text opacity is the alpha of the text colour.
 | Attributes panel | About 386px wide; ATTRIBUTES and Manage                                                  |
 | Attribute rows   | Label 12px/600 at 0.75 with its type icon; value 131px from the label; 36px apart        |
 | Values at rest   | Plain text (hours, dates); chips for selects; avatar + @username for users               |
+
+## Add attribute
+
+| Element   | Live                                                                                                                                                           |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Popover   | 280×370, opens upward from "+ Add attribute" when there's no room below                                                                                        |
+| Type step | "Type" label, "Search for a type", then Text, Link, Select, Multi-select, Date, Person, People, Number, Checkbox                                               |
+| Name step | Picking a type creates the attribute named after it ("Text", then "Text 2"); the name is selected; Enter or a click outside keeps it, Escape keeps the default |
+
+## Card in the right-hand sidebar
+
+| Element      | Live (relative to the sidebar)                                                                                                           |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Sidebar      | 400px wide, under the global header; 1px left border                                                                                     |
+| Header       | "Card" 16px/600; the board name as a 12px button; Follow, Expand, Close (32×32)                                                          |
+| Body         | ⋯ Card actions, title 22px/600, ATTRIBUTES (labels 12px/600, rows 36px apart), Add attribute, DESCRIPTION, reactions, Comments / History |
+| Reply box    | Pinned at the bottom: compact composer (+, Bold, emoji, ⋯, Send) and Help                                                                |
+| Card actions | Open in modal, Copy link, Duplicate, Open thread, Delete card                                                                            |
+
+## Full screen (not in the prototype)
+
+Live adds `boards-board-full-screen` to the page: the global header and the
+channel sidebar hide, the product rail stays, and the button becomes "Exit full
+screen" (32×32, filled with the button colour).

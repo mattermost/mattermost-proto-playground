@@ -10,6 +10,7 @@ import {
   BOARDS_PROJECT_TASKS,
   BOARDS_TODAY,
   BoardsBoardView,
+  BoardsCardSidebar,
   ChannelHeader,
   ChannelsSidebar,
   ChannelsSidebarAddButton,
@@ -20,6 +21,7 @@ import {
   type ChannelsSidebarModel,
   type ProductRailItemData,
   type ProductRailTeam,
+  useBoardsAttributes,
 } from '@mattermost/compass-proto';
 import avatarLeonard from '@/assets/avatars/Leonard Riley.png';
 import styles from '../Boards.module.scss';
@@ -44,8 +46,6 @@ const TEAMS: ProductRailTeam[] = [
   { id: 'design', name: 'Design', initials: 'DE' },
 ];
 
-const BOARD = BOARDS_PROJECT_TASKS;
-
 // compass-proto doesn't bundle images: map the fixture people to their photos.
 const AVATARS = createAvatarRegistry(
   import.meta.glob('@/assets/avatars/*.png', {
@@ -62,6 +62,9 @@ type Props = {
   /** The open card; `null` for none. */
   openCardId: string | null;
   onOpenCardChange: (cardId: string | null) => void;
+  /** The card in the right-hand sidebar; `null` for none. */
+  sidebarCardId: string | null;
+  onSidebarCardChange: (cardId: string | null) => void;
 };
 
 /**
@@ -76,7 +79,14 @@ export function BoardScene({
   onViewChange,
   openCardId,
   onOpenCardChange,
+  sidebarCardId,
+  onSidebarCardChange,
 }: Props) {
+  // One instance for the modal and the sidebar, so an attribute added in one
+  // shows in the other. Added attributes last until the page reloads.
+  const { board, addAttribute, renameAttribute } =
+    useBoardsAttributes(BOARDS_PROJECT_TASKS);
+
   const sidebarModel = useMemo<ChannelsSidebarModel>(
     () => ({
       topGroupItems: [{ name: 'Threads', leadingVisual: 'threads' }],
@@ -86,7 +96,7 @@ export function BoardScene({
           category: { label: 'BOARDS', showChevron: true },
           items: [
             {
-              name: BOARD.name,
+              name: board.name,
               active: true,
               customLeadingVisual: <Icon glyph={<ProductBoardsIcon />} />,
             },
@@ -95,10 +105,13 @@ export function BoardScene({
         },
       ],
     }),
-    [],
+    [board.name],
   );
 
   const isBoards = product === 'boards';
+  const sidebarCard = isBoards
+    ? board.cards.find((card) => card.id === sidebarCardId)
+    : undefined;
 
   return (
     <ProductShell
@@ -117,6 +130,25 @@ export function BoardScene({
           onSelect={(id) => onProductChange(id as BoardsProduct)}
         />
       }
+      trailing={
+        sidebarCard && (
+          <BoardsCardSidebar
+            card={sidebarCard}
+            boardName={board.name}
+            fields={board.fields}
+            people={BOARDS_PEOPLE}
+            me={BOARDS_ME}
+            avatars={AVATARS}
+            onClose={() => onSidebarCardChange(null)}
+            onOpenInModal={() => {
+              onSidebarCardChange(null);
+              onOpenCardChange(sidebarCard.id);
+            }}
+            onAddAttribute={addAttribute}
+            onRenameAttribute={renameAttribute}
+          />
+        )
+      }
       sidebar={
         isBoards ? (
           <ChannelsSidebar
@@ -132,7 +164,7 @@ export function BoardScene({
         <div className={styles['boards__center']}>
           <ChannelHeader
             type="channel"
-            name={BOARD.name}
+            name={board.name}
             memberCount={1}
             // A board channel has no call button in the plugin; `false`
             // suppresses the default one (`null` would fall back to it).
@@ -142,11 +174,16 @@ export function BoardScene({
           />
           <div className={styles['boards__content']}>
             <BoardsBoardView
-              board={BOARD}
+              board={board}
               activeViewId={viewId}
               onViewChange={onViewChange}
               openCardId={openCardId}
               onOpenCardChange={onOpenCardChange}
+              onOpenCardInSidebar={onSidebarCardChange}
+              onAddAttribute={addAttribute}
+              onRenameAttribute={renameAttribute}
+              // Full screen covers the playground's own top bar; the prototype leaves it out.
+              canFullScreen={false}
               today={BOARDS_TODAY}
               people={BOARDS_PEOPLE}
               me={BOARDS_ME}

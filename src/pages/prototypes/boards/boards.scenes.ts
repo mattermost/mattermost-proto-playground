@@ -1,5 +1,5 @@
 export type SceneId =
-  'kanban' | 'table' | 'calendar' | 'gallery' | 'timeline' | 'card';
+  'kanban' | 'table' | 'calendar' | 'gallery' | 'timeline' | 'card' | 'sidebar';
 
 export const SCENES: { id: SceneId; label: string }[] = [
   { id: 'kanban', label: 'Kanban' },
@@ -8,6 +8,7 @@ export const SCENES: { id: SceneId; label: string }[] = [
   { id: 'gallery', label: 'Gallery' },
   { id: 'timeline', label: 'Timeline' },
   { id: 'card', label: 'Card' },
+  { id: 'sidebar', label: 'Card in sidebar' },
 ];
 
 /** The board view each scene shows (view ids of the Project Tasks fixture). */
@@ -18,7 +19,8 @@ export const SCENE_VIEW: Record<SceneId, string> = {
   gallery: 'gallery',
   timeline: 'timeline',
   card: 'progress-tracker',
+  sidebar: 'progress-tracker',
 };
 
-/** The card the Card scene opens: a dated, assigned card with every field set. */
+/** The card the Card and Card in sidebar scenes open: a dated, assigned card with every field set. */
 export const SCENE_CARD_ID = 'usability-test-the-prototype';
