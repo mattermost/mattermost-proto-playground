@@ -39,3 +39,4 @@ pnpm-debug.log*
 .vite/
 *.tsbuildinfo
 .vercel
+.wrangler/
