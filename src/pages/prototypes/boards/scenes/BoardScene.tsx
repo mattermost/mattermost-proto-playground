@@ -7,7 +7,6 @@ import { Icon } from '@mattermost/compass-ui/components/icon';
 import {
   BOARDS_ME,
   BOARDS_PEOPLE,
-  BOARDS_PROJECT_TASKS,
   BOARDS_TODAY,
   BoardsBoardView,
   BoardsCardSidebar,
@@ -24,6 +23,7 @@ import {
   useBoardsAttributes,
 } from '@mattermost/compass-proto';
 import avatarLeonard from '@/assets/avatars/Leonard Riley.png';
+import { BOARDS_PROTOTYPE_BOARD } from '../boardsData';
 import styles from '../Boards.module.scss';
 
 /** Products in the rail; only Boards is built in this prototype. */
@@ -84,8 +84,9 @@ export function BoardScene({
 }: Props) {
   // One instance for the modal and the sidebar, so an attribute added in one
   // shows in the other. Added attributes last until the page reloads.
-  const { board, addAttribute, renameAttribute } =
-    useBoardsAttributes(BOARDS_PROJECT_TASKS);
+  const { board, addAttribute, renameAttribute } = useBoardsAttributes(
+    BOARDS_PROTOTYPE_BOARD,
+  );
 
   const sidebarModel = useMemo<ChannelsSidebarModel>(
     () => ({

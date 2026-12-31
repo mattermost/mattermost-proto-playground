@@ -54,6 +54,12 @@ until the page reloads. Full screen is left out: the plugin's full screen hides
 the global header and the channel sidebar, which in the playground would cover
 the prototype's own top bar.
 
+The prototype's board (`boardsData.ts`) adds a Start Date attribute that the
+live test board lacks. On live every card has only a Due Date, so each timeline
+bar is one day, drawn at the 20px minimum. Here four cards also have a start
+date and the Timeline's Dates run from Start Date to Due Date, so their bars
+span weeks.
+
 ## Not covered
 
 Saving anything: editing attributes, drag and drop between columns or dates,
