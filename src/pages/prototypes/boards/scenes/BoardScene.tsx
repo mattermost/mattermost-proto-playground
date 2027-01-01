@@ -170,7 +170,7 @@ export function BoardScene({
             // A board channel has no call button in the plugin; `false`
             // suppresses the default one (`null` would fall back to it).
             callButton={false}
-            headerPlaceholder
+            className={styles['boards__header']}
             onPopoutClick={() => {}}
           />
           <div className={styles['boards__content']}>

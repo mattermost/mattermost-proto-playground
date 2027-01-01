@@ -16,6 +16,12 @@
     min-height: 0;
   }
 
+  // A board channel's header has no rule under it: the view tabs below carry
+  // their own. Live keeps the 1px border and makes it transparent.
+  &__header {
+    border-bottom-color: transparent;
+  }
+
   &__content {
     display: flex;
     flex: 1 1 auto;

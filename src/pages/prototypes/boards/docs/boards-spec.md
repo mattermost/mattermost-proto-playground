@@ -8,21 +8,21 @@ listed. Text opacity is the alpha of the text colour.
 
 ## Shell
 
-| Element        | Live                                                 |
-| -------------- | ---------------------------------------------------- |
-| Product rail   | Channels, Boards (active), Docs; 20px glyphs         |
-| Sidebar filter | Placeholder "Find board"                             |
-| Sidebar group  | BOARDS, one row per board, "Add Boards" footer       |
-| Channel header | Board name with chevron, member count, info; no call |
+| Element        | Live                                                                                                                                                                                                                                                                                                            |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Product rail   | Channels, Boards (active), Docs; 20px glyphs                                                                                                                                                                                                                                                                    |
+| Sidebar filter | Placeholder "Find board"                                                                                                                                                                                                                                                                                        |
+| Sidebar group  | BOARDS, one row per board, "Add Boards" footer                                                                                                                                                                                                                                                                  |
+| Channel header | Board name with chevron, member count, files, popout, info; no call. No header text or "Add a channel header". Its 1px bottom border is transparent (a normal channel's is `rgba(63,67,80,0.12)`). Favorite 24px button at x14, name text at x46, chevron 16px, members 35×24 with the count at 64%, files 24px |
 
 ## Board chrome
 
-| Element                   | Live                                                        |
-| ------------------------- | ----------------------------------------------------------- |
-| View tabs                 | Icon + title, active tab underlined, `+` at the end         |
-| Manage attributes, expand | Right-aligned row under the tabs, text 12px/600 at 0.72     |
-| Toolbar buttons           | 12px/600 at 0.72; value chips 11px/600, blue tint, radius 8 |
-| Search cards              | Right of the toolbar                                        |
+| Element                   | Live                                                                                                                           |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| View tabs                 | Icon + title, active tab underlined, `+` at the end                                                                            |
+| Manage attributes, expand | Right-aligned row under the tabs, text 12px/600 at 0.72; the row is 32px tall (the expand button's height) even without expand |
+| Toolbar buttons           | 12px/600 at 0.72; value chips 11px/600, blue tint, radius 8                                                                    |
+| Search cards              | Right of the toolbar                                                                                                           |
 
 ## Kanban
 
@@ -42,15 +42,15 @@ listed. Text opacity is the alpha of the text colour.
 
 ## Calendar
 
-| Element        | Live                                                               |
-| -------------- | ------------------------------------------------------------------ |
-| Month title    | 16px/600, line height 17.6px                                       |
-| Navigation     | ‹ Today › then Month / Week (13px; active 600)                     |
-| Weekday header | Uppercase 12px/600 at 0.72, 30px tall, padding 6px 8px             |
-| Weeks          | Equal heights that fill the view (min grid height 280px)           |
-| Day number     | 24×24 box; days outside the month at 0.48; today in a blue circle  |
-| Event          | 24px tall, padding 0 8px, radius 6, title 13px/600                 |
-| No-date banner | "N cards have no Due Date value and aren't shown on the calendar." |
+| Element        | Live                                                                                                                    |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Month title    | 16px/600, line height 17.6px                                                                                            |
+| Navigation     | ‹ Today › then Month / Week (13px; active 600)                                                                          |
+| Weekday header | Uppercase 12px/600 at 0.72, 30px tall, padding 6px 8px                                                                  |
+| Weeks          | Equal heights that fill the view (min grid height 280px)                                                                |
+| Day number     | 24×24 box; days outside the month at 0.48; today in a blue circle                                                       |
+| Event          | 24px tall, padding 0 8px, radius 6, title 13px/600                                                                      |
+| No-date banner | "N cards have no Due Date value and aren't shown on the calendar." 13px on an 18.57px line, padding 8px 20px, 35px tall |
 
 ## Gallery
 
