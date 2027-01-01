@@ -6,6 +6,10 @@ the view tab row. The playground frames the shell, so its centre column is
 narrower than live; column, card and grid widths scale with it and are not
 listed. Text opacity is the alpha of the text colour.
 
+The opacities below are live's. Where live's text sits under 75% (0.64,
+0.72), the kit raises it to 0.75, the Compass text floor; Boards is expected
+to follow.
+
 ## Shell
 
 | Element        | Live                                                                                                                                                                                                                                                                                                            |
