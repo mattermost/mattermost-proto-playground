@@ -13,6 +13,7 @@ is built from the Boards kit in `@mattermost/compass-proto`
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
 | Prompt                     | [`boards-prompt.md`](boards-prompt.md)                                                                                                       | requirement |
 | UI spec (measured on live) | [`boards-spec.md`](boards-spec.md)                                                                                                           | requirement |
+| Prototype screenshots      | [`shots/`](shots/) (each scene in light, Kanban in dark)                                                                                     | background  |
 | Plugin repository          | [`mattermost-plugin-boards-v2`](https://github.com/mattermost/mattermost-plugin-boards-v2)                                                   | background  |
 | Plugin board views         | [`webapp/src/components/board_view`](https://github.com/mattermost/mattermost-plugin-boards-v2/tree/master/webapp/src/components/board_view) | background  |
 
