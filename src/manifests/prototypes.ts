@@ -7,6 +7,7 @@ import OutboundCalls from '@/pages/prototypes/outbound-calls/OutboundCalls';
 import VideoCalls from '@/pages/prototypes/video-calls/VideoCalls';
 import Oxide from '@/pages/prototypes/oxide/Oxide';
 import Conflux from '@/pages/prototypes/conflux/Conflux';
+import Boards from '@/pages/prototypes/boards/Boards';
 
 export type PrototypeEntry = {
   id: string;
@@ -63,6 +64,12 @@ export const PROTOTYPES: PrototypeEntry[] = [
     label: 'Conflux (Docs)',
     path: '/prototypes/conflux',
     component: Conflux,
+  },
+  {
+    id: 'boards',
+    label: 'Boards',
+    path: '/prototypes/boards',
+    component: Boards,
   },
 ];
 
